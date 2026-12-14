@@ -1,0 +1,56 @@
+"""All settings in one place.
+
+Every value can be changed with an environment variable (or a line in `.env`).
+Nothing here fails when a key is missing, so tests and CI run with no `.env` at all.
+"""
+
+import os
+
+from dotenv import load_dotenv
+
+# Read `.env` if it exists. Real environment variables win over the file.
+load_dotenv()
+
+
+def _int(name: str, default: int) -> int:
+    return int(os.getenv(name, default))
+
+
+def _float(name: str, default: float) -> float:
+    return float(os.getenv(name, default))
+
+
+# --- LLM (Groq) ---
+# Empty by default: only the code that actually calls Groq should complain.
+GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+# --- Embeddings ---
+EMBED_MODEL: str = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-small")
+EMBED_DIM: int = 384  # fixed by the model, so not an env var
+
+# --- Chunking and retrieval ---
+CHUNK_SIZE: int = _int("CHUNK_SIZE", 1200)
+CHUNK_OVERLAP: int = _int("CHUNK_OVERLAP", 200)
+TOP_K: int = _int("TOP_K", 8)
+# Below this cosine similarity we say "not found" and skip the LLM entirely.
+# 0.75 is a starting guess for e5; tune it on the eval set.
+SIMILARITY_THRESHOLD: float = _float("SIMILARITY_THRESHOLD", 0.75)
+
+# --- Uploads ---
+MAX_FILE_MB: int = _int("MAX_FILE_MB", 20)
+MAX_FILES_PER_UPLOAD: int = _int("MAX_FILES_PER_UPLOAD", 5)
+
+# --- Rate limits (requests per IP per hour) ---
+RATE_LIMIT_UPLOAD: int = _int("RATE_LIMIT_UPLOAD", 10)
+RATE_LIMIT_OVERVIEW: int = _int("RATE_LIMIT_OVERVIEW", 20)
+RATE_LIMIT_ASK: int = _int("RATE_LIMIT_ASK", 60)
+RATE_LIMIT_REPORT: int = _int("RATE_LIMIT_REPORT", 10)
+RATE_LIMIT_COMPARE: int = _int("RATE_LIMIT_COMPARE", 10)
+
+# --- Local storage ---
+CHROMA_DIR: str = os.getenv("CHROMA_DIR", "chroma_data")
+SQLITE_PATH: str = os.getenv("SQLITE_PATH", "data.sqlite")
+
+# Workspaces idle for this many days are deleted by the cleanup job.
+WORKSPACE_TTL_DAYS: int = _int("WORKSPACE_TTL_DAYS", 7)

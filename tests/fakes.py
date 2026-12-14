@@ -1,0 +1,148 @@
+"""Stand-ins for the embedding model, the LLM and the stores.
+
+Tests use these so they never call Groq, never download the model and need no API key,
+locally or in CI. The in-memory stores pass the same contract tests as the real
+Chroma and SQLite stores, so code tested against them behaves the same for real.
+"""
+
+import hashlib
+import math
+from datetime import datetime, timezone
+
+from app.config import EMBED_DIM
+from app.schemas import Chunk, Document, Overview
+from app.storage.base import MetaStore, SearchHit, VectorStore
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b))
+    norm = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
+    return dot / norm if norm else 0.0
+
+
+class FakeEmbedder:
+    """Turns text into a vector by hashing each word into one of 384 slots.
+
+    Texts that share words get similar vectors, so search tests behave sensibly,
+    and the same text always gets the same vector.
+    """
+
+    def _embed(self, text: str) -> list[float]:
+        vector = [0.0] * EMBED_DIM
+        for word in text.lower().split():
+            # md5, not hash(): Python's hash() changes between runs.
+            slot = int(hashlib.md5(word.encode()).hexdigest(), 16) % EMBED_DIM
+            vector[slot] += 1.0
+        norm = math.sqrt(sum(x * x for x in vector))
+        if norm == 0:
+            # Empty text: return a fixed unit vector so cosine never divides by zero.
+            vector[0] = 1.0
+            return vector
+        return [x / norm for x in vector]
+
+    def embed_passages(self, texts: list[str]) -> list[list[float]]:
+        return [self._embed(t) for t in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed(text)
+
+
+class FakeLLM:
+    """Returns pre-written replies in order and remembers every prompt it got.
+
+    `llm.calls == []` lets a test prove the LLM was never called, e.g. when
+    no chunk passes the similarity threshold.
+    """
+
+    def __init__(self, replies: list[str] | None = None) -> None:
+        self.replies = list(replies or [])
+        self.calls: list[dict] = []
+
+    def complete(self, system: str, user: str, json_mode: bool = False) -> str:
+        self.calls.append({"system": system, "user": user, "json_mode": json_mode})
+        if not self.replies:
+            raise AssertionError("FakeLLM was called more times than the test expected")
+        return self.replies.pop(0)
+
+
+class InMemoryVectorStore(VectorStore):
+    def __init__(self) -> None:
+        self._items: dict[str, tuple[Chunk, list[float]]] = {}
+
+    def add(self, chunks: list[Chunk], embeddings: list[list[float]]) -> None:
+        for chunk, embedding in zip(chunks, embeddings):
+            self._items[chunk.id] = (chunk, embedding)
+
+    def search(
+        self,
+        workspace_id: str,
+        query_embedding: list[float],
+        top_k: int,
+        doc_ids: list[str] | None = None,
+    ) -> list[SearchHit]:
+        hits = [
+            SearchHit(chunk=chunk, similarity=_cosine(query_embedding, embedding))
+            for chunk, embedding in self._items.values()
+            if chunk.workspace_id == workspace_id
+            and (not doc_ids or chunk.doc_id in doc_ids)
+        ]
+        hits.sort(key=lambda h: h.similarity, reverse=True)
+        return hits[:top_k]
+
+    def get(self, workspace_id: str, chunk_ids: list[str]) -> list[Chunk]:
+        return [
+            self._items[i][0]
+            for i in chunk_ids
+            if i in self._items and self._items[i][0].workspace_id == workspace_id
+        ]
+
+    def delete_doc(self, workspace_id: str, doc_id: str) -> None:
+        self._items = {
+            i: item
+            for i, item in self._items.items()
+            if not (item[0].workspace_id == workspace_id and item[0].doc_id == doc_id)
+        }
+
+    def delete_workspace(self, workspace_id: str) -> None:
+        self._items = {
+            i: item for i, item in self._items.items() if item[0].workspace_id != workspace_id
+        }
+
+
+class InMemoryMetaStore(MetaStore):
+    def __init__(self) -> None:
+        self.workspaces: dict[str, datetime] = {}  # id -> last active time
+        self._documents: dict[str, Document] = {}
+        self._overviews: dict[str, tuple[str, Overview]] = {}  # doc_id -> (ws, overview)
+
+    def touch_workspace(self, workspace_id: str) -> None:
+        self.workspaces[workspace_id] = datetime.now(timezone.utc)
+
+    def save_document(self, doc: Document) -> None:
+        self._documents[doc.id] = doc
+
+    def get_document(self, workspace_id: str, doc_id: str) -> Document | None:
+        doc = self._documents.get(doc_id)
+        return doc if doc and doc.workspace_id == workspace_id else None
+
+    def list_documents(self, workspace_id: str) -> list[Document]:
+        docs = [d for d in self._documents.values() if d.workspace_id == workspace_id]
+        return sorted(docs, key=lambda d: d.uploaded_at, reverse=True)
+
+    def delete_document(self, workspace_id: str, doc_id: str) -> None:
+        if self.get_document(workspace_id, doc_id):
+            del self._documents[doc_id]
+        if self.get_overview(workspace_id, doc_id):
+            del self._overviews[doc_id]
+
+    def save_overview(self, workspace_id: str, overview: Overview) -> None:
+        self._overviews[overview.doc_id] = (workspace_id, overview)
+
+    def get_overview(self, workspace_id: str, doc_id: str) -> Overview | None:
+        item = self._overviews.get(doc_id)
+        return item[1] if item and item[0] == workspace_id else None
+
+    def delete_workspace(self, workspace_id: str) -> None:
+        for doc in self.list_documents(workspace_id):
+            self.delete_document(workspace_id, doc.id)
+        self.workspaces.pop(workspace_id, None)
