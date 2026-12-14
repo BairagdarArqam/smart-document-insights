@@ -33,6 +33,8 @@ EMBED_DIM: int = 384  # fixed by the model, so not an env var
 CHUNK_SIZE: int = _int("CHUNK_SIZE", 1200)
 CHUNK_OVERLAP: int = _int("CHUNK_OVERLAP", 200)
 TOP_K: int = _int("TOP_K", 8)
+# Documents with no headings are grouped into sections of this many chunks for ranking.
+CHUNKS_PER_SECTION: int = _int("CHUNKS_PER_SECTION", 5)
 # Below this cosine similarity we say "not found" and skip the LLM entirely.
 # 0.75 is a starting guess for e5; tune it on the eval set.
 SIMILARITY_THRESHOLD: float = _float("SIMILARITY_THRESHOLD", 0.75)

@@ -53,6 +53,12 @@ def test_chunk_fields_survive_the_round_trip(filled_store, embedder):
     assert hit.chunk == make_chunk("ws1", "a", 1, TEXTS["a:1"])
 
 
+def test_page_range_survives_the_round_trip(vector_store, embedder):
+    chunk = make_chunk("ws1", "d", 0, "a clause that runs onto the next page", 3, 4)
+    vector_store.add([chunk], embedder.embed_passages([chunk.text]))
+    assert vector_store.get("ws1", ["d:0"]) == [chunk]
+
+
 def test_get_returns_chunks_in_requested_order(filled_store):
     chunks = filled_store.get("ws1", ["b:0", "a:0"])
     assert [c.id for c in chunks] == ["b:0", "a:0"]

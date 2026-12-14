@@ -3,9 +3,23 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field, model_validator
 
 Section = Literal["legal", "research", "financial", "business", "general"]
+
+
+class PageRange(BaseModel):
+    """The pages a chunk covers. Chunks may cross a page break, so this is a range."""
+
+    page_start: int
+    page_end: int  # same as page_start when the chunk sits on one page
+
+    @model_validator(mode="after")
+    def _end_not_before_start(self):
+        # A broken range must fail loudly: we never drop or guess a page number.
+        if self.page_end < self.page_start:
+            raise ValueError("page_end cannot be before page_start")
+        return self
 
 
 class Workspace(BaseModel):
@@ -30,12 +44,11 @@ class Document(BaseModel):
     times_opened: int = 0
 
 
-class Chunk(BaseModel):  # one vector-store record
+class Chunk(PageRange):  # one vector-store record
     id: str  # f"{doc_id}:{chunk_index}"
     workspace_id: str
     doc_id: str
     chunk_index: int
-    page: int
     heading: str | None  # nearest heading above it
     section_key: str  # groups chunks for ranking
     text: str
@@ -88,12 +101,19 @@ class Overview(BaseModel):
     generated_at: datetime
 
 
-class Citation(BaseModel):
+class Citation(PageRange):
     label: str  # "S3"
     chunk_id: str
     doc_id: str
     filename: str
-    page: int
+
+    @computed_field
+    @property
+    def page_label(self) -> str:
+        """What the user sees: "p. 3" for one page, "pp. 3–4" for a range."""
+        if self.page_start == self.page_end:
+            return f"p. {self.page_start}"
+        return f"pp. {self.page_start}–{self.page_end}"
 
 
 class Answer(BaseModel):

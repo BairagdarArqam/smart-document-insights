@@ -32,14 +32,15 @@ def meta_store(request):
 
 
 def make_chunk(
-    workspace_id: str, doc_id: str, index: int, text: str, page: int = 1
+    workspace_id: str, doc_id: str, index: int, text: str, page_start: int = 1, page_end: int = 1
 ) -> Chunk:
     return Chunk(
         id=f"{doc_id}:{index}",
         workspace_id=workspace_id,
         doc_id=doc_id,
         chunk_index=index,
-        page=page,
+        page_start=page_start,
+        page_end=page_end,
         heading=None,
         section_key="s0",
         text=text,

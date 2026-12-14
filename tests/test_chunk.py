@@ -1,0 +1,204 @@
+"""Tests for services/chunk.py."""
+
+import pytest
+
+from app import config
+from app.schemas import ExtractedPage
+from app.services.chunk import chunk_pages, is_heading
+
+
+def page(number: int, text: str, is_scan: bool = False) -> ExtractedPage:
+    return ExtractedPage(page=number, text=text, is_scan=is_scan)
+
+
+def long_text(words: int, word: str = "rent") -> str:
+    """Several paragraphs of numbered sentences, so every chunk is different."""
+    sentences = [f"Sentence {i} is about the {word} and nothing else." for i in range(words)]
+    paragraphs = [" ".join(sentences[i : i + 6]) for i in range(0, len(sentences), 6)]
+    return "\n\n".join(paragraphs)
+
+
+# --- Page ranges ---
+
+
+def test_clause_over_a_page_break_stays_in_one_chunk_with_both_pages():
+    pages = [
+        page(1, long_text(18, "intro") + "\n\n7.2 Termination\nEither party may end this agreement by giving"),
+        page(2, "thirty days written notice to the other party.\n\n" + long_text(18, "notice")),
+    ]
+    chunks = chunk_pages(pages, "ws", "doc")
+    clause = "Either party may end this agreement by giving\nthirty days written notice"
+    holding = [c for c in chunks if clause in c.text]
+    assert len(holding) >= 1
+    assert all((c.page_start, c.page_end) == (1, 2) for c in holding)
+
+
+def test_chunk_inside_one_page_has_a_single_page_range():
+    chunks = chunk_pages([page(5, long_text(300))], "ws", "doc")
+    assert all((c.page_start, c.page_end) == (5, 5) for c in chunks)
+
+
+def test_every_page_range_matches_where_the_text_came_from():
+    # A different word on each page, so we can tell which page a sentence is from.
+    pages = [page(1, long_text(40, "rent")), page(2, long_text(40, "deposit")), page(3, long_text(40, "fee"))]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert {c.page_start for c in chunks} | {c.page_end for c in chunks} == {1, 2, 3}
+    for chunk in chunks:
+        assert chunk.text[:40] in pages[chunk.page_start - 1].text
+        assert chunk.text[-40:] in pages[chunk.page_end - 1].text
+
+
+def test_page_range_spans_a_skipped_scanned_page():
+    pages = [
+        page(1, "The tenant agrees to pay the rent by"),
+        page(2, "", is_scan=True),
+        page(3, "the fifth day of every month."),
+    ]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert len(chunks) == 1
+    assert (chunks[0].page_start, chunks[0].page_end) == (1, 3)
+
+
+# --- Sizes and overlap ---
+
+
+def test_chunks_are_not_longer_than_the_limit():
+    chunks = chunk_pages([page(1, long_text(300))], "ws", "doc")
+    assert len(chunks) > 3
+    assert all(len(c.text) <= config.CHUNK_SIZE for c in chunks)
+
+
+def test_a_long_paragraph_that_gets_cut_has_overlapping_chunks():
+    # One paragraph far longer than a chunk, so it must be cut at sentences.
+    text = " ".join(f"Sentence {i} is about the rent and nothing else." for i in range(120))
+    chunks = chunk_pages([page(1, text)], "ws", "doc")
+    assert len(chunks) > 2
+    for first, second in zip(chunks, chunks[1:]):
+        # The next chunk starts with a sentence the previous chunk already had.
+        first_sentence = second.text.split(". ")[0] + "."
+        assert first_sentence in first.text
+
+
+def test_a_cut_between_paragraphs_falls_on_the_paragraph_break():
+    # Paragraphs longer than the overlap: the splitter keeps them whole and
+    # does not repeat any of them in the next chunk.
+    text = long_text(300)
+    paragraphs = text.split("\n\n")
+    chunks = chunk_pages([page(1, text)], "ws", "doc")
+    assert len(chunks) > 2
+    for chunk in chunks:
+        assert chunk.text.split("\n\n")[0] in paragraphs
+        assert chunk.text.split("\n\n")[-1] in paragraphs
+
+
+def test_ids_and_indexes_run_across_the_whole_document():
+    pages = [page(1, long_text(80)), page(2, long_text(80))]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert [c.chunk_index for c in chunks] == list(range(len(chunks)))
+    assert [c.id for c in chunks] == [f"doc:{i}" for i in range(len(chunks))]
+    assert all(c.workspace_id == "ws" and c.doc_id == "doc" for c in chunks)
+
+
+def test_scanned_and_empty_pages_make_no_chunks():
+    pages = [page(1, "", is_scan=True), page(2, "   \n "), page(3, "Real text on page three.")]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert [(c.page_start, c.page_end) for c in chunks] == [(3, 3)]
+
+
+def test_no_pages_gives_no_chunks():
+    assert chunk_pages([], "ws", "doc") == []
+
+
+def test_marathi_text_splits_at_the_devanagari_full_stop():
+    sentence = "भाडेकरूने दर महिन्याच्या पाच तारखेला ठरलेले भाडे मालकाला द्यावे"
+    text = " ".join(f"{sentence} {i}।" for i in range(60))  # one long paragraph
+    chunks = chunk_pages([page(1, text)], "ws", "doc")
+    assert len(chunks) > 1
+    # Every chunk except possibly the last ends at a full stop, not mid-sentence.
+    assert all(c.text.endswith("।") for c in chunks[:-1])
+
+
+# --- Headings ---
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "1. Definitions",
+        "7.2 Termination",
+        "IV. Payment Terms",
+        "(a) Scope of Work",
+        "Clause 7",
+        "SCHEDULE A",
+        "PAYMENT TERMS",
+        "१. व्याख्या",
+        "कलम ५",
+        "धारा 12: भाडे",
+    ],
+)
+def test_headings_are_recognised(line):
+    assert is_heading(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "The tenant shall pay rent on the fifth day of every month.",
+        "1. The tenant shall pay the rent on time.",
+        "भाडेकरूने भाडे द्यावे।",
+        "Payment terms",
+        "",
+        "SECTION " + "X" * 100,
+    ],
+)
+def test_ordinary_lines_are_not_headings(line):
+    assert not is_heading(line)
+
+
+def test_chunk_gets_the_nearest_heading_above_it():
+    # Each clause is long enough to fill several chunks.
+    text = "1. Rent\n" + long_text(60, "rent") + "\n\n2. Deposit\n" + long_text(60, "deposit")
+    chunks = chunk_pages([page(1, text)], "ws", "doc")
+    only_rent = [c for c in chunks if "deposit" not in c.text.lower()]
+    only_deposit = [c for c in chunks if "rent" not in c.text.lower()]
+    assert only_rent and only_deposit
+    assert {c.heading for c in only_rent} == {"1. Rent"}
+    assert {c.heading for c in only_deposit} == {"2. Deposit"}
+
+
+def test_heading_carries_over_to_the_next_page():
+    pages = [
+        page(1, "PAYMENT TERMS\n" + long_text(30, "rent")),
+        page(2, long_text(30, "fee")),
+    ]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert any(c.page_start == 2 for c in chunks)
+    assert {c.heading for c in chunks} == {"PAYMENT TERMS"}
+
+
+def test_text_before_any_heading_has_no_heading():
+    pages = [page(1, long_text(30, "intro")), page(2, "TERMS\n" + long_text(30, "rent"))]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert chunks[0].heading is None
+    assert chunks[-1].heading == "TERMS"
+
+
+# --- Section keys ---
+
+
+def test_section_key_changes_when_the_heading_changes():
+    pages = [
+        page(1, long_text(30, "intro")),
+        page(2, "RENT\n" + long_text(30, "rent")),
+        page(3, "DEPOSIT\n" + long_text(30, "deposit")),
+    ]
+    chunks = chunk_pages(pages, "ws", "doc")
+    expected = {None: "h0", "RENT": "h1", "DEPOSIT": "h2"}
+    assert [c.section_key for c in chunks] == [expected[c.heading] for c in chunks]
+    assert chunks[0].section_key == "h0" and chunks[-1].section_key == "h2"
+
+
+def test_without_headings_chunks_are_grouped_in_fives():
+    chunks = chunk_pages([page(1, long_text(400))], "ws", "doc")
+    assert len(chunks) > 10
+    assert [c.section_key for c in chunks] == [f"g{i // 5}" for i in range(len(chunks))]
