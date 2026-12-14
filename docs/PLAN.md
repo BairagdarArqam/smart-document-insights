@@ -262,7 +262,7 @@ The project starts in a new, empty repository, not a fork of `megaProject`. Idea
 
 ### Phase 1: MVP, ingestion pipeline + Ask (2 weeks)
 
-- [ ] `services/extract.py`: per-page text with page numbers (PyMuPDF)
+- [x] `services/extract.py`: per-page text with page numbers (PyMuPDF)
 - [ ] `services/chunk.py`: page-aware splitting with metadata
 - [ ] `services/embed.py`: load `multilingual-e5-small` once at startup
 - [ ] `POST /documents`: validate → extract → chunk → embed → store, synchronous

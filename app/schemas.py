@@ -43,6 +43,12 @@ class Chunk(BaseModel):  # one vector-store record
     # the 384-dim embedding is stored by the vector DB itself
 
 
+class ExtractedPage(BaseModel):  # output of services/extract.py
+    page: int  # 1-based, as shown in a PDF viewer
+    text: str
+    is_scan: bool = False  # too little text: probably an image, needs OCR
+
+
 class Evidence(BaseModel):
     chunk_id: str
     quote: str  # short exact text, shown on hover

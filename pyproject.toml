@@ -7,14 +7,15 @@ name = "smart-document-insights"
 version = "0.1.0"
 description = "Upload documents, then search, ask, summarise and compare them, with every answer cited to a page."
 requires-python = ">=3.11"
-# Only the packages the current phase uses. Each phase adds its own
-# (Phase 1: pymupdf, python-docx, langchain-text-splitters, sentence-transformers, groq).
+# Only the packages the code uses so far. Each phase adds its own.
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
     "pydantic>=2.7",
     "python-dotenv>=1.0",
     "chromadb>=0.5",
+    "pymupdf>=1.24",
+    "python-docx>=1.1",
 ]
 
 [project.optional-dependencies]

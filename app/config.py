@@ -40,6 +40,8 @@ SIMILARITY_THRESHOLD: float = _float("SIMILARITY_THRESHOLD", 0.75)
 # --- Uploads ---
 MAX_FILE_MB: int = _int("MAX_FILE_MB", 20)
 MAX_FILES_PER_UPLOAD: int = _int("MAX_FILES_PER_UPLOAD", 5)
+# A PDF page with less text than this is treated as a scanned image (OCR in Phase 5).
+MIN_PAGE_CHARS: int = _int("MIN_PAGE_CHARS", 20)
 
 # --- Rate limits (requests per IP per hour) ---
 RATE_LIMIT_UPLOAD: int = _int("RATE_LIMIT_UPLOAD", 10)

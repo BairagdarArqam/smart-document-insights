@@ -22,3 +22,11 @@ class BadWorkspaceError(AppError):
 
 class RateLimitError(AppError):
     status_code = 429
+
+
+class UnsupportedFileError(AppError):
+    status_code = 415
+
+
+class UnreadableFileError(AppError):
+    status_code = 400
