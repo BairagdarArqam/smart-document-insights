@@ -1,0 +1,118 @@
+# Fictional test document. The company, people and figures are made up.
+
+id: biz_business_plan
+section: business
+language: en
+filename: business_plan_chaiwala_cloud_kitchen.pdf
+
+blocks:
+  - title: "Business Plan: Kulhad Kitchen"
+  - paragraphs:
+      - >-
+        A cloud kitchen for regional breakfast and tea in Nagpur. Prepared by the founders,
+        Aditi Rangari and Saurabh Wankhede, for discussion with investors. April 2026.
+
+  - heading: 1. Executive Summary
+    paragraphs:
+      - >-
+        Kulhad Kitchen will serve tarri poha, sabudana khichdi, thalipeeth, and fresh tea in
+        clay kulhads, delivered within 25 minutes to offices and hostels in Nagpur. We will
+        start with one kitchen in Dharampeth and add two more in Sitabuldi and Manish Nagar
+        by the end of year two. We are raising ₹60 lakh for 12% of the company to fund the
+        first two kitchens, the brand launch and twelve months of operating losses.
+      - >-
+        We expect revenue of ₹1.42 crore in year one and ₹4.10 crore in year three, and plan
+        to reach monthly operating break-even in month 14.
+
+  - heading: 2. The Problem and the Opportunity
+    paragraphs:
+      - >-
+        Nagpur has over 1.2 lakh students and young professionals living away from home.
+        Delivery apps offer many lunch and dinner options, but breakfast choices before
+        10 a.m. are limited to packaged food and a few chains selling sandwiches. In our
+        survey of 410 hostel residents and office workers, 63% said they skip breakfast at
+        least three days a week, and 71% of those said they would order a local breakfast
+        under ₹120 if it arrived hot.
+
+  - heading: 3. Products and Pricing
+    table:
+      header: [Item, Price (₹), Food cost (%)]
+      rows:
+        - [Tarri poha with sev and lemon, 79, 27]
+        - [Sabudana khichdi with curd, 99, 31]
+        - [Thalipeeth with white butter, 109, 29]
+        - [Masala tea in kulhad (200 ml), 39, 22]
+        - [Breakfast combo (poha + tea), 109, 26]
+
+  - heading: 4. Operations
+    cross_page_break: true
+    paragraphs:
+      - >-
+        Each kitchen will be about 450 square feet, rented in a lane behind a main road to
+        keep rent low, at ₹45,000 to ₹55,000 a month. A kitchen needs 7 staff across two
+        shifts: a head cook, three cooks, two packers and a dispatch supervisor. We will
+        open at 6:30 a.m. and close at 3:00 p.m., with a smaller evening tea-and-snacks menu
+        added in month 6.
+      - >-
+        All orders come through two food delivery apps and our own WhatsApp ordering line.
+        Kulhads are bought from potters in Bhandara district at ₹3.20 each, and we will
+        offer a ₹5 discount to customers who return clean kulhads for recycling as garden
+        pots.
+
+  - heading: 5. Marketing
+    paragraphs:
+      - >-
+        We will launch with free tea for the first 1,000 orders, sampling stalls outside six
+        colleges, and partnerships with three co-working spaces. Our target customer
+        acquisition cost is ₹140, and we expect a customer to order 9 times in the first
+        year.
+
+  - heading: 6. Financial Projections
+    table:
+      header: [₹ lakh, Year 1, Year 2, Year 3]
+      rows:
+        - [Revenue, "142.0", "268.0", "410.0"]
+        - [Food and packaging cost, "41.2", "75.0", "110.7"]
+        - [Delivery app commission, "31.2", "56.3", "82.0"]
+        - [Staff, "28.6", "52.0", "78.0"]
+        - [Rent and utilities, "9.8", "21.5", "32.0"]
+        - [Marketing, "18.0", "16.0", "20.5"]
+        - [Operating profit (loss), "(-) 7.4", "29.2", "65.8"]
+
+  - heading: 7. Funding and Use of Funds
+    paragraphs:
+      - >-
+        We seek ₹60 lakh for 12% equity. The money will be used as follows: kitchen fit-out
+        and equipment for two kitchens ₹24 lakh, brand launch and marketing ₹14 lakh,
+        working capital and operating losses ₹16 lakh, and technology and contingency ₹6
+        lakh. The founders have already invested ₹18 lakh of their own savings.
+
+  - heading: 8. Risks
+    paragraphs:
+      - >-
+        The main risks are dependence on delivery apps, whose commissions of 22% to 25% can
+        rise; food safety incidents; and copying by larger brands. We will reduce app
+        dependence by growing direct WhatsApp orders to 30% of sales by year two, and keep
+        FSSAI registration and monthly third-party hygiene audits.
+
+facts:
+  raise: raising ₹60 lakh for 12% of the company
+  breakeven: reach monthly operating break-even in month 14
+  survey: 63% said they skip breakfast at least three days a week
+  kulhad_cost: Kulhads are bought from potters in Bhandara district at ₹3.20 each
+  cac: target customer acquisition cost is ₹140
+  combo: Breakfast combo (poha + tea) 109
+
+questions:
+  - question: How much money is the company raising, and for what stake?
+    answer: ₹60 lakh for 12% equity.
+    facts: [raise]
+  - question: When does the plan expect to break even?
+    answer: Monthly operating break-even in month 14.
+    facts: [breakeven]
+  - question: What is the price of the breakfast combo?
+    answer: ₹109 (poha and tea).
+    facts: [combo]
+  - question: Who are the company's existing angel investors?
+    answer: null
+    facts: []

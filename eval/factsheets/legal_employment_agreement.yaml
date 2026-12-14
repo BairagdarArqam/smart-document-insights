@@ -1,0 +1,153 @@
+# Fictional test document. Every person, company and figure is made up.
+
+id: legal_employment_agreement
+section: legal
+language: en
+filename: employment_agreement_tarangini.pdf
+
+blocks:
+  - title: EMPLOYMENT AGREEMENT
+
+  - paragraphs:
+      - >-
+        This Employment Agreement is made at Hyderabad on 12th January, 2026 between
+        Tarangini Software Solutions Private Limited, having its office at Level 9, Cyber
+        Pearl, HITEC City, Hyderabad 500081 (the "Company"), and Mr. Pranav Raghunath Iyengar,
+        son of Mr. Raghunath Iyengar, residing at Flat 302, Sai Krupa Residency, Madhapur,
+        Hyderabad 500081 (the "Employee").
+
+  - heading: 1. Appointment and Position
+    paragraphs:
+      - >-
+        The Company appoints the Employee as Senior Machine Learning Engineer in the Data
+        Platforms team, reporting to the Head of Data Platforms. The Employee's date of
+        joining shall be 2nd February, 2026. The Company may change the Employee's
+        reporting line or team, in line with business needs, without reducing the
+        Employee's grade or salary.
+
+  - heading: 2. Probation
+    paragraphs:
+      - >-
+        The Employee shall be on probation for 6 (six) months from the date of joining.
+        During probation either party may end the employment by giving 15 (fifteen) days'
+        written notice. The Company may extend probation once by up to 3 (three) months by
+        written notice, giving its reasons. On successful completion, the Employee shall be
+        confirmed in writing.
+
+  - heading: 3. Place of Work and Hours
+    paragraphs:
+      - >-
+        The Employee's place of work is the Company's Hyderabad office. The Employee may
+        work from home for up to 2 (two) days a week with the manager's approval. Normal
+        working hours are 45 hours a week, Monday to Friday. The Employee may be asked to
+        support production incidents outside these hours on a rotation, for which a
+        separate on-call allowance is paid.
+
+  - heading: 4. Remuneration
+    paragraphs:
+      - >-
+        The Employee's total fixed compensation is ₹32,40,000 (Rupees Thirty-Two Lakh Forty
+        Thousand only) per year, made up as set out in the table below. Salary is paid
+        monthly, on the last working day of each month, after deduction of taxes and
+        statutory contributions.
+    table:
+      header: [Component, Amount per year (₹)]
+      widths: [110, 60]
+      rows:
+        - [Basic salary, "12,96,000"]
+        - [House rent allowance, "6,48,000"]
+        - [Special allowance, "10,40,160"]
+        - [Employer's contribution to provident fund, "1,55,520"]
+        - [Gratuity (4.81% of basic), "62,338"]
+        - [Medical insurance premium, "-"]
+        - [Total fixed compensation (rounded), "32,40,000"]
+
+  - heading: 5. Variable Pay and Joining Bonus
+    paragraphs:
+      - >-
+        The Employee is eligible for an annual performance bonus of up to 15% of fixed
+        compensation, based on individual and company performance, paid in June each year.
+      - >-
+        The Company shall pay a one-time joining bonus of ₹2,00,000 (Rupees Two Lakh only)
+        with the first month's salary. If the Employee resigns within 12 (twelve) months of
+        joining, the Employee shall repay the joining bonus in full.
+
+  - heading: 6. Leave
+    paragraphs:
+      - >-
+        The Employee is entitled to 20 (twenty) days of earned leave, 10 (ten) days of sick
+        leave and 2 (two) days of optional holidays each calendar year, in addition to the
+        Company's list of public holidays. Up to 30 days of unused earned leave may be
+        carried forward. Maternity and paternity leave follow the Company's leave policy and
+        applicable law.
+
+  - heading: 7. Confidentiality and Intellectual Property
+    cross_page_break: true
+    paragraphs:
+      - >-
+        The Employee shall keep confidential all information about the Company, its clients
+        and its products that the Employee learns during employment, both during and after
+        employment. All inventions, code, models, documents and other work created by the
+        Employee in the course of employment, or using the Company's resources, shall belong
+        to the Company from the moment of creation, and the Employee hereby assigns all
+        rights in them to the Company.
+      - >-
+        Open-source contributions made in the Employee's own time and without Company
+        resources or confidential information are outside this clause, provided the
+        Employee informs the manager in writing before contributing to any project that
+        competes with the Company's products.
+
+  - heading: 8. Notice Period and Termination
+    paragraphs:
+      - >-
+        After confirmation, either party may end the employment by giving 60 (sixty) days'
+        written notice, or salary in lieu of notice for any part not served. The Company may
+        accept a shorter notice period at its discretion. The Company may end the
+        employment without notice for gross misconduct, including fraud, theft, harassment,
+        or a serious breach of the confidentiality clause.
+
+  - heading: 9. Non-Solicitation
+    paragraphs:
+      - >-
+        For 12 (twelve) months after leaving the Company, the Employee shall not solicit
+        any client with whom the Employee dealt in the last year of employment, or
+        persuade any employee of the Company to leave. This clause does not prevent the
+        Employee from taking up any lawful employment.
+
+  - heading: 10. Code of Conduct and Policies
+    paragraphs:
+      - >-
+        The Employee shall follow the Company's code of conduct, information security
+        policy, anti-harassment policy and other policies in force from time to time, which
+        are available on the Company intranet.
+
+  - heading: 11. Governing Law
+    paragraphs:
+      - >-
+        This Agreement is governed by the laws of India, and the courts at Hyderabad shall
+        have exclusive jurisdiction.
+
+  - signatures:
+      - For Tarangini Software Solutions Private Limited — Shalini Reddy, Head of People
+      - Employee — Pranav Raghunath Iyengar
+
+facts:
+  ctc: ₹32,40,000 (Rupees Thirty-Two Lakh Forty Thousand only) per year
+  probation: on probation for 6 (six) months from the date of joining
+  notice: either party may end the employment by giving 60 (sixty) days' written notice
+  joining_bonus: If the Employee resigns within 12 (twelve) months of joining, the Employee shall repay the joining bonus in full
+  wfh: work from home for up to 2 (two) days a week
+
+questions:
+  - question: What is the notice period after confirmation?
+    answer: 60 days' written notice, or salary in lieu of notice.
+    facts: [notice]
+  - question: Does the employee have to return the joining bonus if they leave early?
+    answer: Yes, the ₹2,00,000 joining bonus must be repaid in full if the employee resigns within 12 months of joining.
+    facts: [joining_bonus]
+  - question: What is the basic salary per year?
+    answer: ₹12,96,000.
+    facts: [ctc]
+  - question: Does the company provide a relocation allowance?
+    answer: null
+    facts: []

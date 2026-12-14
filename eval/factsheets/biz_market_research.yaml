@@ -1,0 +1,102 @@
+# Fictional test document. The firm, survey and figures are made up.
+
+id: biz_market_research
+section: business
+language: en
+filename: market_research_ev_two_wheelers.pdf
+
+blocks:
+  - title: Electric Two-Wheeler Adoption in Tier-2 Cities of Maharashtra
+  - paragraphs:
+      - >-
+        Market research report prepared by Sahyadri Insights Research Private Limited for
+        Vegavaan Motors Private Limited. Fieldwork: November to December 2025. Report date:
+        20th January, 2026.
+
+  - heading: 1. Key Findings
+    paragraphs:
+      - >-
+        We surveyed 2,400 adults who own or plan to buy a two-wheeler in Nashik, Kolhapur,
+        Solapur and Amravati. 28% of planned buyers say their next two-wheeler will be
+        electric, up from 17% in our 2024 survey. Range anxiety remains the main barrier,
+        named by 54% of those not considering an electric vehicle, followed by battery
+        replacement cost (41%) and lack of service centres (33%).
+      - >-
+        Buyers expect a real-world range of at least 110 km per charge and are willing to
+        pay up to ₹1,15,000 on-road for a scooter that meets it. Only 9% would pay more than
+        ₹1,30,000.
+
+  - heading: 2. Method
+    paragraphs:
+      - >-
+        Face-to-face interviews were conducted at homes, markets and dealer showrooms by
+        trained interviewers in Marathi and Hindi. The sample was set by city, gender and
+        age to match census proportions of adults in households owning a two-wheeler. The
+        margin of error for the full sample is about plus or minus 2 percentage points at 95%
+        confidence, and about plus or minus 4 points for each city.
+    table:
+      header: [City, Interviews, Planning an EV (%), Already own an EV (%)]
+      rows:
+        - [Nashik, 640, 31, 7]
+        - [Kolhapur, 580, 29, 6]
+        - [Solapur, 600, 24, 4]
+        - [Amravati, 580, 27, 5]
+        - [All four cities, "2,400", 28, 6]
+
+  - heading: 3. Who Is Buying
+    cross_page_break: true
+    paragraphs:
+      - >-
+        Interest in electric scooters is highest among women aged 18 to 34 (36%) and among
+        households that already have a rooftop solar system (44%). Daily commuting distance
+        matters: buyers who ride 20 to 40 km a day are the most interested, because their
+        fuel savings are large but their range needs are still well within today's
+        scooters. Those riding over 60 km a day, mostly sales staff and delivery riders, are
+        the least interested (14%).
+
+  - heading: 4. Charging and Service
+    paragraphs:
+      - >-
+        83% of likely buyers plan to charge at home. However, 37% of those living in
+        apartments say their society has not allowed charging points in the parking area,
+        or they have not asked. Respondents rated "a service centre within 5 km" as more
+        important than fast charging on highways.
+
+  - heading: 5. Brand Perception
+    paragraphs:
+      - >-
+        Established petrol scooter brands are trusted most for reliability, while new
+        electric-only brands lead on technology and app features. Vegavaan is known to 19%
+        of respondents unprompted and 46% when shown the logo, mostly in Nashik and Kolhapur
+        where it has showrooms.
+
+  - heading: 6. Recommendations
+    paragraphs:
+      - >-
+        (1) Launch a model with a certified real-world range of 110 to 120 km at an on-road
+        price under ₹1,15,000. (2) Offer a battery warranty of at least 5 years or 60,000
+        km, which 58% said would make them more likely to buy. (3) Open service points in
+        Solapur and Amravati before expanding showrooms there. (4) Work with housing
+        societies to install shared charging points, starting with 50 societies in Nashik.
+
+facts:
+  ev_share: 28% of planned buyers say their next two-wheeler will be electric
+  range_anxiety: named by 54% of those not considering an electric vehicle
+  price: pay up to ₹1,15,000 on-road
+  warranty: battery warranty of at least 5 years or 60,000 km
+  sample: We surveyed 2,400 adults
+  nashik: Nashik 640 31 7
+
+questions:
+  - question: What share of planned buyers intend to buy an electric two-wheeler?
+    answer: 28%, up from 17% in 2024.
+    facts: [ev_share]
+  - question: What is the main barrier to buying an electric scooter?
+    answer: Range anxiety, named by 54% of those not considering one.
+    facts: [range_anxiety]
+  - question: Which city had the highest interest in EVs?
+    answer: Nashik, with 31% planning an EV.
+    facts: [nashik]
+  - question: What is Vegavaan's market share in Pune?
+    answer: null
+    facts: []

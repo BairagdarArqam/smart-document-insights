@@ -44,6 +44,10 @@ def extract_pages(data: bytes, filename: str) -> list[ExtractedPage]:
 
 def _clean(text: str) -> str:
     """Tidy whitespace but keep line breaks, which chunking uses to find headings."""
+    # Zero-width spaces are invisible but split words, so a search for the word fails.
+    # Some PDF writers put them inside Hindi and Marathi words. (Zero-width *joiners*
+    # are kept: they change how Devanagari letters join.)
+    text = text.replace("\u200b", "")
     lines = [line.rstrip() for line in text.splitlines()]
     text = "\n".join(lines)
     text = re.sub(r"\n{3,}", "\n\n", text)  # at most one blank line in a row

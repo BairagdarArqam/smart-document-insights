@@ -1,0 +1,49 @@
+# Fictional company. Figures are calculated from fin_company_vindhya.yaml.
+id: fin_q1_fy26
+section: financial
+language: en
+kind: quarterly
+company: fin_company_vindhya
+quarter: FY26Q1
+filename: vindhya_agro_q1_fy26_results.pdf
+board_date: 8 August 2025
+
+commentary:
+  - >-
+    The quarter began with soft edible oil prices. Imported soybean and palm oil costs fell
+    through May and June, and we passed part of the saving to consumers while protecting
+    margins. Edible Oils volumes grew 6% as our one-litre pouch packs gained shelf space in
+    general trade across Madhya Pradesh and Chhattisgarh.
+  - >-
+    Packaged Flour was the standout segment. The new chakki-atta line at our Dewas plant,
+    commissioned in April 2025, ran at 71% utilisation in its first quarter and added about
+    2,900 tonnes of output. Spices and Ready Mixes grew modestly as summer is a lean season
+    for the category.
+  - >-
+    Looking ahead, an early and normal monsoon forecast supports kharif sowing of soybean.
+    We will keep inventory of mustard seed lean until the crop outlook is clearer.
+notes:
+  - >-
+    The new chakki-atta line at the Dewas plant was capitalised on 14 April 2025 at a cost of
+    ₹38.60 crore, funded from internal accruals.
+
+facts:
+  revenue: Revenue from operations for the first quarter was ₹768.60 crore
+  ebitda: EBITDA was ₹63.63 crore, a margin of 8.3%
+  net_profit: Net profit for the quarter was ₹32.65 crore
+  dewas_line: ran at 71% utilisation in its first quarter
+  dewas_cost: capitalised on 14 April 2025 at a cost of ₹38.60 crore
+
+questions:
+  - question: What was Vindhya Agro's revenue from operations in Q1 FY26, and how did it compare with a year earlier?
+    answer: ₹768.60 crore, up 8.5% from ₹708.45 crore in Q1 FY25.
+    facts: [revenue]
+  - question: How did the new Dewas flour line perform in its first quarter?
+    answer: It ran at 71% utilisation and added about 2,900 tonnes of output.
+    facts: [dewas_line]
+  - question: What did the new chakki-atta line at Dewas cost?
+    answer: ₹38.60 crore, capitalised on 14 April 2025 and funded from internal accruals.
+    facts: [dewas_cost]
+  - question: How many employees did Vindhya Agro have at the end of Q1 FY26?
+    answer: null
+    facts: []

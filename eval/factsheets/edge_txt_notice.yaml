@@ -1,0 +1,30 @@
+# Edge case: the same notice as edge_docx_notice, saved as plain text. The page break
+# becomes a form feed character, which our extractor treats as a new page.
+
+id: edge_txt_notice
+section: general
+language: en
+kind: txt
+content_from: edge_docx_notice
+filename: office_relocation_notice.txt
+
+facts:
+  last_day: last working day at Shivajinagar will be Friday, 27th February, 2026
+  allowance: transport allowance of ₹2,500 per month will be paid for six months
+  route2: "Route 2: Kothrud – Deccan – Koregaon Park – Kharadi"
+  packing: pack your personal items in the labelled boxes provided by the facilities team by 5:00 p.m. on 26th February
+  cards: Access cards for Kharadi will be issued at the reception from 23rd February
+
+questions:
+  - question: When must employees pack their personal items?
+    answer: By 5:00 p.m. on 26th February.
+    facts: [packing]
+  - question: Which bus route goes through Kothrud?
+    answer: Route 2, departing at 7:55 a.m.
+    facts: [route2]
+  - question: When will the new access cards be issued?
+    answer: From 23rd February, at the reception. Old cards stop working on 28th February.
+    facts: [cards]
+  - question: Will the company provide lunch at the Kharadi office?
+    answer: null
+    facts: []

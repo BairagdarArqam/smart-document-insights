@@ -1,0 +1,133 @@
+# Fictional test document. The bank, borrower and every figure are made up.
+
+id: fin_loan_sanction
+section: financial
+language: en
+filename: loan_sanction_letter_shree_ganesh.pdf
+
+blocks:
+  - title: NARMADA VALLEY CO-OPERATIVE BANK LTD.
+
+  - paragraphs:
+      - "MSME Credit Centre, 18 Malviya Nagar, Bhopal 462003"
+      - "Ref. No. NVCB/MSME/BPL/2026/0417. Date: 9th June, 2026"
+      - >-
+        To, M/s Shree Ganesh Packaging Industries, Plot No. 34-B, Industrial Area,
+        Govindpura, Bhopal 462023. Kind attention: Mr. Mahesh Kumar Saxena, Proprietor.
+
+  - heading: "Subject: Sanction of credit facilities"
+    paragraphs:
+      - >-
+        Dear Sir, with reference to your application dated 12th May, 2026, we are pleased
+        to inform you that the Bank has sanctioned the following credit facilities to you,
+        subject to the terms and conditions set out in this letter and in the loan
+        documents.
+    table:
+      header: [Facility, Amount (₹ lakh), Purpose, Tenure]
+      widths: [36, 26, 76, 32]
+      rows:
+        - [Term loan, "85.00", Purchase of a 5-ply corrugation line and a flexo printer-slotter, 7 years]
+        - [Cash credit, "40.00", Working capital for raw material and receivables, 12 months (renewable)]
+        - [Bank guarantee, "10.00", Performance guarantees for government supply orders, Up to 24 months]
+        - [Total, "135.00", "", ""]
+
+  - heading: 1. Rate of Interest
+    paragraphs:
+      - >-
+        The term loan shall carry interest at the Bank's one-year MCLR plus 1.75%, which is
+        presently 10.40% per annum, floating, with monthly rests. The cash credit shall carry
+        interest at one-year MCLR plus 2.25%, presently 10.90% per annum. The rates will
+        change whenever the Bank's MCLR changes.
+
+  - heading: 2. Repayment
+    paragraphs:
+      - >-
+        The term loan shall be repaid in 78 (seventy-eight) equated monthly instalments
+        after a moratorium of 6 (six) months from the date of first disbursement. Interest
+        during the moratorium shall be paid monthly as charged. The cash credit is repayable
+        on demand and shall be reviewed every year.
+
+  - heading: 3. Margin
+    paragraphs:
+      - >-
+        The borrower shall bring in a margin of 25% of the cost of the machinery, being
+        ₹28.35 lakh, before the first disbursement of the term loan. For the cash credit,
+        a margin of 25% on stocks and 40% on receivables up to 90 days old shall apply.
+
+  - heading: 4. Security
+    cross_page_break: true
+    paragraphs:
+      - >-
+        Primary security: hypothecation of the machinery financed from the term loan, and
+        hypothecation of all stocks and book debts of the borrower, present and future.
+      - >-
+        Collateral security: equitable mortgage of the industrial plot No. 34-B, Industrial
+        Area, Govindpura, Bhopal, together with the factory building on it, valued at
+        ₹1,62,00,000 by the Bank's approved valuer on 28th May, 2026.
+      - >-
+        Personal guarantee: Mr. Mahesh Kumar Saxena and Mrs. Rekha Saxena. The facilities are
+        also covered under the CGTMSE credit guarantee scheme, and the annual guarantee fee
+        shall be borne by the borrower.
+
+  - heading: 5. Processing Charges and Other Costs
+    paragraphs:
+      - >-
+        A processing fee of 0.50% of the total limits, that is ₹67,500 plus GST, is payable
+        before documentation. Stamp duty, mortgage registration, valuation and legal
+        scrutiny charges shall be borne by the borrower.
+
+  - heading: 6. Prepayment
+    paragraphs:
+      - >-
+        The term loan may be prepaid without charge if repaid from the borrower's own
+        funds. If the loan is taken over by another bank or financial institution, a
+        prepayment charge of 2% of the amount prepaid shall apply.
+
+  - heading: 7. Covenants
+    paragraphs:
+      - >-
+        The borrower shall (a) submit monthly stock statements by the 10th of the following
+        month; (b) submit audited financial statements within 6 months of the end of each
+        financial year; (c) route all sales through the cash credit account; (d) keep the
+        assets insured against fire, burglary and natural calamities with the Bank's clause;
+        and (e) not take any other borrowing without the Bank's prior written consent.
+      - >-
+        Delay in submitting stock statements will attract penal charges of ₹500 per month
+        of delay. Overdue amounts will attract penal charges of 2% per annum over the
+        applicable rate.
+
+  - heading: 8. Validity
+    paragraphs:
+      - >-
+        This sanction is valid for 90 (ninety) days from the date of this letter. If the
+        documents are not executed within this period, the sanction shall lapse unless the
+        Bank extends it in writing.
+      - >-
+        Please sign and return the duplicate copy of this letter as a token of your
+        acceptance of the terms.
+
+  - signatures:
+      - For Narmada Valley Co-operative Bank Ltd. — Vinod Kumar Khare, Chief Manager
+      - Accepted — Mahesh Kumar Saxena, Proprietor
+
+facts:
+  margin: margin of 25% of the cost of the machinery, being ₹28.35 lakh
+  rate: presently 10.40% per annum, floating, with monthly rests
+  repayment: repaid in 78 (seventy-eight) equated monthly instalments after a moratorium of 6 (six) months
+  collateral: valued at ₹1,62,00,000 by the Bank's approved valuer
+  prepayment: a prepayment charge of 2% of the amount prepaid shall apply
+  validity: This sanction is valid for 90 (ninety) days from the date of this letter
+
+questions:
+  - question: What is the interest rate on the term loan?
+    answer: One-year MCLR plus 1.75%, presently 10.40% per annum, floating.
+    facts: [rate]
+  - question: How is the term loan repaid?
+    answer: In 78 monthly instalments after a 6-month moratorium.
+    facts: [repayment]
+  - question: Is there a charge if another bank takes over the loan?
+    answer: Yes, 2% of the amount prepaid.
+    facts: [prepayment]
+  - question: What is the borrower's credit rating?
+    answer: null
+    facts: []

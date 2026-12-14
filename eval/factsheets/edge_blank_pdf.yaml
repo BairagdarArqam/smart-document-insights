@@ -1,0 +1,9 @@
+# Edge case: a PDF with two empty pages. Upload must say there is no text to read.
+
+id: edge_blank_pdf
+section: general
+language: en
+kind: blank
+pages: 2
+expect: no_text
+filename: blank_two_pages.pdf

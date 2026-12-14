@@ -1,0 +1,183 @@
+# Fictional test document. Every person, company and figure is made up.
+
+id: legal_nda_mutual
+section: legal
+language: en
+filename: mutual_nda_kestrel_orbitline.pdf
+
+blocks:
+  - title: MUTUAL NON-DISCLOSURE AGREEMENT
+
+  - paragraphs:
+      - >-
+        This Mutual Non-Disclosure Agreement (the "Agreement") is entered into on 3rd March,
+        2026 (the "Effective Date") at Bengaluru.
+
+  - heading: BETWEEN
+    paragraphs:
+      - >-
+        Kestrel Analytics Private Limited, a company incorporated under the Companies Act,
+        2013, having its registered office at 5th Floor, Prestige Arcadia, Koramangala 4th
+        Block, Bengaluru 560034, represented by its Director, Mr. Nikhil Venkatraman
+        ("Kestrel");
+      - AND
+      - >-
+        Orbitline Logistics Limited, a company incorporated under the Companies Act, 1956,
+        having its registered office at Plot 22, MIDC Mahape, Navi Mumbai 400710,
+        represented by its Chief Operating Officer, Ms. Farah Contractor ("Orbitline").
+      - >-
+        Kestrel and Orbitline are each a "Party" and together the "Parties". A Party
+        disclosing information is the "Disclosing Party" and a Party receiving it is the
+        "Receiving Party".
+
+  - heading: 1. Purpose
+    paragraphs:
+      - >-
+        The Parties wish to evaluate a possible engagement under which Kestrel would build a
+        route-optimisation and demand-forecasting system for Orbitline's warehouse network
+        (the "Purpose"). For the Purpose, each Party may disclose Confidential Information
+        to the other.
+
+  - heading: 2. Confidential Information
+    paragraphs:
+      - >-
+        "Confidential Information" means all information disclosed by a Party to the other,
+        whether in writing, orally, electronically or by inspection, that is marked as
+        confidential or that a reasonable person would understand to be confidential. It
+        includes shipment volumes, customer lists, pricing, source code, model designs,
+        data sets, business plans and the terms of this Agreement.
+      - >-
+        Information disclosed orally shall be Confidential Information only if the
+        Disclosing Party confirms its confidential nature in writing within 15 (fifteen)
+        days of disclosure.
+
+  - heading: 3. Exclusions
+    paragraphs:
+      - >-
+        Confidential Information does not include information that (a) is or becomes
+        public through no fault of the Receiving Party; (b) was lawfully known to the
+        Receiving Party before disclosure, as shown by its written records; (c) is lawfully
+        received from a third party without a duty of confidentiality; or (d) is
+        independently developed by the Receiving Party without use of the Disclosing
+        Party's Confidential Information.
+
+  - heading: 4. Obligations of the Receiving Party
+    cross_page_break: true
+    paragraphs:
+      - >-
+        The Receiving Party shall (a) use the Confidential Information only for the
+        Purpose; (b) protect it with at least the same degree of care it uses for its own
+        confidential information, and in no case less than reasonable care; (c) disclose it
+        only to its employees, directors and professional advisers who need to know it for
+        the Purpose and who are bound by written confidentiality obligations at least as
+        strict as those in this Agreement; and (d) not copy, reverse engineer or decompile
+        any software, model or prototype received, except as needed for the Purpose.
+      - >-
+        The Receiving Party shall be responsible for any breach of this Agreement by any
+        person to whom it discloses Confidential Information.
+
+  - heading: 5. Personal Data
+    paragraphs:
+      - >-
+        If any Confidential Information contains personal data, the Receiving Party shall
+        process it only for the Purpose and in compliance with the Digital Personal Data
+        Protection Act, 2023. Orbitline shall share shipment data with customer names and
+        phone numbers removed or masked, unless Kestrel's written request explains why the
+        unmasked data is needed.
+
+  - heading: 6. Compelled Disclosure
+    paragraphs:
+      - >-
+        If the Receiving Party is required by law, court order or a regulator to disclose
+        any Confidential Information, it shall, where legally permitted, give the
+        Disclosing Party prompt written notice so that the Disclosing Party may seek a
+        protective order, and shall disclose only the part that is legally required.
+
+  - heading: 7. Term and Duration of Obligations
+    paragraphs:
+      - >-
+        This Agreement shall remain in force for 2 (two) years from the Effective Date. The
+        obligations of confidentiality shall survive for 3 (three) years after the expiry
+        or termination of this Agreement, except that obligations relating to source code
+        and trade secrets shall continue for as long as the information remains a trade
+        secret.
+
+  - heading: 8. Return or Destruction
+    paragraphs:
+      - >-
+        Within 10 (ten) business days of a written request by the Disclosing Party, or on
+        termination of this Agreement, the Receiving Party shall return or destroy all
+        Confidential Information and confirm the destruction in writing signed by an
+        authorised officer. The Receiving Party may keep one archival copy in its legal
+        department solely to prove compliance, and copies held in automatic backups need not
+        be deleted until overwritten in the normal course.
+
+  - heading: 9. No Licence and No Obligation
+    paragraphs:
+      - >-
+        Nothing in this Agreement grants any licence or right in any patent, copyright,
+        trade mark or other intellectual property. Neither Party is obliged to enter into
+        any further agreement, and either Party may end the discussions at any time.
+
+  - heading: 10. Non-Solicitation
+    paragraphs:
+      - >-
+        During the term of this Agreement and for 12 (twelve) months after it ends, neither
+        Party shall directly solicit for employment any employee of the other Party who was
+        involved in the Purpose. General advertisements not aimed at the other Party's
+        employees are not a breach of this clause.
+
+  - heading: 11. Remedies
+    paragraphs:
+      - >-
+        Each Party agrees that a breach of this Agreement may cause irreparable harm for
+        which damages would not be an adequate remedy, and that the Disclosing Party shall
+        be entitled to seek an injunction or specific performance in addition to any other
+        remedy available at law.
+
+  - heading: 12. Governing Law and Dispute Resolution
+    paragraphs:
+      - >-
+        This Agreement is governed by the laws of India. Any dispute arising out of this
+        Agreement shall be referred to arbitration by a sole arbitrator appointed jointly by
+        the Parties under the Arbitration and Conciliation Act, 1996. The seat and venue of
+        arbitration shall be Bengaluru and the language shall be English. Subject to
+        arbitration, the courts at Bengaluru shall have exclusive jurisdiction.
+
+  - heading: 13. General
+    paragraphs:
+      - >-
+        This Agreement is the entire agreement between the Parties about its subject and
+        replaces all earlier discussions. It may be amended only in writing signed by both
+        Parties. Neither Party may assign it without the other's written consent. Notices
+        shall be sent by e-mail with a copy by courier to the addresses above.
+
+  - paragraphs:
+      - >-
+        IN WITNESS WHEREOF the Parties have executed this Agreement through their
+        authorised representatives on the Effective Date.
+
+  - signatures:
+      - For Kestrel Analytics Private Limited — Nikhil Venkatraman, Director
+      - For Orbitline Logistics Limited — Farah Contractor, Chief Operating Officer
+
+facts:
+  oral: confirms its confidential nature in writing within 15 (fifteen) days of disclosure
+  survival: shall survive for 3 (three) years after the expiry or termination of this Agreement
+  return: Within 10 (ten) business days of a written request by the Disclosing Party
+  non_solicit: for 12 (twelve) months after it ends, neither Party shall directly solicit for employment
+  arbitration: The seat and venue of arbitration shall be Bengaluru
+
+questions:
+  - question: How long do the confidentiality obligations last after the agreement ends?
+    answer: Three years after expiry or termination; for source code and trade secrets, as long as they remain trade secrets.
+    facts: [survival]
+  - question: Is information shared in a meeting covered by the NDA?
+    answer: Only if the disclosing party confirms in writing within 15 days that it is confidential.
+    facts: [oral]
+  - question: Where will disputes be decided?
+    answer: By a sole arbitrator with the seat and venue in Bengaluru, under the Arbitration and Conciliation Act, 1996.
+    facts: [arbitration]
+  - question: What fee will Kestrel charge Orbitline for the forecasting system?
+    answer: null
+    facts: []

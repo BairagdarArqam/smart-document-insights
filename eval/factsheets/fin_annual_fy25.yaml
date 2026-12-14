@@ -1,0 +1,263 @@
+# Fictional company. All figures for FY 2024-25 are calculated from fin_company_vindhya.yaml,
+# so they match the "same quarter last year" columns of the FY26 quarterly results.
+# Plant-level monthly tables are generated with fixed random seeds and add up to the totals.
+
+id: fin_annual_fy25
+section: financial
+language: en
+kind: annual
+company: fin_company_vindhya
+filename: vindhya_agro_annual_report_fy25.pdf
+min_pages: 100
+# The planted fact must land deep in the document, around page 80.
+fact_page_must_be: {gst_demand: [75, 85]}
+
+year: "2024-25"
+report_number: 22nd
+dividend_per_share: 3.50
+chairman: Dr. Shailendra Pratap Chouhan
+company_secretary: Neha Agrawal
+auditors: Joshi Bhandari & Co., Chartered Accountants (Firm Registration No. 108765W)
+secretarial_auditor: Mehta Sanghvi & Associates, Company Secretaries
+agm:
+  date: Friday, 19 September 2025
+  time: "11:00 a.m."
+  venue: Hotel Narmada Residency, A.B. Road, Indore
+  book_closure: 13 September 2025 to 19 September 2025
+
+# Earlier years for the five-year table, in ₹ crore.
+history:
+  FY21: {revenue: 2104.60, ebitda: 151.80, pat: 61.25, net_worth: 612.40}
+  FY22: {revenue: 2391.15, ebitda: 168.95, pat: 70.40, net_worth: 668.75}
+  FY23: {revenue: 2655.80, ebitda: 190.20, pat: 84.10, net_worth: 734.20}
+  FY24: {revenue: 2781.45, ebitda: 205.60, pat: 93.75, net_worth: 808.90}
+
+# FY24 line items for the comparative column. EBITDA works out to ₹205.60 crore.
+fy24: {revenue: 2781.45, materials: 2248.75, employee: 98.40, other_exp: 228.70, depreciation: 51.20, finance: 38.70, other_income: 11.40}
+fy24_dividend_paid: 14.46  # ₹3.00 per share for FY 2023-24, paid in FY 2024-25
+
+accounting_policies:
+  - >-
+    Basis of preparation. The financial statements have been prepared in accordance with the
+    Indian Accounting Standards (Ind AS) notified under Section 133 of the Companies Act, 2013,
+    on the historical cost basis except for certain financial instruments measured at fair value.
+  - >-
+    Revenue recognition. Revenue from the sale of goods is recognised when control of the goods
+    passes to the customer, usually on dispatch to distributors. Revenue is shown net of trade
+    discounts, returns and goods and services tax.
+  - >-
+    Property, plant and equipment. Assets are stated at cost less accumulated depreciation.
+    Depreciation is charged on the straight-line method over the useful lives given in
+    Schedule II to the Companies Act, 2013, except plant and machinery, which is depreciated
+    over 20 years based on a technical assessment.
+  - >-
+    Inventories. Raw materials and packing materials are valued at the lower of cost and net
+    realisable value, with cost determined on the weighted average basis. Finished goods include
+    a share of production overheads.
+  - >-
+    Employee benefits. Gratuity and leave encashment are defined benefit plans, measured each
+    year by an independent actuary using the projected unit credit method.
+  - >-
+    Income tax. The Company has opted for the lower tax rate under Section 115BAA of the
+    Income-tax Act, 1961, at an effective rate of 25.17%.
+
+chairman_letter:
+  - >-
+    Dear Shareholders, it gives me great pleasure to present the 22nd Annual Report of your
+    Company. FY 2024-25 was a year in which we grew faster than the packaged foods market in
+    central India while investing for the next phase of growth.
+  - >-
+    The year was not without challenges. Edible oil prices swung sharply after the change in
+    import duty in September 2024, and a weak rabi wheat procurement season kept flour input
+    costs high in the first half. Our teams responded with disciplined buying and a sharper
+    focus on branded, higher-margin products.
+  - >-
+    Your Company's brands, "Vindhya Gold" edible oils, "Annapurna Chakki" atta and "Malwa
+    Masala" spices, are now available in over 1.6 lakh retail outlets across seven states.
+    We added 23,000 outlets during the year, most of them in Maharashtra and Chhattisgarh.
+  - >-
+    We remain committed to the farmers who supply us. Our farmer partnership programme now
+    covers 18,400 soybean and mustard growers across 212 villages, who receive seed advice,
+    soil testing and an assured purchase price.
+  - >-
+    I thank our shareholders, bankers, distributors, employees and farmer partners for their
+    trust. With your support, we look forward to another year of steady, responsible growth.
+
+board_report:
+  - >-
+    Dividend. The Board is pleased to recommend a dividend of ₹3.50 per equity share of ₹10
+    each for the financial year 2024-25, amounting to ₹16.87 crore, subject to the approval of
+    the shareholders at the ensuing Annual General Meeting.
+  - >-
+    Transfer to reserves. The Board has decided to retain the entire amount of profit for the
+    year in the retained earnings and has not transferred any amount to the general reserve.
+  - >-
+    Share capital. The paid-up equity share capital of the Company as on 31 March 2025 was
+    ₹48.21 crore, divided into 4,82,10,000 equity shares of ₹10 each. There was no change in
+    the share capital during the year.
+  - >-
+    Deposits. The Company has not accepted any deposits from the public within the meaning of
+    Chapter V of the Companies Act, 2013 during the year.
+  - >-
+    Subsidiaries, joint ventures and associates. The Company does not have any subsidiary,
+    joint venture or associate company.
+  - >-
+    Related party transactions. All contracts and arrangements with related parties during the
+    year were in the ordinary course of business and on an arm's length basis. No material
+    related party transaction required the approval of shareholders.
+  - >-
+    Internal financial controls. The Company has adequate internal financial controls with
+    reference to its financial statements. During the year, these controls were tested and no
+    material weakness in their design or operation was observed.
+  - >-
+    Statutory auditors. Joshi Bhandari & Co., Chartered Accountants (Firm Registration No.
+    108765W), were re-appointed at the 19th Annual General Meeting for a second term of five
+    years. Their report on the financial statements for the year does not contain any
+    qualification, reservation or adverse remark.
+  - >-
+    Secretarial audit. The secretarial audit report issued by Mehta Sanghvi & Associates,
+    Company Secretaries, for the year does not contain any qualification or adverse remark.
+  - >-
+    Material changes after the year end. There have been no material changes affecting the
+    financial position of the Company between the end of the financial year and the date of
+    this report.
+
+industry:
+  - >-
+    India consumed about 25.5 million tonnes of edible oil in the oil year ended October 2024,
+    of which close to 60% was imported. Branded packaged oil continues to gain share from
+    loose oil, especially in smaller towns, as consumers look for consistent quality.
+  - >-
+    Packaged atta is one of the fastest growing staples categories, as urban households move
+    from buying wheat and milling it locally to buying branded flour. In central India the
+    shift is still at an early stage, which gives regional brands with local sourcing a cost
+    and freshness advantage.
+  - >-
+    The spices market is fragmented, with regional brands holding strong positions in their
+    home states. Blended spices and ready mixes are growing faster than straight spices as
+    more households look for convenience.
+
+opportunities:
+  - >-
+    Opportunities. Rising incomes in tier-2 and tier-3 towns, the shift from loose to packaged
+    staples, and the growth of modern trade and quick-commerce platforms all favour regional
+    brands with strong distribution. Exports of spice blends to the Gulf region are a further
+    opportunity.
+  - >-
+    Threats. The main threats are volatile commodity prices, changes in import duties on
+    edible oil, competition from national brands with larger advertising budgets, and the
+    impact of erratic monsoons on crop quality and availability.
+
+risks:
+  - - "Commodity price risk"
+    - "Prices of soybean, mustard seed, palm oil and wheat can move sharply within weeks."
+    - "Forward buying for up to 60 days of need; monthly review of price outlook by the Procurement Committee."
+  - - "Import duty changes"
+    - "A change in customs duty on crude edible oil can change landed cost overnight."
+    - "Balanced mix of imported and domestic seed; pricing reviewed weekly."
+  - - "Monsoon and crop risk"
+    - "A late or weak monsoon affects seed quality and availability."
+    - "Sourcing from several growing regions; farmer partnership programme."
+  - - "Food safety"
+    - "Contamination or adulteration would harm consumers and the brands."
+    - "FSSC 22000 certification at all plants; batch testing in NABL-accredited laboratories."
+  - - "Credit risk"
+    - "Distributors may delay payments in a weak season."
+    - "Credit limits by distributor; 74% of sales on advance or within 15 days."
+  - - "Interest rate risk"
+    - "Higher interest rates increase the cost of working capital loans."
+    - "Mix of fixed and floating rate borrowings; surplus cash used to repay short-term debt."
+  - - "Cyber security"
+    - "An attack on ordering or plant systems could stop supply."
+    - "Annual third-party audit; daily off-site backup; staff training."
+  - - "Talent risk"
+    - "Plants in smaller towns find it hard to keep skilled technicians."
+    - "Skill development centre at Dewas; retention bonus for key operators."
+
+plants:
+  - {name: Indore, location: Sanwer Road Industrial Area, Indore, products: [Refined soybean oil, Refined mustard oil], capacity_tpd: 900, since: 2004, seed: 11, narrative: "Indore is our largest refinery and the base of our Edible Oils business. During the year we replaced the deodoriser with a heat-recovery unit, which cut steam use per tonne by about 9%."}
+  - {name: Dewas, location: Industrial Area No. 2, Dewas, products: [Chakki atta, Multigrain atta], capacity_tpd: 420, since: 2011, seed: 12, narrative: "Dewas is our main flour mill. Civil work for a new chakki-atta line was completed in March 2025; the line was commissioned in April 2025, after the year end."}
+  - {name: Ujjain, location: Maksi Road Industrial Area, Ujjain, products: [Turmeric powder, Chilli powder], capacity_tpd: 60, since: 2013, seed: 13, narrative: "Ujjain grinds and packs straight spices. A steam sterilisation unit installed in October 2024 allows us to meet the microbial limits required by export customers."}
+  - {name: Mandideep, location: Mandideep Industrial Area, Raisen district, products: [Kachi ghani mustard oil, Groundnut oil], capacity_tpd: 250, since: 2009, seed: 14, narrative: "Mandideep runs traditional cold-press expellers for kachi ghani mustard oil, which sells at a premium in eastern markets."}
+  - {name: Jabalpur, location: Richhai Industrial Area, Jabalpur, products: [Chakki atta, Sooji], capacity_tpd: 240, since: 2015, seed: 15, narrative: "Jabalpur serves eastern Madhya Pradesh and Chhattisgarh. Wheat is bought directly from 61 procurement centres within 120 km of the plant."}
+  - {name: Ratlam, location: Ratlam Industrial Area, products: [Besan, Ready-to-cook mixes], capacity_tpd: 85, since: 2017, seed: 16, narrative: "Ratlam produces besan and ready-to-cook mixes such as poha and upma mix. A second roasting line raised capacity from 65 to 85 tonnes per day in August 2024."}
+  - {name: Butibori, location: Butibori MIDC, Nagpur, products: [Refined soybean oil, Vanaspati], capacity_tpd: 400, since: 2012, seed: 17, narrative: "Butibori, near Nagpur, supplies Maharashtra and Telangana. It ran below capacity in the first half because of low availability of local soybean."}
+  - {name: Kota, location: RIICO Industrial Area, Kota, products: [Refined mustard oil, Mustard cake], capacity_tpd: 300, since: 2016, seed: 18, narrative: "Kota is in the heart of the mustard belt of Rajasthan. The plant processes seed bought mainly from farmer producer organisations in the Hadoti region."}
+  - {name: Akola, location: MIDC Industrial Area, Akola, products: [Cotton seed oil, Refined soybean oil], capacity_tpd: 180, since: 2019, seed: 19, narrative: "Akola crushes cotton seed and soybean from the Vidarbha region. The plant achieved zero liquid discharge certification in January 2025."}
+  - {name: Raipur, location: Urla Industrial Area, Raipur, products: [Chakki atta, Maida], capacity_tpd: 200, since: 2018, seed: 20, narrative: "Raipur supplies flour to Chhattisgarh and Odisha. Rooftop solar of 1.1 MW, commissioned in June 2024, now meets about 14% of the plant's power need."}
+  - {name: Gwalior, location: Malanpur Industrial Area, Bhind district, products: [Spice blends, Garam masala], capacity_tpd: 45, since: 2021, seed: 21, narrative: "Malanpur, near Gwalior, makes blended spices. Most of the 18 blends in the Malwa Masala range are made here."}
+  - {name: Sagar, location: Sidhgunwa Industrial Area, Sagar, products: [Refined soybean oil, Soybean meal], capacity_tpd: 220, since: 2014, seed: 22, narrative: "Sagar crushes soybean and sells the de-oiled meal to poultry feed makers. Meal exports to Vietnam resumed in the fourth quarter."}
+
+directors:
+  - {name: Dr. Shailendra Pratap Chouhan, category: Chairman and Independent Director, din: "02215870", profile: "Dr. Chouhan is an agricultural economist and a former professor at a central university. He joined the Board in 2016 and has chaired it since 2020."}
+  - {name: Rajendra Malviya, category: Managing Director, din: "07381946", profile: "Mr. Malviya is a food technologist and has been with the Company since 2005. He led the setting up of the Dewas and Jabalpur flour mills before becoming Managing Director in 2019."}
+  - {name: Kavita Shrivastava, category: Whole-time Director and Chief Financial Officer, din: "08127345", profile: "Ms. Shrivastava is a chartered accountant with 22 years of experience in finance and treasury, of which 11 years have been with the Company."}
+  - {name: Anil Kumar Jain, category: Non-Executive Director (Promoter), din: "00483621", profile: "Mr. Jain is one of the founders of the Company and guides its procurement strategy. He has over 35 years of experience in the edible oil trade."}
+  - {name: Sunita Raghuvanshi, category: Independent Director, din: "06614098", profile: "Ms. Raghuvanshi is a former banker who spent 28 years with a public sector bank, retiring as a General Manager in charge of agricultural credit."}
+  - {name: Prof. Imran Siddiqui, category: Independent Director, din: "09034772", profile: "Prof. Siddiqui teaches supply chain management at a management institute in central India and advises the Company on distribution design."}
+  - {name: Meenakshi Deshmukh, category: Independent Director, din: "08856213", profile: "Ms. Deshmukh is a food safety expert who previously headed quality assurance at a large dairy co-operative."}
+  - {name: Vikram Singh Rathore, category: Non-Executive Director, din: "05529104", profile: "Mr. Rathore is a cost accountant and a former director of finance of a state agro-industries corporation."}
+  - {name: Pooja Mittal, category: Independent Director, din: "10248837", profile: "Ms. Mittal is a technology entrepreneur who built a distributor-ordering platform used by consumer goods companies. She joined the Board in 2024."}
+
+lenders:
+  - [Narmada Valley Bank Ltd., Term loan, 7.25]
+  - [Malwa Commercial Bank Ltd., Term loan, 7.40]
+  - [Central Plains Bank Ltd., Term loan, 7.10]
+  - [Satpura Co-operative Bank Ltd., Working capital, 8.05]
+
+csr_projects:
+  - [Farmer soil-testing camps, Agriculture, Dewas and Ujjain districts, 142.50]
+  - [Midday meal kitchen support, Nutrition, Indore, 96.00]
+  - [Girls' scholarship programme, Education, Jabalpur and Sagar, 88.75]
+  - [Village pond desilting, Water conservation, Kota district, 64.20]
+  - [Mobile health van, Health, Raisen district, 51.30]
+  - [Skill centre for food processing, Livelihoods, Dewas, 47.80]
+  - [Tree plantation drive, Environment, Akola, 22.40]
+  - [Disaster relief after floods, Relief, Narmada valley, 18.05]
+
+# The contingent-liabilities note. The planted fact for the long-document test lives here.
+contingent_liabilities:
+  - >-
+    A demand of ₹4.37 crore raised by the GST authorities for the financial year 2020-21,
+    relating to input tax credit claimed on transport services, against which the Company has
+    filed an appeal before the Appellate Authority, Indore. Based on legal advice, the
+    Company believes that the demand is not tenable.
+  - >-
+    A claim of ₹1.12 crore by a former transport contractor for alleged short payment of
+    freight, pending before the Commercial Court, Indore.
+  - >-
+    Bank guarantees of ₹6.80 crore given to the Madhya Pradesh Power Management Company for
+    security deposits.
+commitments: >-
+  Estimated amount of contracts remaining to be executed on capital account and not provided
+  for, net of advances, ₹27.45 crore (previous year ₹19.60 crore).
+
+agm_resolutions:
+  - To receive, consider and adopt the audited financial statements of the Company for the financial year ended 31 March 2025, together with the reports of the Board of Directors and the Auditors.
+  - To declare a dividend of ₹3.50 per equity share for the financial year ended 31 March 2025.
+  - To appoint a Director in place of Mr. Anil Kumar Jain (DIN 00483621), who retires by rotation and, being eligible, offers himself for re-appointment.
+  - To ratify the remuneration of the cost auditors for the financial year 2025-26.
+  - To re-appoint Ms. Sunita Raghuvanshi (DIN 06614098) as an Independent Director for a second term of five years.
+
+facts:
+  gst_demand: demand of ₹4.37 crore raised by the GST authorities for the financial year 2020-21
+  dividend: dividend of ₹3.50 per equity share of ₹10 each for the financial year 2024-25
+  auditors: Joshi Bhandari & Co., Chartered Accountants (Firm Registration No. 108765W)
+  outlets: available in over 1.6 lakh retail outlets across seven states
+  ratlam: raised capacity from 65 to 85 tonnes per day in August 2024
+
+questions:
+  - question: Is there any tax demand pending against Vindhya Agro, and what is it about?
+    answer: >-
+      Yes. A GST demand of ₹4.37 crore for FY 2020-21 about input tax credit on transport
+      services, under appeal before the Appellate Authority, Indore.
+    facts: [gst_demand]
+  - question: What dividend did the Board recommend for FY 2024-25?
+    answer: ₹3.50 per equity share of ₹10 each, amounting to ₹16.87 crore.
+    facts: [dividend]
+  - question: What change was made to the Ratlam plant during the year?
+    answer: A second roasting line raised capacity from 65 to 85 tonnes per day in August 2024.
+    facts: [ratlam]
+  - question: How much did Vindhya Agro spend on advertising in FY 2024-25?
+    answer: null
+    facts: []

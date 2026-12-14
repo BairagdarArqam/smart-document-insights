@@ -1,0 +1,865 @@
+{
+  "biz_board_minutes": {
+    "file": "board_minutes_suryoday_textiles.pdf",
+    "section": "business",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "looms": {
+        "text": "add 96 air-jet looms at the Shiroli weaving unit at a total cost of ₹48.60 crore",
+        "page_start": 1,
+        "page_end": 2
+      },
+      "dividend": {
+        "text": "interim dividend of ₹1.50 per equity share",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "revenue": {
+        "text": "Revenue for the quarter was ₹218.40 crore",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "power": {
+        "text": "increase in contract demand to 6.5 MVA",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "absent": {
+        "text": "Leave of absence was granted to Mr. Suresh Bhosale",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "The Managing Director presented a proposal to add 96 air-jet",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "fa60087a020d13f172462dabafd3dd89bfcc8a0feee4d5aa95c9ee403c159d93"
+  },
+  "biz_business_plan": {
+    "file": "business_plan_chaiwala_cloud_kitchen.pdf",
+    "section": "business",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "raise": {
+        "text": "raising ₹60 lakh for 12% of the company",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "breakeven": {
+        "text": "reach monthly operating break-even in month 14",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "survey": {
+        "text": "63% said they skip breakfast at least three days a week",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "kulhad_cost": {
+        "text": "Kulhads are bought from potters in Bhandara district at ₹3.20 each",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "cac": {
+        "text": "target customer acquisition cost is ₹140",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "combo": {
+        "text": "Breakfast combo (poha + tea) 109",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "Each kitchen will be about 450 square feet, rented in a lane",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "a6bd3cc224fdf3e0e1389c8ad95d0792545f0dbf87469afed0acbc337be8a52e"
+  },
+  "biz_market_research": {
+    "file": "market_research_ev_two_wheelers.pdf",
+    "section": "business",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "ev_share": {
+        "text": "28% of planned buyers say their next two-wheeler will be electric",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "range_anxiety": {
+        "text": "named by 54% of those not considering an electric vehicle",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "price": {
+        "text": "pay up to ₹1,15,000 on-road",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "warranty": {
+        "text": "battery warranty of at least 5 years or 60,000 km",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "sample": {
+        "text": "We surveyed 2,400 adults",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "nashik": {
+        "text": "Nashik 640 31 7",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "Interest in electric scooters is highest among women aged 18",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "7a0c1041ac2cb59f287ff660652f92e36f6fa40b17bf8cd3f7b499ec9374e751"
+  },
+  "biz_vendor_proposal": {
+    "file": "vendor_proposal_solar_rooftop.pdf",
+    "section": "business",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "price": {
+        "text": "₹1,12,50,000 (Rupees One Crore Twelve Lakh Fifty Thousand only)",
+        "page_start": 1,
+        "page_end": 2
+      },
+      "modules": {
+        "text": "455 bifacial mono-PERC modules of 550 Wp each",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "guarantee": {
+        "text": "guarantee a generation of at least 3,40,000 units a year",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "shortfall": {
+        "text": "pay for the shortfall at ₹8.70 per unit",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "schedule": {
+        "text": "complete installation within 45 days of receiving the advance",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "payback": {
+        "text": "Simple payback period 3.6 years",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "The total price for the complete turnkey work is ₹1,12,50,00",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "5ca396f84f10eaf18e8e2cc6a40c34fb52172371577c783c8ffb28680e593636"
+  },
+  "edge_blank_pdf": {
+    "file": "blank_two_pages.pdf",
+    "section": "general",
+    "language": "en",
+    "pages": 2,
+    "expect": "no_text",
+    "sha256": "521f9c720b5325aadecb43a3903bfbca69b9c67580250ce1043a6cb00b8e7866"
+  },
+  "edge_docx_notice": {
+    "file": "office_relocation_notice.docx",
+    "section": "general",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "last_day": {
+        "text": "last working day at Shivajinagar will be Friday, 27th February, 2026",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "allowance": {
+        "text": "transport allowance of ₹2,500 per month will be paid for six months",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "route2": {
+        "text": "Route 2: Kothrud – Deccan – Koregaon Park – Kharadi",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    "sha256": "be2aaa1fed081e6f7ec86e3ef5aeee856ca950198e10545b8d4fb5d46ca8aaf8"
+  },
+  "edge_password_pdf": {
+    "file": "salary_slip_protected.pdf",
+    "section": "financial",
+    "language": "en",
+    "expect": "unreadable",
+    "sha256": "d87a7fec24c5be7c289183d6e50a16cfaa389e6a1badb25262e27786f3cb33ba"
+  },
+  "edge_scanned_notice_mr": {
+    "file": "scanned_society_notice_mr.pdf",
+    "section": "general",
+    "language": "mr",
+    "pages": 1,
+    "expect": "no_text",
+    "sha256": "840471622d51da35f34976e69c76493c4a9fd565dfb0ac4dd2890fdc37da2625"
+  },
+  "edge_txt_notice": {
+    "file": "office_relocation_notice.txt",
+    "section": "general",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "last_day": {
+        "text": "last working day at Shivajinagar will be Friday, 27th February, 2026",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "allowance": {
+        "text": "transport allowance of ₹2,500 per month will be paid for six months",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "route2": {
+        "text": "Route 2: Kothrud – Deccan – Koregaon Park – Kharadi",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "packing": {
+        "text": "pack your personal items in the labelled boxes provided by the facilities team by 5:00 p.m. on 26th February",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "cards": {
+        "text": "Access cards for Kharadi will be issued at the reception from 23rd February",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "sha256": "e1da2cf44cea93a714fba290dcb4d1497016029fb9736d191db368d7dcf8ed9a"
+  },
+  "fin_annual_fy25": {
+    "file": "vindhya_agro_annual_report_fy25.pdf",
+    "section": "financial",
+    "language": "en",
+    "pages": 100,
+    "facts": {
+      "gst_demand": {
+        "text": "demand of ₹4.37 crore raised by the GST authorities for the financial year 2020-21",
+        "page_start": 79,
+        "page_end": 79
+      },
+      "dividend": {
+        "text": "dividend of ₹3.50 per equity share of ₹10 each for the financial year 2024-25",
+        "page_start": 4,
+        "page_end": 4
+      },
+      "auditors": {
+        "text": "Joshi Bhandari & Co., Chartered Accountants (Firm Registration No. 108765W)",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "outlets": {
+        "text": "available in over 1.6 lakh retail outlets across seven states",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "ratlam": {
+        "text": "raised capacity from 65 to 85 tonnes per day in August 2024",
+        "page_start": 39,
+        "page_end": 39
+      }
+    },
+    "sha256": "b1ff4a7cb82897b6906bed196b84a55a905d79127a22e315e7628770f3d702ac"
+  },
+  "fin_loan_sanction": {
+    "file": "loan_sanction_letter_shree_ganesh.pdf",
+    "section": "financial",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "margin": {
+        "text": "margin of 25% of the cost of the machinery, being ₹28.35 lakh",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "rate": {
+        "text": "presently 10.40% per annum, floating, with monthly rests",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "repayment": {
+        "text": "repaid in 78 (seventy-eight) equated monthly instalments after a moratorium of 6 (six) months",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "collateral": {
+        "text": "valued at ₹1,62,00,000 by the Bank's approved valuer",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "prepayment": {
+        "text": "a prepayment charge of 2% of the amount prepaid shall apply",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "validity": {
+        "text": "This sanction is valid for 90 (ninety) days from the date of this letter",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "Primary security: hypothecation of the machinery financed fr",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "da5ab89fb5a93156163a37c0c6f1398ca6197987b559a91d905a5ac53a111d62"
+  },
+  "fin_q1_fy26": {
+    "file": "vindhya_agro_q1_fy26_results.pdf",
+    "section": "financial",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "revenue": {
+        "text": "Revenue from operations for the first quarter was ₹768.60 crore",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "ebitda": {
+        "text": "EBITDA was ₹63.63 crore, a margin of 8.3%",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "net_profit": {
+        "text": "Net profit for the quarter was ₹32.65 crore",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "dewas_line": {
+        "text": "ran at 71% utilisation in its first quarter",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "dewas_cost": {
+        "text": "capitalised on 14 April 2025 at a cost of ₹38.60 crore",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    "sha256": "bf5f5c68d1f66818a569a64686d131818036212d9329d896c23406b7cada0230"
+  },
+  "fin_q2_fy26": {
+    "file": "vindhya_agro_q2_fy26_results.pdf",
+    "section": "financial",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "revenue": {
+        "text": "Revenue from operations for the second quarter was ₹745.05 crore",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "ebitda": {
+        "text": "EBITDA was ₹45.62 crore, a margin of 6.1%",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "net_profit": {
+        "text": "Net profit for the quarter was ₹18.35 crore",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "mustard": {
+        "text": "mustard seed prices rose 11% between July and September",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "write_down": {
+        "text": "wrote down mustard seed inventory by ₹3.10 crore",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "depot": {
+        "text": "closed our Hoshangabad depot for nine days",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    "sha256": "360400ad1e49273093df935df6afa684b10a249e18d961d580bc6e3e59fc4358"
+  },
+  "fin_q3_fy26": {
+    "file": "vindhya_agro_q3_fy26_results.pdf",
+    "section": "financial",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "revenue": {
+        "text": "Revenue from operations for the third quarter was ₹868.85 crore",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "ebitda": {
+        "text": "EBITDA was ₹78.56 crore, a margin of 9.0%",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "net_profit": {
+        "text": "Net profit for the quarter was ₹43.60 crore",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "gift_packs": {
+        "text": "gift packs alone sold 1.8 lakh units",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "akola": {
+        "text": "acquire a 2.5 acre site at the Akola industrial area in Maharashtra for ₹9.40 crore",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    "sha256": "2c072ee17a6431b42f49e7bad7021729ef6657099b41a64f33eda84a84ea289b"
+  },
+  "fin_q4_fy26": {
+    "file": "vindhya_agro_q4_fy26_results.pdf",
+    "section": "financial",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "revenue": {
+        "text": "Revenue from operations for the fourth quarter was ₹812.75 crore",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "ebitda": {
+        "text": "EBITDA was ₹80.63 crore, a margin of 9.9%",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "full_year": {
+        "text": "revenue from operations grew 7.6% to ₹3,195.25 crore and net profit grew 22.9% to ₹139.89 crore",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "dividend": {
+        "text": "final dividend of ₹6.00 per equity share of ₹10 each",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "capex": {
+        "text": "capital expenditure of ₹85 crore",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    "sha256": "1e9fa0541bf4101ead7f255a3db67d237bab97025bf0ab3fc9f143309e778189"
+  },
+  "legal_divorce_mr": {
+    "file": "paraspar_sammati_ghatasphot_karar.pdf",
+    "section": "legal",
+    "language": "mr",
+    "pages": 2,
+    "facts": {
+      "court": {
+        "text": "कौटुंबिक न्यायालय, पुणे",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "alimony": {
+        "text": "₹१२,००,०००/- (अक्षरी रुपये बारा लाख फक्त)",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "custody": {
+        "text": "अज्ञान मुलगा आर्यन याचा कायमस्वरूपी ताबा आईकडे राहील",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "visits": {
+        "text": "दुसऱ्या व चौथ्या शनिवारी सकाळी १० ते सायंकाळी ६",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "child_support": {
+        "text": "दरमहा ₹१५,०००/- (अक्षरी रुपये पंधरा हजार फक्त)",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "law": {
+        "text": "हिंदू विवाह कायदा, १९५५ च्या कलम १३-ब",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "४. मुलाचा खर्च: मुलाच्या शिक्षणासाठी व पालनपोषणासाठी पती दरम",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "8ac1bf8a73872365c2dce6ec5304d6dc82b6cce9962e38d868dda6b8fa8aaed8"
+  },
+  "legal_employment_agreement": {
+    "file": "employment_agreement_tarangini.pdf",
+    "section": "legal",
+    "language": "en",
+    "pages": 3,
+    "facts": {
+      "ctc": {
+        "text": "₹32,40,000 (Rupees Thirty-Two Lakh Forty Thousand only) per year",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "probation": {
+        "text": "on probation for 6 (six) months from the date of joining",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "notice": {
+        "text": "either party may end the employment by giving 60 (sixty) days' written notice",
+        "page_start": 3,
+        "page_end": 3
+      },
+      "joining_bonus": {
+        "text": "If the Employee resigns within 12 (twelve) months of joining, the Employee shall repay the joining bonus in full",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "wfh": {
+        "text": "work from home for up to 2 (two) days a week",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "The Employee shall keep confidential all information about t",
+        "page_start": 2,
+        "page_end": 3
+      }
+    ],
+    "sha256": "60b5389919b439ef1cb9a8c9cf3b821c412358f22237e8e1f1ff22fd57adeaac"
+  },
+  "legal_leave_licence_pune": {
+    "file": "leave_and_licence_kothrud.pdf",
+    "section": "legal",
+    "language": "en",
+    "pages": 4,
+    "facts": {
+      "licence_fee": {
+        "text": "₹26,000 (Rupees Twenty-Six Thousand only) per month",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "late_charge": {
+        "text": "late charge of ₹200 (Rupees Two Hundred only) for each day of delay",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "lock_in": {
+        "text": "The first 6 (six) months of the licence period shall be a lock-in period",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "deposit_refund": {
+        "text": "within 15 (fifteen) days of the Licensee handing over possession",
+        "page_start": 3,
+        "page_end": 3
+      },
+      "registration": {
+        "text": "registered under Section 55 of the Maharashtra Rent Control Act, 1999",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "On the expiry or earlier termination of this licence, the Li",
+        "page_start": 2,
+        "page_end": 3
+      }
+    ],
+    "sha256": "8885e5a04d766acfe81f3a970ff94458dacdf9b1137e0b91a7ce5d55481eec0c"
+  },
+  "legal_nda_mutual": {
+    "file": "mutual_nda_kestrel_orbitline.pdf",
+    "section": "legal",
+    "language": "en",
+    "pages": 3,
+    "facts": {
+      "oral": {
+        "text": "confirms its confidential nature in writing within 15 (fifteen) days of disclosure",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "survival": {
+        "text": "shall survive for 3 (three) years after the expiry or termination of this Agreement",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "return": {
+        "text": "Within 10 (ten) business days of a written request by the Disclosing Party",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "non_solicit": {
+        "text": "for 12 (twelve) months after it ends, neither Party shall directly solicit for employment",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "arbitration": {
+        "text": "The seat and venue of arbitration shall be Bengaluru",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "The Receiving Party shall (a) use the Confidential Informati",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "83dc2806328ffb868588215daf1fd49e5f6f96bbe8634eb5884674fe3ae3ad85"
+  },
+  "legal_rent_agreement_hi": {
+    "file": "kirayanama_bhopal_hi.pdf",
+    "section": "legal",
+    "language": "hi",
+    "pages": 2,
+    "facts": {
+      "rent": {
+        "text": "₹14,500/- (चौदह हज़ार पाँच सौ रुपये) प्रति माह किराया",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "deposit": {
+        "text": "₹45,000/- (पैंतालीस हज़ार रुपये) सुरक्षा राशि",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "refund": {
+        "text": "शेष राशि 30 दिनों के भीतर किरायेदार को लौटा दी जाएगी",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "notice": {
+        "text": "2 (दो) महीने का लिखित नोटिस देकर",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "increase": {
+        "text": "किराये में 5 प्रतिशत की वृद्धि",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "किरायेदार ने मकान मालिक को ₹45,000/- (पैंतालीस हज़ार रुपये) ",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "1f800ab25b86f46e7c2d164ffe72fb6c66f4aadb956cf2861fb75d908a44fc7c"
+  },
+  "legal_service_agreement_v1": {
+    "file": "it_support_agreement_v1.pdf",
+    "section": "legal",
+    "language": "en",
+    "pages": 2,
+    "facts": {
+      "fee": {
+        "text": "fixed fee of ₹1,85,000 (Rupees One Lakh Eighty-Five Thousand only) per month",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "termination": {
+        "text": "for convenience by giving 30 (thirty) days' written notice",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "liability": {
+        "text": "shall not exceed the fees paid by the Client in the 6 (six) months before the event",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "service_credit": {
+        "text": "service credit of 5% of that month's fee for each further missed P1 incident",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "term": {
+        "text": "continues for 24 (twenty-four) months",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "p1": {
+        "text": "P1 Laboratory information system down at any laboratory 1 hour 6 hours",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "If the Service Provider misses the resolution time for more ",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "c4b1fb1a192cb8d455496deb7ba1903544f083870b69eb37d1f9b4e800430f56"
+  },
+  "legal_service_agreement_v2": {
+    "file": "it_support_agreement_v2.pdf",
+    "section": "legal",
+    "language": "en",
+    "pages": 3,
+    "facts": {
+      "fee": {
+        "text": "fixed fee of ₹1,98,000 (Rupees One Lakh Ninety-Eight Thousand only) per month",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "termination": {
+        "text": "for convenience by giving 60 (sixty) days' written notice",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "liability": {
+        "text": "shall not exceed the fees paid by the Client in the 12 (twelve) months before the event",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "breach_notice": {
+        "text": "notify the Client of any personal data breach within 24 (twenty-four) hours",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "service_credit": {
+        "text": "service credit of 5% of that month's fee for each further missed P1 incident",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "term": {
+        "text": "continues for 24 (twenty-four) months",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "p1": {
+        "text": "P1 Laboratory information system down at any laboratory 30 minutes 4 hours",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "If the Service Provider misses the resolution time for more ",
+        "page_start": 1,
+        "page_end": 2
+      }
+    ],
+    "sha256": "7d3090ec21659087700e5316605c9efa15a9fa102c679458e66a409fd1138a01"
+  },
+  "research_literature_review": {
+    "file": "literature_review_groundwater.pdf",
+    "section": "research",
+    "language": "en",
+    "pages": 3,
+    "facts": {
+      "lstm_count": {
+        "text": "LSTM) networks became dominant, appearing in 19 of the 46 studies",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "joshi": {
+        "text": "reduced root mean square error by 18% compared with a feed-forward network",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "time_split": {
+        "text": "Only 12 of the 46 studies used a proper time-ordered test period",
+        "page_start": 3,
+        "page_end": 3
+      },
+      "studies": {
+        "text": "This review covers 46 studies published between 2015 and 2025",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "pumping": {
+        "text": "pumping estimates in only 4, because pumping is rarely metered in India",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    "cross_page_clauses": [
+      {
+        "starts": "Every study used past groundwater levels and rainfall. Tempe",
+        "page_start": 2,
+        "page_end": 3
+      }
+    ],
+    "sha256": "4dd79d65b78b79499fcfc3e4a072a1e2392e2621c6a1d0f5e178c168c18b605a"
+  },
+  "research_paper_two_column": {
+    "file": "paper_crop_disease_two_column.pdf",
+    "section": "research",
+    "language": "en",
+    "pages": 3,
+    "facts": {
+      "accuracy": {
+        "text": "LeafLite reaches 94.6% top-1 accuracy and a macro F1 score of 0.931",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "dataset": {
+        "text": "data set of 7,140 labelled field images of five classes",
+        "page_start": 1,
+        "page_end": 1
+      },
+      "quantised": {
+        "text": "reduced its size from 7.4 MB to 2.1 MB",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "field_trial": {
+        "text": "matched the agronomist in 89.2% of cases",
+        "page_start": 2,
+        "page_end": 2
+      },
+      "ablation": {
+        "text": "Removing the attention blocks reduced accuracy to 92.1%",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    "sha256": "486f28f5ef6f5fc45472e12a9a2f8032b462aa41c8e999933684b8d7b1e8ab75"
+  }
+}

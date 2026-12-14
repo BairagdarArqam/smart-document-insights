@@ -1,0 +1,156 @@
+# Fictional test document. The authors, institute, data set and results are made up.
+
+id: research_paper_two_column
+section: research
+language: en
+filename: paper_crop_disease_two_column.pdf
+
+blocks:
+  - title: "LeafLite: A Lightweight Convolutional Network for Detecting Soybean Leaf Diseases on Low-Cost Phones"
+
+  - paragraphs:
+      - >-
+        Ritika Bhandarkar, Omkar Jadhav and Dr. Sameer Kulshreshtha. Department of
+        Artificial Intelligence and Data Science, Deccan Institute of Engineering and
+        Technology, Nanded, Maharashtra.
+
+  - heading: Abstract
+    paragraphs:
+      - >-
+        Soybean farmers in central India lose a large share of their yield to leaf diseases
+        that are hard to tell apart in the field. We present LeafLite, a convolutional
+        network with 1.9 million parameters that classifies five soybean leaf conditions
+        from phone photos. We collected a new data set, SoyField-7K, of 7,140 images taken
+        in 38 farms across Latur, Nanded and Washim districts. LeafLite reaches 94.6% top-1
+        accuracy on the held-out test set, within 1.1 points of a much larger
+        EfficientNet-B3, while running in 41 ms per image on a phone costing under ₹9,000.
+
+  - heading: 1. Introduction
+    columns: 2
+    paragraphs:
+      - >-
+        Soybean is the main kharif crop on the black soils of Marathwada and Vidarbha.
+        Diseases such as yellow mosaic, frog-eye leaf spot, bacterial pustule and rust can
+        cut yields by a third in a bad season, and the early symptoms of several of them
+        look alike to the untrained eye. Agricultural extension officers are few, and a
+        farmer may wait a week for advice, by which time the disease has spread.
+      - >-
+        Phone-based diagnosis is an obvious answer, but most published models are trained
+        on laboratory photos of single leaves against plain backgrounds, and are too large
+        for the entry-level phones that most small farmers own. Our work addresses both
+        problems. First, we build a data set of field photos taken by farmers themselves,
+        with cluttered backgrounds, uneven light and partly hidden leaves. Second, we design
+        a network small enough to run offline on a phone with 3 GB of memory.
+      - >-
+        Our contributions are: (1) SoyField-7K, a data set of 7,140 labelled field images of
+        five classes; (2) LeafLite, a network that combines depthwise separable convolutions
+        with a light attention block; and (3) a field trial with 112 farmers that measures
+        how often the app's advice matched an agronomist's diagnosis.
+
+  - heading: 2. Data Set
+    columns: 2
+    paragraphs:
+      - >-
+        Images were collected between July and October 2025 by 64 farmers and 6 field
+        assistants using their own phones. Each image was labelled independently by two
+        agronomists; where they disagreed (6.8% of images), a third agronomist decided. The
+        five classes are healthy, yellow mosaic, frog-eye leaf spot, bacterial pustule and
+        rust.
+      - >-
+        We split the data by farm rather than by image, so that photos from the same field
+        never appear in both training and test sets. This gives 5,010 training, 1,060
+        validation and 1,070 test images. Splitting by image instead raises test accuracy by
+        about 4 points, which we believe overstates real-world performance.
+    table:
+      header: [Class, Train, Validation, Test]
+      rows:
+        - [Healthy, "1,412", 298, 301]
+        - [Yellow mosaic, "1,186", 251, 254]
+        - [Frog-eye leaf spot, 964, 204, 206]
+        - [Bacterial pustule, 702, 149, 150]
+        - [Rust, 746, 158, 159]
+        - [Total, "5,010", "1,060", "1,070"]
+
+  - heading: 3. Method
+    columns: 2
+    paragraphs:
+      - >-
+        LeafLite takes a 224 by 224 pixel input. It has a standard 3 by 3 convolution stem
+        followed by eleven inverted residual blocks with depthwise separable convolutions.
+        After the seventh and eleventh blocks we add a squeeze-and-excitation attention
+        block, which learns to weight channels and helps the network focus on lesion
+        texture rather than background soil.
+      - >-
+        We trained with the AdamW optimiser, a learning rate of 0.001 with cosine decay, a
+        batch size of 64, and 120 epochs, on a single GPU. Augmentation included random
+        crops, flips, colour jitter and random erasing, which simulates leaves hidden by
+        other leaves. The final model was quantised to 8-bit integers for the phone, which
+        reduced its size from 7.4 MB to 2.1 MB.
+
+  - heading: 4. Results
+    columns: 2
+    paragraphs:
+      - >-
+        Table 2 compares LeafLite with three baselines trained on the same split. LeafLite
+        reaches 94.6% top-1 accuracy and a macro F1 score of 0.931. EfficientNet-B3 is 1.1
+        points more accurate but is six times larger and four times slower on the phone.
+        The 8-bit quantised LeafLite loses only 0.4 points of accuracy.
+      - >-
+        Most errors were between frog-eye leaf spot and bacterial pustule in early stages,
+        when both show small dark spots. Removing the attention blocks reduced accuracy to
+        92.1%, showing that they help with exactly this confusion.
+    table:
+      header: [Model, Parameters (million), Top-1 accuracy (%), Phone latency (ms)]
+      rows:
+        - [MobileNetV3-Small, "2.5", "91.8", 38]
+        - [ResNet-18, "11.2", "93.0", 129]
+        - [EfficientNet-B3, "12.0", "95.7", 168]
+        - [LeafLite (ours), "1.9", "94.6", 41]
+
+  - heading: 5. Field Trial
+    columns: 2
+    paragraphs:
+      - >-
+        In February 2026 we gave the app to 112 farmers in 9 villages. Over four weeks they
+        photographed 1,384 plants. An agronomist visited each plant within two days and
+        recorded a diagnosis. The app's top prediction matched the agronomist in 89.2% of
+        cases, lower than on the test set, mostly because of blurred photos taken in
+        evening light. Adding a blur check that asks the user to retake the photo raised
+        agreement to 91.5% in the last week of the trial.
+
+  - heading: 6. Limitations and Future Work
+    columns: 2
+    paragraphs:
+      - >-
+        Our data comes from one season and three districts; performance on other soybean
+        varieties and regions is unknown. The model does not detect nutrient deficiencies or
+        pest damage, which farmers often confuse with disease. In future we will add these
+        classes, extend the data to Madhya Pradesh, and give advice in Marathi and Hindi
+        voice messages for farmers who cannot read.
+
+  - heading: References
+    paragraphs:
+      - "[1] A. Deshmukh and P. Rao, \"Field-ready plant disease detection: a survey,\" Journal of Agricultural Informatics, vol. 14, no. 2, pp. 33–51, 2024."
+      - "[2] K. Sato, L. Moreno and J. Oduya, \"Depthwise separable networks for edge vision,\" Proceedings of the Conference on Efficient Learning, pp. 210–219, 2023."
+      - "[3] S. Kulshreshtha, \"Data splitting and leakage in agricultural image data sets,\" Indian Journal of Computing Research, vol. 9, pp. 101–112, 2025."
+
+facts:
+  accuracy: LeafLite reaches 94.6% top-1 accuracy and a macro F1 score of 0.931
+  dataset: data set of 7,140 labelled field images of five classes
+  quantised: reduced its size from 7.4 MB to 2.1 MB
+  field_trial: matched the agronomist in 89.2% of cases
+  ablation: Removing the attention blocks reduced accuracy to 92.1%
+
+questions:
+  - question: How accurate is LeafLite on the test set?
+    answer: 94.6% top-1 accuracy, with a macro F1 of 0.931.
+    facts: [accuracy]
+  - question: Why did accuracy drop in the field trial?
+    answer: Agreement was 89.2%, mostly because of blurred photos taken in evening light.
+    facts: [field_trial]
+  - question: What happens to accuracy without the attention blocks?
+    answer: It falls to 92.1%.
+    facts: [ablation]
+  - question: Was the model tested on cotton crops?
+    answer: null
+    facts: []

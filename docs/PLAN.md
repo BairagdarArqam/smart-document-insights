@@ -265,7 +265,7 @@ The project starts in a new, empty repository.
 - [ ] `POST /ask`: retrieve top 8 → threshold → prompt with `S1..S8` → citation check → `Answer`
 - [ ] Minimal HTML/JS page: upload, ask, click a citation to see the passage
 - [ ] Tests: a clause that runs over a page break stays in one chunk with the right page range; an unknown citation label is dropped; a below-threshold question returns `not_found` without an LLM call
-- [ ] Test document set in `eval/docs/`, built by `eval/make_docs.py` (see Evaluation plan)
+- [x] Test document set in `eval/docs/`, built by `eval/make_docs.py` (see Evaluation plan)
 
 **Done when:** you upload a 100-page PDF, ask a question whose answer is on page 80, and get it with a correct page citation.
 

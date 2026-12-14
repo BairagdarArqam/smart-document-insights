@@ -1,0 +1,117 @@
+# Fictional test document. The company, people and figures are made up.
+
+id: biz_board_minutes
+section: business
+language: en
+filename: board_minutes_suryoday_textiles.pdf
+
+blocks:
+  - title: SURYODAY TEXTILE MILLS LIMITED
+  - paragraphs:
+      - >-
+        Minutes of the 147th meeting of the Board of Directors held on Thursday, 22nd
+        January, 2026 at 11:00 a.m. at the registered office, Kanchan Bagh, Ichalkaranji
+        416115, and through video conference.
+
+  - heading: Present
+    paragraphs:
+      - >-
+        Mr. Dattatray Kolhapure, Chairman (in person); Mrs. Shubhangi Mane, Managing
+        Director (in person); Mr. Irfan Mulla, Independent Director (video); Dr. Leena
+        Paranjape, Independent Director (in person); Mr. Abhay Chougule, Non-executive
+        Director (video).
+      - >-
+        In attendance: Mr. Ganesh Patil, Chief Financial Officer; Ms. Priyanka Desai,
+        Company Secretary.
+
+  - heading: 1. Quorum and Leave of Absence
+    paragraphs:
+      - >-
+        The Chairman took the chair and, the requisite quorum being present, called the
+        meeting to order. Leave of absence was granted to Mr. Suresh Bhosale, Independent
+        Director, who had informed the Company of his inability to attend.
+
+  - heading: 2. Minutes of the Previous Meeting
+    paragraphs:
+      - >-
+        The minutes of the 146th meeting held on 6th November, 2025, which had been
+        circulated, were taken as read and confirmed.
+
+  - heading: 3. Unaudited Results for the Quarter Ended 31st December, 2025
+    paragraphs:
+      - >-
+        The CFO presented the results. Revenue for the quarter was ₹218.40 crore compared
+        with ₹196.75 crore in the same quarter last year. Net profit was ₹9.82 crore against
+        ₹7.15 crore. He explained that the improvement came mainly from higher realisation
+        on export yarn and lower cotton prices.
+      - >-
+        RESOLVED THAT the unaudited financial results for the quarter and nine months ended
+        31st December, 2025, as reviewed by the Audit Committee, be and are hereby approved
+        and taken on record.
+
+  - heading: 4. Expansion of the Weaving Unit at Shiroli
+    cross_page_break: true
+    paragraphs:
+      - >-
+        The Managing Director presented a proposal to add 96 air-jet looms at the Shiroli
+        weaving unit at a total cost of ₹48.60 crore, to be funded by a term loan of ₹34
+        crore and internal accruals of ₹14.60 crore. The project would raise fabric capacity
+        by 9.2 million metres a year and is expected to pay back in about four and a half
+        years.
+      - >-
+        Dr. Paranjape asked whether the power supply at Shiroli could support the additional
+        load. The MD confirmed that the State electricity distribution company had approved
+        an increase in contract demand to 6.5 MVA. Mr. Mulla asked that the Board be updated
+        on the project every quarter.
+      - >-
+        RESOLVED THAT the proposal to install 96 air-jet looms at Shiroli at a cost not
+        exceeding ₹48.60 crore be and is hereby approved, and the Managing Director be
+        authorised to sign all agreements and documents for the purpose.
+
+  - heading: 5. Interim Dividend
+    paragraphs:
+      - >-
+        RESOLVED THAT an interim dividend of ₹1.50 per equity share of ₹10 each for the
+        financial year 2025-26 be and is hereby declared, and the record date for the
+        purpose be fixed as 3rd February, 2026.
+
+  - heading: 6. Appointment of Internal Auditors
+    paragraphs:
+      - >-
+        RESOLVED THAT on the recommendation of the Audit Committee, M/s Kale Sathe &
+        Associates, Chartered Accountants, Kolhapur, be appointed as internal auditors for
+        the financial year 2026-27 at a fee of ₹9.50 lakh plus taxes.
+
+  - heading: 7. Any Other Business
+    paragraphs:
+      - >-
+        The Chairman informed the Board that the Company had received the State's award for
+        energy conservation in the textile sector. The Board placed on record its
+        appreciation of the engineering team.
+      - >-
+        There being no other business, the meeting ended at 1:35 p.m. with a vote of thanks
+        to the Chair.
+
+  - signatures:
+      - Chairman — Dattatray Kolhapure (date of signing 5th February, 2026)
+
+facts:
+  looms: add 96 air-jet looms at the Shiroli weaving unit at a total cost of ₹48.60 crore
+  dividend: interim dividend of ₹1.50 per equity share
+  revenue: Revenue for the quarter was ₹218.40 crore
+  power: increase in contract demand to 6.5 MVA
+  absent: Leave of absence was granted to Mr. Suresh Bhosale
+
+questions:
+  - question: What did the board decide about the Shiroli unit?
+    answer: It approved 96 air-jet looms at a cost of up to ₹48.60 crore, funded by a ₹34 crore term loan and ₹14.60 crore internal accruals.
+    facts: [looms]
+  - question: Which director did not attend the meeting?
+    answer: Mr. Suresh Bhosale, Independent Director.
+    facts: [absent]
+  - question: What interim dividend was declared and what is the record date?
+    answer: ₹1.50 per share, record date 3 February 2026.
+    facts: [dividend]
+  - question: What is the company's share price?
+    answer: null
+    facts: []

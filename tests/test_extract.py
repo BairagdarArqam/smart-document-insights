@@ -103,6 +103,12 @@ def test_txt_keeps_hindi_and_marathi_text_unchanged():
     assert pages[0].text == text
 
 
+def test_zero_width_spaces_are_removed_but_joiners_kept():
+    text = "दि\u200bनांक क्\u200dष"  # a zero-width space, then a zero-width joiner
+    pages = extract_pages(text.encode("utf-8"), "zw.txt")
+    assert pages[0].text == "दिनांक क्\u200dष"
+
+
 def test_txt_not_in_utf8_gives_friendly_error():
     with pytest.raises(UnreadableFileError, match="UTF-8"):
         extract_pages("café résumé".encode("cp1252"), "old.txt")

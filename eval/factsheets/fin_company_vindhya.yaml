@@ -1,0 +1,35 @@
+# Fictional company. Data only (no filename), so make_docs.py builds no file from it.
+# The four FY26 quarterly reports and the FY25 annual report are all calculated from
+# these figures, so they cannot contradict each other. Amounts are in ₹ crore.
+
+id: fin_company_vindhya
+section: financial
+language: en
+
+name: Vindhya Agro Foods Limited
+cin: L15142MP2003PLC015931
+office: Plot 14-B, Sector F, Sanwer Road Industrial Area, Indore 452015, Madhya Pradesh
+website: www.vindhyaagrofoods.example
+shares_crore: 4.821  # 4,82,10,000 equity shares of ₹10 each
+tax_rate: 25.17
+managing_director: Rajendra Malviya
+md_din: "07381946"
+cfo: Kavita Shrivastava
+
+segments:
+  oils: Edible Oils
+  flour: Packaged Flour
+  spices: Spices and Ready Mixes
+
+# Profit share of each segment, used to split segment results.
+segment_margin_weight: {oils: 0.62, flour: 0.94, spices: 1.85}
+
+quarters:
+  FY25Q1: {end: 30 June 2024, segments: {oils: 398.40, flour: 221.75, spices: 88.30}, material_pct: 80.6, employee: 26.8, other_exp: 58.2, depreciation: 13.6, finance: 9.4, other_income: 2.6}
+  FY25Q2: {end: 30 September 2024, segments: {oils: 405.10, flour: 214.60, spices: 92.45}, material_pct: 81.1, employee: 27.1, other_exp: 59.6, depreciation: 13.8, finance: 9.1, other_income: 2.9}
+  FY25Q3: {end: 31 December 2024, segments: {oils: 441.85, flour: 236.20, spices: 118.70}, material_pct: 79.8, employee: 27.9, other_exp: 66.4, depreciation: 14.1, finance: 8.8, other_income: 3.3}
+  FY25Q4: {end: 31 March 2025, segments: {oils: 420.30, flour: 229.90, spices: 101.15}, material_pct: 79.4, employee: 28.3, other_exp: 62.1, depreciation: 14.4, finance: 8.6, other_income: 3.8}
+  FY26Q1: {end: 30 June 2025, segments: {oils: 431.20, flour: 239.80, spices: 97.60}, material_pct: 79.7, employee: 29.6, other_exp: 62.8, depreciation: 14.9, finance: 8.2, other_income: 3.1}
+  FY26Q2: {end: 30 September 2025, segments: {oils: 418.75, flour: 226.40, spices: 99.90}, material_pct: 81.3, employee: 30.2, other_exp: 63.5, depreciation: 15.3, finance: 8.5, other_income: 2.7}
+  FY26Q3: {end: 31 December 2025, segments: {oils: 486.30, flour: 251.15, spices: 131.40}, material_pct: 79.0, employee: 31.0, other_exp: 72.9, depreciation: 15.8, finance: 8.1, other_income: 3.6}
+  FY26Q4: {end: 31 March 2026, segments: {oils: 452.60, flour: 247.30, spices: 112.85}, material_pct: 77.8, employee: 31.4, other_exp: 68.4, depreciation: 16.6, finance: 7.7, other_income: 4.2}

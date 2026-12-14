@@ -1,0 +1,54 @@
+# Questions written by hand for the real documents that eval/fetch_docs.py downloads.
+# The generated documents get their questions from their fact sheets instead.
+#
+# `evidence` is exact text from the document, as our extractor reads it. make_docs.py
+# finds each piece and records the pages, so page numbers are measured, not typed in.
+# Pick evidence that does not include a word split by a hyphen at the end of a line.
+
+documents:
+  - file: arxiv_2309.15217v2_ragas.pdf
+    section: research
+    language: en
+    questions:
+      - question: Which model did the Ragas authors use to evaluate their prompts?
+        answer: gpt-3.5-turbo-16k, through the OpenAI API.
+        evidence:
+          - all prompts are evaluated using the gpt-3.5-turbo-16k model
+      - question: How was the WikiEval dataset built?
+        answer: >-
+          From 50 Wikipedia pages about events since the start of 2022; ChatGPT wrote a
+          question for each page from its introductory section.
+        evidence:
+          - we first selected 50 Wikipedia pages
+          - we then asked ChatGPT to suggest a question
+      - question: How well did Ragas agree with human annotators on faithfulness, compared with the baselines?
+        answer: 0.95 accuracy, against 0.72 for GPT Score and 0.54 for GPT Ranking.
+        evidence:
+          - Ragas 0.95 0.78 0.70
+          - GPT Score 0.72 0.52 0.63
+          - GPT Ranking 0.54 0.40 0.52
+      - question: How much does it cost in US dollars to evaluate a thousand answers with Ragas?
+        answer: null
+
+  - file: arxiv_2310.11511v1_self_rag.pdf
+    section: research
+    language: en
+    questions:
+      - question: How many types of reflection tokens does Self-RAG use?
+        answer: Four types, shown in Table 1.
+        evidence:
+          - "Table 1: Four types of reflection tokens used in SELF-RAG."
+      - question: How much training data was used, and which retriever?
+        answer: >-
+          150k instruction-output pairs, with the off-the-shelf Contriever-MS MARCO
+          retriever fetching up to ten documents per input.
+        evidence:
+          - In total, we use 150k instruction-output pairs.
+          - we use off-the-shelf Contriever-MS MARCO
+      - question: What hardware were the Self-RAG models trained on?
+        answer: 4 Nvidia A100 GPUs with 80GB memory, for 3 epochs.
+        evidence:
+          - We use 4 Nvidia A100 with 80GB memory to train our models.
+          - All models are trained for 3 epochs
+      - question: Under what licence are the Self-RAG model weights released?
+        answer: null

@@ -1,0 +1,218 @@
+# Fictional test document. Every person, society, bank and figure is made up.
+# Real laws (e.g. the Maharashtra Rent Control Act) are named as a real agreement would.
+
+id: legal_leave_licence_pune
+section: legal
+language: en
+filename: leave_and_licence_kothrud.pdf
+
+blocks:
+  - title: LEAVE AND LICENCE AGREEMENT
+
+  - paragraphs:
+      - >-
+        This Agreement of Leave and Licence is made and executed at Pune on this 25th day
+        of May, 2026.
+
+  - heading: BETWEEN
+    paragraphs:
+      - >-
+        Mr. Vasant Madhukar Kulkarni, aged about 62 years, occupation retired, residing at
+        14, Shrirang Bungalows, Karve Nagar, Pune 411052, hereinafter called the
+        "LICENSOR" (which expression shall, unless repugnant to the context, include his
+        heirs, executors and assigns) of the ONE PART;
+      - AND
+      - >-
+        Ms. Ananya Suresh Rao, aged about 29 years, occupation software engineer, presently
+        residing at 3-B, Lakeview Apartments, Whitefield, Bengaluru 560066, hereinafter
+        called the "LICENSEE" (which expression shall, unless repugnant to the context,
+        include her legal representatives) of the OTHER PART.
+
+  - heading: WHEREAS
+    paragraphs:
+      - >-
+        A. The Licensor is the sole and absolute owner of Flat No. B-704 on the seventh
+        floor of the building known as "Sukhada Residency", constructed on Survey No. 88/2,
+        Kothrud, Pune 411038, admeasuring about 980 square feet carpet area, together with
+        one covered car parking space bearing No. P-31 (hereinafter called the "said
+        Premises").
+      - >-
+        B. The Licensee has approached the Licensor for the use of the said Premises on
+        leave and licence basis for residential purposes, and the Licensor has agreed to
+        grant the licence on the terms and conditions set out below.
+      - "NOW THIS AGREEMENT WITNESSETH AS FOLLOWS:"
+
+  - heading: 1. Grant of Licence
+    paragraphs:
+      - >-
+        The Licensor hereby grants to the Licensee a licence to use and occupy the said
+        Premises on leave and licence basis, without creating any tenancy, lease or
+        sub-tenancy in favour of the Licensee. The Licensee shall not claim any right,
+        title or interest in the said Premises other than the permissive use granted under
+        this Agreement.
+
+  - heading: 2. Period
+    paragraphs:
+      - >-
+        This licence is granted for a period of 11 (eleven) months commencing from 1st
+        June, 2026 and ending on 30th April, 2027. The period may be renewed by mutual
+        written consent of both parties on terms to be agreed at that time.
+
+  - heading: 3. Licence Fee
+    paragraphs:
+      - >-
+        The Licensee shall pay to the Licensor a licence fee of ₹26,000 (Rupees Twenty-Six
+        Thousand only) per month, payable in advance on or before the 5th day of each
+        English calendar month, by bank transfer to the Licensor's savings account with
+        Sahyagiri Co-operative Bank Ltd., Karve Road branch.
+      - >-
+        If the licence fee is not received by the 10th day of the month, the Licensee
+        shall pay a late charge of ₹200 (Rupees Two Hundred only) for each day of delay,
+        without prejudice to the other rights of the Licensor under this Agreement.
+
+  - heading: 4. Security Deposit
+    paragraphs:
+      - >-
+        The Licensee has paid to the Licensor an interest-free refundable security deposit
+        of ₹1,50,000 (Rupees One Lakh Fifty Thousand only) by cheque No. 418873 dated 20th
+        May, 2026 drawn on Konkan Valley Bank Ltd., the receipt of which the Licensor
+        hereby acknowledges.
+
+  - heading: 5. Lock-in Period
+    paragraphs:
+      - >-
+        The first 6 (six) months of the licence period shall be a lock-in period. If the
+        Licensee vacates the said Premises before the end of the lock-in period, the
+        Licensee shall pay the licence fee for the remaining months of the lock-in period,
+        which the Licensor may deduct from the security deposit.
+
+  - heading: 6. Termination
+    paragraphs:
+      - >-
+        After the lock-in period, either party may terminate this Agreement by giving the
+        other party one month's prior written notice. The Licensor may terminate this
+        licence forthwith if the Licensee fails to pay the licence fee for two consecutive
+        months or commits a breach of any of the terms of this Agreement.
+
+  - heading: 7. Charges and Outgoings
+    paragraphs:
+      - >-
+        The monthly maintenance charges of the society, property tax and non-agricultural
+        tax shall be borne and paid by the Licensor. The electricity charges for meter
+        No. 07731456 and the piped gas charges shall be paid by the Licensee directly to
+        the supply companies, and the Licensee shall hand over the paid bills to the
+        Licensor on demand.
+
+  - heading: 8. Use of Premises
+    paragraphs:
+      - >-
+        The Licensee shall use the said Premises only for the residence of herself and her
+        immediate family, not exceeding four persons, and for no other purpose. The
+        Licensee shall not carry on any commercial activity from the said Premises and
+        shall not keep any pets without the prior written consent of the Licensor.
+
+  # make_docs.py starts this clause two lines above the bottom margin, so it runs onto
+  # the next page. The deposit-refund answer then has a two-page range.
+  - heading: 9. Refund of Security Deposit
+    cross_page_break: true
+    paragraphs:
+      - >-
+        On the expiry or earlier termination of this licence, the Licensee shall hand over
+        vacant and peaceful possession of the said Premises to the Licensor along with all
+        keys and the access card of the society. The Licensor shall refund the security
+        deposit of ₹1,50,000, after deducting any unpaid licence fee, unpaid electricity
+        or gas bills, and the reasonable cost of repairing damage beyond normal wear and
+        tear, within 15 (fifteen) days of the Licensee handing over possession. If the
+        Licensor fails to refund the deposit within this period, the Licensee shall be
+        entitled to continue to occupy the said Premises without payment of licence fee
+        until the deposit is refunded.
+
+  - heading: 10. Repairs
+    paragraphs:
+      - >-
+        Minor day-to-day repairs such as replacement of bulbs, tap washers and switches,
+        up to ₹1,000 per instance, shall be done by the Licensee at her own cost.
+        Structural repairs, seepage and repairs to concealed plumbing and wiring shall be
+        the responsibility of the Licensor.
+
+  - heading: 11. Furniture and Fixtures
+    paragraphs:
+      - >-
+        The said Premises are given on a semi-furnished basis with the items listed in the
+        Schedule below. The Licensee shall return these items in the same condition,
+        subject to normal wear and tear.
+
+  - heading: 12. No Subletting
+    paragraphs:
+      - >-
+        The Licensee shall not sublet, assign or part with the possession of the said
+        Premises or any part thereof, nor allow any other person to occupy it, whether for
+        payment or otherwise.
+
+  - heading: 13. Inspection
+    paragraphs:
+      - >-
+        The Licensor or his authorised representative may inspect the said Premises at
+        reasonable times, after giving at least 24 hours' notice to the Licensee.
+
+  - heading: 14. Police Verification and Registration
+    paragraphs:
+      - >-
+        The Licensee shall provide her identity documents for police verification as
+        required by law. This Agreement shall be registered under Section 55 of the
+        Maharashtra Rent Control Act, 1999, and the stamp duty and registration charges
+        shall be shared equally by the Licensor and the Licensee.
+
+  - heading: 15. Jurisdiction
+    paragraphs:
+      - >-
+        Any dispute arising out of this Agreement shall be subject to the exclusive
+        jurisdiction of the courts at Pune.
+
+  - heading: SCHEDULE OF FURNITURE AND FIXTURES
+    table:
+      header: [Sr. No., Item, Quantity]
+      rows:
+        - [1, Ceiling fans, 4]
+        - [2, Tube lights, 6]
+        - [3, Wardrobes in bedrooms, 2]
+        - [4, Modular kitchen with chimney, 1]
+        - [5, Geysers, 2]
+        - [6, Water purifier, 1]
+        - [7, Curtain rods, 5]
+
+  - paragraphs:
+      - >-
+        IN WITNESS WHEREOF the parties hereto have set their hands on this Agreement on
+        the day, month and year first written above.
+
+  - signatures:
+      - LICENSOR — Mr. Vasant Madhukar Kulkarni
+      - LICENSEE — Ms. Ananya Suresh Rao
+      - Witness 1 — Rohan Deshpande, Kothrud, Pune
+      - Witness 2 — Meera Iyer, Baner, Pune
+
+# Exact text that must appear in the PDF. make_docs.py finds each one after generating
+# and records its page range in eval/docs/manifest.json.
+facts:
+  licence_fee: ₹26,000 (Rupees Twenty-Six Thousand only) per month
+  late_charge: late charge of ₹200 (Rupees Two Hundred only) for each day of delay
+  lock_in: The first 6 (six) months of the licence period shall be a lock-in period
+  deposit_refund: within 15 (fifteen) days of the Licensee handing over possession
+  registration: registered under Section 55 of the Maharashtra Rent Control Act, 1999
+
+questions:
+  - question: How much is the monthly licence fee, and by when must it be paid?
+    answer: ₹26,000 per month, paid in advance on or before the 5th of each month.
+    facts: [licence_fee]
+  - question: Within how many days must the licensor refund the security deposit?
+    answer: Within 15 days of the licensee handing over possession.
+    facts: [deposit_refund]
+  - question: What happens if the licensee moves out during the first six months?
+    answer: >-
+      The first six months are a lock-in period, so the licensee must pay the licence fee
+      for the remaining lock-in months, which can be deducted from the deposit.
+    facts: [lock_in]
+  - question: Is the licensee allowed to install a solar water heater on the terrace?
+    answer: null  # not covered by the document: the system should say so
+    facts: []

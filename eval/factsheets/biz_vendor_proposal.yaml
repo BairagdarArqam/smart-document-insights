@@ -1,0 +1,116 @@
+# Fictional test document. The companies, people and figures are made up.
+
+id: biz_vendor_proposal
+section: business
+language: en
+filename: vendor_proposal_solar_rooftop.pdf
+
+blocks:
+  - title: Proposal for a 250 kWp Rooftop Solar Power Plant
+  - paragraphs:
+      - >-
+        Submitted to: Pratibha Polymers Private Limited, Plot F-12, MIDC Waluj, Chhatrapati
+        Sambhajinagar 431136. Submitted by: Suryanjali Renewables Private Limited, Office 7,
+        Akashwani Chowk, Jalna Road, Chhatrapati Sambhajinagar 431001. Proposal No.
+        SR/2026/C-088, dated 4th March, 2026.
+
+  - heading: 1. Summary
+    paragraphs:
+      - >-
+        We propose to design, supply, install and commission a 250 kWp grid-connected
+        rooftop solar plant on the factory's two sheds, under the net-metering scheme of the
+        State electricity distribution company. The plant is expected to generate about
+        3,62,500 units in the first year, meeting about 31% of the factory's annual
+        electricity use, and to save about ₹31.5 lakh in the first year at the current
+        industrial tariff.
+
+  - heading: 2. Technical Design
+    paragraphs:
+      - >-
+        The plant uses 455 bifacial mono-PERC modules of 550 Wp each, mounted on
+        galvanised iron structures fixed to the existing roof purlins without drilling the
+        roof sheets. Power is converted by two 110 kW string inverters with remote
+        monitoring. The design was based on a site survey on 21st February, 2026, which
+        found 2,180 square metres of shade-free roof area.
+    table:
+      header: [Component, Make and specification, Quantity]
+      widths: [40, 100, 30]
+      rows:
+        - [Solar modules, "Bifacial mono-PERC, 550 Wp, BIS certified, ALMM listed", 455]
+        - [Inverters, "110 kW three-phase string inverter, IP66", 2]
+        - [Mounting structure, "Hot-dip galvanised iron, 80 micron coating", 1 lot]
+        - [DC cables, "4 sq mm solar cable, UV resistant", 1 lot]
+        - [Monitoring, "Web and mobile dashboard with 5-minute data", 1]
+
+  - heading: 3. Commercial Offer
+    cross_page_break: true
+    paragraphs:
+      - >-
+        The total price for the complete turnkey work is ₹1,12,50,000 (Rupees One Crore
+        Twelve Lakh Fifty Thousand only), including GST at the applicable rates, transport,
+        installation, net-meter liaison and commissioning. The price is valid for 30 days
+        from the date of this proposal.
+      - >-
+        Payment terms: 20% advance with the purchase order, 60% on delivery of modules and
+        inverters to site, 15% on installation, and 5% after commissioning and net-meter
+        installation.
+
+  - heading: 4. Schedule
+    paragraphs:
+      - >-
+        We will complete installation within 45 days of receiving the advance, and will
+        apply for the net meter within 7 days of installation. Commissioning depends on the
+        distribution company's inspection, which usually takes 3 to 6 weeks.
+
+  - heading: 5. Warranty and Maintenance
+    paragraphs:
+      - >-
+        Modules carry a 12-year product warranty and a 30-year linear performance warranty
+        of at least 87.4% of rated output at the end of year 30. Inverters carry a 10-year
+        warranty. We will provide free operation and maintenance, including module cleaning
+        twice a month, for the first 5 (five) years, and guarantee a generation of at least
+        3,40,000 units a year during that period. If generation falls short, we will pay for
+        the shortfall at ₹8.70 per unit.
+
+  - heading: 6. Financial Benefit
+    table:
+      header: [Item, Value]
+      widths: [110, 60]
+      rows:
+        - [Expected first-year generation, "3,62,500 units"]
+        - [Estimated first-year saving, "₹31.5 lakh"]
+        - [Simple payback period, "3.6 years"]
+        - [Accelerated depreciation benefit (first year), "40% of plant cost"]
+        - [Estimated 25-year internal rate of return, "27%"]
+
+  - heading: 7. Exclusions
+    paragraphs:
+      - >-
+        The offer does not include strengthening of the roof structure, if found necessary
+        by a structural engineer; distribution company fees for the net meter; or civil work
+        outside the sheds.
+
+  - signatures:
+      - For Suryanjali Renewables Private Limited — Hemant Kalyankar, Director (Projects)
+
+facts:
+  price: ₹1,12,50,000 (Rupees One Crore Twelve Lakh Fifty Thousand only)
+  modules: 455 bifacial mono-PERC modules of 550 Wp each
+  guarantee: guarantee a generation of at least 3,40,000 units a year
+  shortfall: pay for the shortfall at ₹8.70 per unit
+  schedule: complete installation within 45 days of receiving the advance
+  payback: Simple payback period 3.6 years
+
+questions:
+  - question: What is the total price and what does it include?
+    answer: ₹1,12,50,000 turnkey, including GST, transport, installation, net-meter liaison and commissioning.
+    facts: [price]
+  - question: What happens if the plant generates less than promised?
+    answer: The vendor guarantees at least 3,40,000 units a year for 5 years and pays ₹8.70 per unit of shortfall.
+    facts: [guarantee, shortfall]
+  - question: What is the payback period?
+    answer: About 3.6 years.
+    facts: [payback]
+  - question: Does the offer include a battery storage system?
+    answer: null
+    facts: []

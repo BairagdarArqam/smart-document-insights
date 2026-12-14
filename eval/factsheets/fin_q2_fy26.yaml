@@ -1,0 +1,52 @@
+# Fictional company. Figures are calculated from fin_company_vindhya.yaml.
+id: fin_q2_fy26
+section: financial
+language: en
+kind: quarterly
+company: fin_company_vindhya
+quarter: FY26Q2
+filename: vindhya_agro_q2_fy26_results.pdf
+board_date: 7 November 2025
+
+commentary:
+  - >-
+    This was a difficult quarter. The monsoon arrived about two weeks late over western Madhya
+    Pradesh and Rajasthan, and mustard seed prices rose 11% between July and September. We
+    had bought forward only part of our seed requirement, so material costs rose to 81.3% of
+    revenue against 81.1% a year ago, and EBITDA margin fell.
+  - >-
+    Heavy rain and flooding in the Narmada valley in August closed our Hoshangabad depot for
+    nine days and disrupted flour distribution in eastern Madhya Pradesh. Packaged Flour
+    revenue was slightly higher than last year but below our plan.
+  - >-
+    Spices and Ready Mixes did well, helped by Ganesh Chaturthi and Onam demand. Our new
+    ready-to-cook poha and upma mixes, launched in July, reached 4,100 retail outlets by
+    the end of September.
+notes:
+  - >-
+    During the quarter the Company wrote down mustard seed inventory by ₹3.10 crore to net
+    realisable value. The write-down is included in cost of materials consumed.
+
+facts:
+  revenue: Revenue from operations for the second quarter was ₹745.05 crore
+  ebitda: EBITDA was ₹45.62 crore, a margin of 6.1%
+  net_profit: Net profit for the quarter was ₹18.35 crore
+  mustard: mustard seed prices rose 11% between July and September
+  write_down: wrote down mustard seed inventory by ₹3.10 crore
+  depot: closed our Hoshangabad depot for nine days
+
+questions:
+  - question: Why did Vindhya Agro's EBITDA margin fall in Q2 FY26?
+    answer: >-
+      A late monsoon pushed mustard seed prices up 11%, raising material costs; margin fell to
+      6.1%, and an inventory write-down of ₹3.10 crore was also taken.
+    facts: [mustard, ebitda]
+  - question: How much was the mustard seed inventory written down in Q2 FY26?
+    answer: ₹3.10 crore, included in cost of materials consumed.
+    facts: [write_down]
+  - question: How long was the Hoshangabad depot closed, and why?
+    answer: Nine days, because of flooding in the Narmada valley in August.
+    facts: [depot]
+  - question: What was Vindhya Agro's market share in edible oils in Q2 FY26?
+    answer: null
+    facts: []

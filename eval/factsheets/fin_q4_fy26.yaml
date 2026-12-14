@@ -1,0 +1,51 @@
+# Fictional company. Figures are calculated from fin_company_vindhya.yaml.
+id: fin_q4_fy26
+section: financial
+language: en
+kind: quarterly
+company: fin_company_vindhya
+quarter: FY26Q4
+filename: vindhya_agro_q4_fy26_results.pdf
+board_date: 14 May 2026
+
+commentary:
+  - >-
+    The fourth quarter closed a year of steady growth. Lower palm oil prices and a better
+    product mix took material costs down to 77.8% of revenue, and EBITDA margin reached 9.9%,
+    our best quarter of the year.
+  - >-
+    For the full year FY 2025-26, revenue from operations grew 7.6% to ₹3,195.25 crore and net
+    profit grew 22.9% to ₹139.89 crore. Packaged Flour and Spices and Ready Mixes together
+    contributed 44.0% of revenue, up from 43.9% last year.
+  - >-
+    For FY 2026-27 we plan capital expenditure of ₹85 crore, mainly for the Akola spices
+    plant, which we expect to commission by December 2026, and a solar plant of 4.2 MW at
+    the Indore site.
+notes:
+  - >-
+    The Board has recommended a final dividend of ₹6.00 per equity share of ₹10 each for
+    FY 2025-26, subject to the approval of shareholders at the Annual General Meeting.
+  - >-
+    The figures for the fourth quarter are the balancing figures between the audited figures
+    for the full financial year and the published year-to-date figures up to the third quarter.
+
+facts:
+  revenue: Revenue from operations for the fourth quarter was ₹812.75 crore
+  ebitda: EBITDA was ₹80.63 crore, a margin of 9.9%
+  full_year: revenue from operations grew 7.6% to ₹3,195.25 crore and net profit grew 22.9% to ₹139.89 crore
+  dividend: final dividend of ₹6.00 per equity share of ₹10 each
+  capex: capital expenditure of ₹85 crore
+
+questions:
+  - question: What dividend did the Board recommend for FY 2025-26?
+    answer: A final dividend of ₹6.00 per equity share of ₹10 each, subject to shareholder approval.
+    facts: [dividend]
+  - question: What were Vindhya Agro's full-year revenue and net profit for FY 2025-26?
+    answer: Revenue ₹3,195.25 crore (up 7.6%) and net profit ₹139.89 crore (up 22.9%).
+    facts: [full_year]
+  - question: How much capital expenditure is planned for FY 2026-27, and on what?
+    answer: ₹85 crore, mainly for the Akola spices plant and a 4.2 MW solar plant at Indore.
+    facts: [capex]
+  - question: What is Vindhya Agro's share price target for FY 2026-27?
+    answer: null
+    facts: []

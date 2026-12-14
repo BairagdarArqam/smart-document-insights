@@ -1,0 +1,148 @@
+# Fictional test document. Every person, company and figure is made up.
+# Version 1 of a pair: legal_service_agreement_v2.yaml is the revised draft, for Compare.
+
+id: legal_service_agreement_v1
+section: legal
+language: en
+filename: it_support_agreement_v1.pdf
+
+blocks:
+  - title: IT SUPPORT AND MAINTENANCE SERVICES AGREEMENT
+
+  - paragraphs:
+      - "Draft version 1, dated 10th February, 2026"
+      - >-
+        This Services Agreement is made at Pune between Sahyadri Diagnostics Private
+        Limited, having its office at 41, Prabhat Road, Erandwane, Pune 411004 (the
+        "Client"), and Nimbus Byte Technologies LLP, having its office at Unit 506, Teerth
+        Technospace, Baner, Pune 411045 (the "Service Provider").
+
+  - heading: 1. Background
+    paragraphs:
+      - >-
+        The Client operates 14 diagnostic laboratories and collection centres in Pune and
+        Satara districts. The Client wishes to engage the Service Provider to support and
+        maintain its laboratory information system, office network, servers and end-user
+        computers, and the Service Provider has agreed to do so on the terms below.
+
+  - heading: 2. Scope of Services
+    paragraphs:
+      - >-
+        The Service Provider shall provide: (a) a help desk available by phone, e-mail and
+        ticketing portal from 8:00 a.m. to 10:00 p.m. on all days including Sundays; (b)
+        on-site support at any Client location within Pune and Satara districts; (c)
+        monitoring of servers, backups and network links; (d) installation of security
+        patches within 14 days of release; and (e) a quarterly review of incidents and
+        recommendations.
+      - >-
+        The services do not include the purchase of hardware or software licences, the
+        development of new software, or support for medical analysers, which remain with
+        their manufacturers.
+
+  - heading: 3. Service Fee
+    paragraphs:
+      - >-
+        The Client shall pay the Service Provider a fixed fee of ₹1,85,000 (Rupees One Lakh
+        Eighty-Five Thousand only) per month, plus GST, for the services. On-site visits
+        beyond 20 in a month shall be charged at ₹2,500 per visit. Invoices shall be raised
+        on the first working day of each month and paid within 30 days.
+
+  - heading: 4. Service Levels
+    paragraphs:
+      - >-
+        The Service Provider shall respond to and resolve incidents within the times below,
+        measured during help desk hours.
+    table:
+      header: [Priority, Example, Response time, Resolution time]
+      widths: [22, 76, 36, 36]
+      rows:
+        - [P1, Laboratory information system down at any laboratory, 1 hour, 6 hours]
+        - [P2, One collection centre unable to print reports, 4 hours, 1 business day]
+        - [P3, Single user computer or printer fault, 1 business day, 3 business days]
+        - [P4, Request for new user account or software install, 2 business days, 5 business days]
+
+  - heading: 5. Service Credits
+    cross_page_break: true
+    paragraphs:
+      - >-
+        If the Service Provider misses the resolution time for more than 2 P1 incidents in
+        a calendar month, the Client shall be entitled to a service credit of 5% of that
+        month's fee for each further missed P1 incident, up to a maximum of 20% of the
+        monthly fee. Service credits shall be adjusted in the next invoice and are the
+        Client's sole financial remedy for missed service levels.
+
+  - heading: 6. Term
+    paragraphs:
+      - >-
+        This Agreement starts on 1st April, 2026 and continues for 24 (twenty-four) months,
+        unless ended earlier under clause 7. It may be renewed by written agreement of both
+        parties at least 30 days before expiry.
+
+  - heading: 7. Termination
+    paragraphs:
+      - >-
+        Either party may terminate this Agreement for convenience by giving 30 (thirty)
+        days' written notice to the other. Either party may terminate it immediately by
+        written notice if the other party commits a material breach and does not cure it
+        within 15 days of being asked to do so.
+      - >-
+        On termination, the Service Provider shall hand over all passwords, configuration
+        records and documentation, and shall assist the Client's new provider for up to 15
+        working days at the then current daily rate.
+
+  - heading: 8. Confidentiality
+    paragraphs:
+      - >-
+        Each party shall keep confidential all information received from the other in
+        connection with this Agreement, and shall use it only to perform this Agreement.
+        This obligation continues for 3 years after the Agreement ends.
+
+  - heading: 9. Limitation of Liability
+    paragraphs:
+      - >-
+        Neither party shall be liable for any indirect or consequential loss, including
+        loss of profit or business. Each party's total liability under this Agreement shall
+        not exceed the fees paid by the Client in the 6 (six) months before the event giving
+        rise to the claim. This limit does not apply to breach of confidentiality or to
+        fraud.
+
+  - heading: 10. Staff
+    paragraphs:
+      - >-
+        The Service Provider shall assign a named account manager and at least two
+        engineers familiar with the Client's systems. Its staff shall follow the Client's
+        site rules, including infection-control rules in laboratories.
+
+  - heading: 11. Governing Law and Disputes
+    paragraphs:
+      - >-
+        This Agreement is governed by the laws of India. Disputes shall first be discussed
+        between senior managers of both parties for 30 days, and if unresolved, shall be
+        referred to arbitration by a sole arbitrator at Pune under the Arbitration and
+        Conciliation Act, 1996.
+
+  - signatures:
+      - For Sahyadri Diagnostics Private Limited — Dr. Madhavi Gokhale, Managing Director
+      - For Nimbus Byte Technologies LLP — Kunal Bhide, Designated Partner
+
+facts:
+  fee: fixed fee of ₹1,85,000 (Rupees One Lakh Eighty-Five Thousand only) per month
+  termination: for convenience by giving 30 (thirty) days' written notice
+  liability: shall not exceed the fees paid by the Client in the 6 (six) months before the event
+  service_credit: service credit of 5% of that month's fee for each further missed P1 incident
+  term: continues for 24 (twenty-four) months
+  p1: P1 Laboratory information system down at any laboratory 1 hour 6 hours
+
+questions:
+  - question: How much notice is needed to terminate the agreement for convenience?
+    answer: 30 days' written notice.
+    facts: [termination]
+  - question: What is the response time for a P1 incident?
+    answer: 1 hour, with resolution within 6 hours.
+    facts: [p1]
+  - question: What is the cap on each party's liability?
+    answer: The fees paid by the client in the 6 months before the event, except for breach of confidentiality or fraud.
+    facts: [liability]
+  - question: What is the penalty if an engineer arrives late for an on-site visit?
+    answer: null
+    facts: []

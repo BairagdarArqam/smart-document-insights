@@ -1,0 +1,47 @@
+# Fictional company. Figures are calculated from fin_company_vindhya.yaml.
+id: fin_q3_fy26
+section: financial
+language: en
+kind: quarterly
+company: fin_company_vindhya
+quarter: FY26Q3
+filename: vindhya_agro_q3_fy26_results.pdf
+board_date: 6 February 2026
+
+commentary:
+  - >-
+    The festive quarter delivered our highest ever quarterly revenue. Diwali fell on 20
+    October 2025, and demand for edible oils, besan and spice mixes was strong through
+    October and November. Edible Oils revenue rose 10.1% over the same quarter last year.
+  - >-
+    A good kharif soybean crop eased seed prices from November, and material costs fell to
+    79.0% of revenue. Together with festive volumes this lifted EBITDA margin to 9.0%.
+  - >-
+    Spices and Ready Mixes crossed ₹130 crore of revenue in a quarter for the first time,
+    helped by gift packs sold through modern trade and e-commerce. Our gift packs alone sold
+    1.8 lakh units during the season.
+notes:
+  - >-
+    On 12 December 2025 the Company signed an agreement to acquire a 2.5 acre site at the
+    Akola industrial area in Maharashtra for ₹9.40 crore, for a future spices plant.
+
+facts:
+  revenue: Revenue from operations for the third quarter was ₹868.85 crore
+  ebitda: EBITDA was ₹78.56 crore, a margin of 9.0%
+  net_profit: Net profit for the quarter was ₹43.60 crore
+  gift_packs: gift packs alone sold 1.8 lakh units
+  akola: acquire a 2.5 acre site at the Akola industrial area in Maharashtra for ₹9.40 crore
+
+questions:
+  - question: What was Vindhya Agro's net profit in Q3 FY26?
+    answer: ₹43.60 crore.
+    facts: [net_profit]
+  - question: How many festive gift packs did Vindhya Agro sell in Q3 FY26?
+    answer: 1.8 lakh units.
+    facts: [gift_packs]
+  - question: What land did the company agree to buy in Q3 FY26, and for how much?
+    answer: A 2.5 acre site at the Akola industrial area in Maharashtra, for ₹9.40 crore, for a future spices plant.
+    facts: [akola]
+  - question: Who are Vindhya Agro's statutory auditors?
+    answer: null
+    facts: []
