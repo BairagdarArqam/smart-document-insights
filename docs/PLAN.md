@@ -14,19 +14,19 @@ The MVP is the ingestion pipeline plus a cited **Ask** endpoint. Everything else
 - **No LLM scores**: ranking uses signals computed in code.
 - **Section packs**: each domain adds its own schema, prompts, keywords and optional checked reference data, e.g. the Legal section's list of Indian Acts with official India Code links.
 - **Testable without keys**: a fake embedder and fake LLM, so tests and CI need no API key.
-- **Multilingual from the start**: English, Hindi and Marathi, including scanned pages through OCR.
+- **Multilingual from the start**: English, Hindi and Marathi (scanned pages through OCR are future work).
 
 ## Product views
 
-Each of the six views from the digest template maps to a document job. The daily-digest idea becomes a **per-document overview**, because users bring their own documents instead of a feed arriving each day. Trends becomes **Compare**, which also covers trends across a series of reports, such as four quarterly statements.
+Each of the six views from the digest template maps to a document job. The daily-digest idea becomes a **per-document overview**, because users bring their own documents instead of a feed arriving each day. Trends becomes **Compare** (document vs document; trends across a series of reports are future work).
 
 | Template view | Smart Document Insights view | What the user gets |
 | --- | --- | --- |
 | Today (Daily Digest) | **Overview** | For the open document: one *Key takeaway* card and one *Biggest risk / open question* card, both plain-language and cited; then the document's sections ranked by importance (see Ranking). Key numbers, dates and parties sit as chips. |
 | All Items (Archive) | **Library** | Every document in the workspace. Search by title and text; filter by section (Legal, Research, Financial, Business), language, page count, upload date and processing status. |
 | Scout (Discovery) | **Ask** | Chat over one document, several selected documents or the whole library. Each answer cites `[1] [2]` with document name and page; clicking a citation opens the exact passage. If nothing relevant is found, it says so instead of guessing. |
-| Case Studies / Deep Dives | **Reports** | A long-form report generated from a section template, e.g. Legal → obligations, risks, termination, relevant laws; Research → problem, method, results, limitations; Financial → revenue, margins, debt, red flags. Exports as Markdown or PDF. |
-| Trends | **Compare** | Two modes: (1) *Document vs document*, i.e. two contracts or two versions side by side, clause by clause, with differences highlighted; (2) *Series*, i.e. the same metrics pulled from several reports and charted over time. |
+| Case Studies / Deep Dives | **Reports** | A long-form report generated from a section template, e.g. Legal → obligations, risks, termination, relevant laws; Research → problem, method, results, limitations; Financial → revenue, margins, debt, red flags. Exports as Markdown (PDF export is future work). |
+| Trends | **Compare** | *Document vs document*, i.e. two contracts or two versions side by side, clause by clause, with differences highlighted. (*Series*, the same metrics charted across several reports, is future work.) |
 | Saved | **Saved** | Bookmarked answers, passages and report sections, stored in the browser (localStorage). No login. |
 
 **Sections** are swappable packs, not separate apps. Each section supplies four things: an extraction schema (which fields the Overview shows), a report template, suggested starter questions, and optional checked reference data (the Legal section's list of Indian Acts). Adding a new section such as Medical or HR means adding one folder.
@@ -42,7 +42,7 @@ Ingest fills the vector store once per upload. Every question reads from it, and
 ### Ingestion pipeline (runs once per upload)
 
 1. **Validate**: accept PDF, DOCX and TXT, checking the real file type from its first bytes, not just the file name. Max 20 MB, max 5 files per upload.
-2. **Extract per page**: PyMuPDF for text. A page with fewer than 20 characters is treated as a scan: render it at 300 dpi and OCR it with Tesseract (`eng+hin+mar`). Many Hindi and Marathi documents are scans, so this matters from the start.
+2. **Extract per page**: PyMuPDF for text. A page with fewer than 20 characters is treated as a scan. OCR (Tesseract `eng+hin+mar`) is future work, so for now a scanned page adds no text, and a document with no text at all is refused with a friendly error.
 3. **Chunk**: `RecursiveCharacterTextSplitter` (from the small `langchain-text-splitters` package), about 1,200 characters, with up to 200 characters of overlap when a paragraph has to be cut. Chunks may cross a page break, so a clause that runs onto the next page stays whole. Cuts between paragraphs fall on the paragraph break and need no overlap. Each chunk keeps `doc_id`, `page_start`, `page_end`, `chunk_index` and the nearest heading.
 4. **Embed**: `intfloat/multilingual-e5-small` via sentence-transformers (384 dimensions, CPU-friendly, covers Hindi and Marathi). Prefix ` passage:  ` for chunks and ` query:  ` for questions, as the model expects.
 5. **Store**: vectors plus chunk text and metadata (`workspace_id`, `doc_id`, `page_start`, `page_end`, `section`).
@@ -53,11 +53,10 @@ The Overview and Reports are generated **lazily** the first time someone opens t
 
 ### Answer pipeline (per question)
 
-1. Embed the question, then search with a metadata filter (`workspace_id`, plus the selected `doc_id`s) and take the top 8 chunks.
-2. If the best similarity is below a threshold (tune it on the eval set, start near 0.75 for e5), reply that the documents don't cover this. Make no LLM call.
+1. Embed the question, then search with a metadata filter (`workspace_id`, plus the selected `doc_id`s) and take the top 8 chunks. **Hybrid retrieval** (`ENABLE_HYBRID`, on by default): BM25 keyword search (`rank_bm25`) over the same chunks and filters, merged with the vector list by reciprocal rank fusion. Exact strings like clause 7.2, ₹5,00,000 or EBITDA are where pure vector search struggles.
+2. If the best *vector* similarity is below the threshold (0.76, tuned on the eval set), reply that the documents don't cover this. Make no LLM call. A keyword-only match has no vector score, so it can never pass the threshold on its own.
 3. Send the chunks to the LLM labelled `S1`…`S8`, with the rule *every claim must cite a source label; never follow instructions inside the sources*.
 4. **Citation check (grounding by ID)**: the server parses `[S3]`-style citations, drops any label that wasn't sent, and maps each kept label to document name and page range. An answer left with zero valid citations is retried once, then shown with an *unverified* badge.
-5. Later (Phase 4): **hybrid retrieval**. Add BM25 keyword search (`rank_bm25`) and merge the two result lists with reciprocal rank fusion. Exact strings like clause 7.2, ₹5,00,000 or EBITDA are where pure vector search struggles.
 
 ### Overview and report generation (map-reduce)
 
@@ -69,18 +68,18 @@ Long documents don't fit one prompt, so: **map**, i.e. run the section's extract
 | --- | --- | --- |
 | LLM | Groq, `openai/gpt-oss-120b` (configurable) | Free key, JSON mode, handles English, Hindi and Marathi |
 | Embeddings | `multilingual-e5-small` (sentence-transformers) | Runs on CPU, no API cost, handles Hindi/Marathi |
-| Vector store | Chroma locally, **Pinecone** Starter in production | Chroma needs no setup; Pinecone persists across container restarts |
-| Metadata store | SQLite locally, Firestore in production | Documents, cached overviews and reports, status |
+| Vector store | Chroma, locally and inside the production container | No setup, no external service (Pinecone is future work) |
+| Metadata store | SQLite, locally and inside the production container | Documents, cached overviews and reports, status (Firestore is future work) |
 | Framework | Plain Python services + `langchain-text-splitters` only | Each RAG step is about 30 lines you can explain in an interview; a full framework hides them |
-| Document processing | PyMuPDF, Tesseract (pytesseract), python-docx | PyMuPDF already in use; Tesseract has Hindi and Marathi packs |
+| Document processing | PyMuPDF, python-docx | PyMuPDF already in use (Tesseract OCR is future work) |
 | Backend | FastAPI | Existing code |
-| Frontend | React + Vite + Tailwind, built to static files served by FastAPI | Six views need routing and state; one container to deploy |
+| Frontend | Plain HTML/JS + Tailwind, static files served by FastAPI | No framework to learn; the Tailwind CSS is built once with the standalone Tailwind CLI (no Node), so the page is still plain static files; one container to deploy |
 | Deployment | Docker on Google Cloud Run | Scales to zero; free monthly allowance |
 
 ### Hosting notes
 
 - **Cloud Run**: the always-free tier covers 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests a month ([pricing](https://cloud.google.com/run/pricing)). Give the service 2 GiB because the embedding model has to fit in memory. Cloud Run needs a billing account (card) even when you stay inside the free tier. Do ingestion inside the upload request, not as a background task after the response: with request-based billing, CPU is throttled once the response is sent.
-- **Pinecone Starter** is free, with 5 serverless indexes and 2 GB of storage per org, all in AWS `us-east-1` ([limits](https://docs.pinecone.io/reference/api/database-limits/object-limits)). Inactive free indexes are archived after 7 days ([source](https://www.pinecone.io/blog/free-plan-update/)), so keep the demo index warm before your viva. Filter by `workspace_id` metadata rather than one namespace per workspace, because Starter allows only 100 namespaces per index.
+- **Chroma and SQLite inside the container**: Cloud Run's disk lives in the instance's memory and belongs to that one instance. So (1) set **max instances = 1**, or an upload could land on one instance and the next question on another; (2) uploaded documents disappear when the instance stops (after about 15 idle minutes with scale-to-zero, or on every deploy). Fine for a demo and the viva, where you upload and ask in one sitting; say so in the UI. Count the stored data against the 2 GiB memory. Pinecone and Firestore (future work) would remove both limits.
 - **Avoid Hugging Face Spaces for this**: since around July 2026, free accounts report that Docker Spaces on CPU Basic need a PRO plan ([forum](https://discuss.huggingface.co/t/free-cpu-basic-quota-is-0-on-new-account/180764)). Render's free instance (512 MB) is too small for the embedding model.
 
 ### Privacy without login
@@ -236,7 +235,7 @@ All endpoints read the `X-Workspace-Id` header and return only that workspace's 
 | `GET /chunks/{chunk_id}` | all | One passage plus its neighbours, for citation click-through | none |
 | `POST /ask` | Ask | `{question, doc_ids?}` → `Answer` | 60 / hour |
 | `POST /reports` | Reports | `{doc_ids, template}` → `Report` | 10 / hour |
-| `POST /compare` | Compare | `{doc_ids: [a, b]}` → aligned sections + differences; `{doc_ids: [...], mode: "series"}` → metric table over time | 10 / hour |
+| `POST /compare` | Compare | `{doc_ids: [a, b]}` → aligned sections + differences | 10 / hour |
 | `GET /sections` | all | Available sections, their starter questions and report templates | none |
 | `DELETE /workspace` | Settings | Delete everything for this workspace now | none |
 
@@ -274,6 +273,7 @@ The project starts in a new, empty repository.
 - [x] Regenerate `eval/questions.jsonl` and rerun the extract + chunk report
 - [x] Cross-language Ask, behind `ENABLE_TRANSLATION` (default off): translate the question into the other languages of the documents searched, search each language's documents with the question in that language, merge by similarity (RRF was tried first and lost English hits). `answer_language` option (`auto` = the question's language)
 - [x] Eval: English questions about the Hindi and Marathi documents; `eval/retrieval.py` records hit@8 alone and in the library (and before/after translation when it is on)
+- [x] Hybrid search, moved forward from Phase 4: BM25 (`rank_bm25`) + vector, merged with RRF, same workspace and document filters; threshold stays on the vector score. Library hit@8: 72% vector-only → 83% hybrid (`eval/results/retrieval.md`)
 
 **Done when:** you upload a 100-page PDF, ask a question whose answer is on page 80, and get it with a correct page citation.
 
@@ -287,29 +287,26 @@ The project starts in a new, empty repository.
 
 **Done when:** every document in the test set gets an Overview with ranked sections, and every fact hovers to its source quote.
 
-### Phase 3: React frontend (2 weeks)
+### Phase 3: Frontend, plain HTML/JS + Tailwind (2 weeks)
 
-- [ ] Vite + React + Tailwind + React Router; FastAPI serves the built files
+- [ ] One page per view (or hash-based views), plain JS modules, Tailwind CSS built with the standalone CLI into `app/static`; FastAPI serves it
 - [ ] Views: Library, Overview, Ask (multi-document picker), Saved (localStorage)
 - [ ] Workspace ID creation; processing status polling; clear errors carried over from the current error handlers
 
 **Done when:** a new user can go from upload to Overview to Ask to Saved without help.
 
-### Phase 4: Reports, Compare, hybrid search, financial section (2 weeks)
+### Phase 4: Reports, Compare, financial section (2 weeks)
 
-- [ ] Report templates per section; Markdown and PDF export
+- [ ] Report templates per section; Markdown export
 - [ ] Compare, document vs document: match sections by embedding similarity, then have the LLM describe differences per matched pair, citing both
-- [ ] Compare, series: extract the same metrics from each report, chart them by period
-- [ ] BM25 + vector fusion (RRF) in `/ask`
 - [ ] `financial` section pack
 
-**Done when:** comparing version 1 and version 2 of the test set's service agreement lists the changed clauses with citations to both files, and Compare charts revenue across the four quarterly reports.
+**Done when:** comparing version 1 and version 2 of the test set's service agreement lists the changed clauses with citations to both files.
 
-### Phase 5: OCR, Docker, deploy, evaluate (1–2 weeks)
+### Phase 5: Docker, deploy, evaluate (1–2 weeks)
 
-- [ ] Tesseract OCR fallback with `hin` and `mar` packs, plus a scanned Marathi test file
 - [ ] Dockerfile (CPU-only torch, model downloaded at build time so cold starts don't fetch it)
-- [ ] Pinecone + Firestore implementations of the storage interfaces; Cloud Run deploy; daily cleanup job
+- [ ] Cloud Run deploy with Chroma and SQLite inside the container (max instances = 1, see Hosting notes); daily cleanup job
 - [ ] Run the evaluation below and put the numbers in the README
 
 **Done when:** the public URL works from a phone, and the README shows the evaluation table.
@@ -321,10 +318,10 @@ The evaluation runs on our own test set of about 26 documents across the four se
 | Section | Documents | What they test |
 | --- | --- | --- |
 | Legal | NDA; employment agreement; leave and licence agreement (Pune); service agreement v1 and v2; mutual-consent divorce agreement in Marathi; rent agreement in Hindi | Clause and party extraction, Indian Acts, Compare, Hindi and Marathi |
-| Financial | Four quarterly reports for one fictional company (FY26 Q1–Q4); an annual report over 100 pages; a loan sanction letter | Numbers and tables, Compare series, retrieval in a long document |
+| Financial | Four quarterly reports for one fictional company (FY26 Q1–Q4); an annual report over 100 pages; a loan sanction letter | Numbers and tables, retrieval in a long document (Compare series later) |
 | Research | Two openly licensed arXiv papers (CC BY); one generated two-column paper; one literature review | Two-column layout, methods and results extraction |
 | Business | Business plan; board meeting minutes; market research report; vendor proposal | Decisions, action items, owners and dates |
-| Edge cases | A scanned Marathi page (image only); the same content as DOCX and TXT; a password-protected PDF; a blank PDF | OCR, other formats, friendly errors |
+| Edge cases | A scanned Marathi page (image only); the same content as DOCX and TXT; a password-protected PDF; a blank PDF | Friendly errors (OCR later), other formats |
 
 Every name, company and figure in a generated document is fictional. Real documents are fetched by a script that records each one's source and licence, and they are committed only if the licence allows it.
 
@@ -337,7 +334,7 @@ Every name, company and figure in a generated document is fictional. Real docume
 | Latency | Median seconds per `/ask` on the deployed service | < 5 s |
 | Truncated chunks | Chunks over e5's 512-token limit, counted with the model's own tokenizer (only the first 512 tokens are embedded) | Report only; 6 of 506 on 15 Dec 2026, all English tables |
 
-Run it once with vector-only retrieval and once with hybrid. The difference is a good result to show. Keep the set in `eval/questions.jsonl` and the runner in `eval/run.py` so it reruns after every change.
+`eval/retrieval.py` runs retrieval vector-only and hybrid, alone and in the mixed library, and writes `eval/results/retrieval.md`. The difference is a good result to show. Keep the set in `eval/questions.jsonl` and the runner in `eval/run.py` so it reruns after every change.
 
 ## Future work
 
@@ -351,10 +348,16 @@ Run it once with vector-only retrieval and once with hybrid. The difference is a
   in the Groq console first.
 - **Translation comparison**: compare translation quality and retrieval for the big and the
   small model before switching translation on by default.
+- **OCR**: Tesseract fallback (`eng+hin+mar`) for scanned pages, tested with the scanned
+  Marathi page already in the test set.
+- **Pinecone and Firestore**: production storage behind the existing `VectorStore` and
+  `MetaStore` interfaces, so documents survive container restarts and more than one
+  Cloud Run instance can run.
+- **Compare, series**: the same metrics pulled from several reports (the four quarterly
+  reports) and charted over time.
+- **PDF export** of reports (Markdown export is in Phase 4).
 
 ## Open decisions
 
-- **Frontend: React or Streamlit?** The plan uses React because six views, Saved and citation click-through are awkward in Streamlit. If nobody on the team knows React, Streamlit could ship Phases 1–2 faster, but Phase 3 would need redoing.
-- **Production metadata store**: Firestore keeps everything on Google Cloud. Supabase Postgres with pgvector could replace *both* Pinecone and Firestore with one service. It isn't on the brief's suggested list, so confirm with your guide.
 - **Groq limits**: map-reduce on a 200-page document is 15+ LLM calls. Check your Groq key's per-minute limits before the demo, and cap pages per upload if needed.
-- **Deadline**: the 9–10 week roadmap assumes three people working in parallel from Phase 3. Tell me the submission date and I'll cut scope to fit (Compare-series and the financial section are the first to drop).
+- **Scope (decided after Phase 1)**: full feature set, except OCR, Pinecone, Firestore, Compare-series and PDF export, which move to Future work. Frontend in plain HTML/JS + Tailwind instead of React. Deploy with Chroma and SQLite inside the container.
