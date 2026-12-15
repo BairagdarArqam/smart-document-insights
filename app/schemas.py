@@ -149,6 +149,9 @@ class Passage(PageRange):  # GET /chunks/{chunk_id}: what a citation click shows
 class AskRequest(BaseModel):  # body of POST /ask
     question: str
     doc_ids: list[str] | None = None  # None or empty = the whole workspace
+    # "auto" (the question's language), "en", "hi" or "mr". A plain str, not a Literal,
+    # so a wrong value gets our friendly message instead of a generic 422.
+    answer_language: str = "auto"
 
 
 class UploadError(BaseModel):

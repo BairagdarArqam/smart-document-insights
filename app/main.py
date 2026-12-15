@@ -21,7 +21,11 @@ from app.deps import (  # noqa: F401
 from app.errors import AppError
 from app.routes import ask, documents
 
+# Other libraries log warnings only; our own code ("app.*") logs at LOG_LEVEL, so
+# LOG_LEVEL=DEBUG shows each /ask step without drowning it in library noise.
+logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("app")
+logger.setLevel(config.LOG_LEVEL)
 
 STATIC_DIR = Path(__file__).parent / "static"
 

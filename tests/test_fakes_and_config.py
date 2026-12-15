@@ -34,3 +34,5 @@ def test_config_defaults_match_the_plan():
     assert config.CHUNK_OVERLAP == 200
     assert config.TOP_K == 8
     assert 0 < config.SIMILARITY_THRESHOLD < 1
+    # One extra LLM call per question, so it is opt-in (see docs/PLAN.md, Future work).
+    assert config.ENABLE_TRANSLATION is False

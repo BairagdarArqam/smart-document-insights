@@ -50,6 +50,13 @@ CHUNKS_PER_SECTION: int = _int("CHUNKS_PER_SECTION", 5)
 # just as high (they ask about the same document), so the threshold only stops clearly
 # off-topic questions; the LLM's NOT_FOUND rule handles the near misses.
 SIMILARITY_THRESHOLD: float = _float("SIMILARITY_THRESHOLD", 0.76)
+# Cross-language search: translate the question into the other languages of the
+# documents searched and search each language with its own version. Off by default: it
+# costs an extra LLM call per question, and the free Groq tier allows about 100 calls a
+# day. Off, every question is searched as typed (Hindi/Marathi questions about Hindi/
+# Marathi documents work fine; English questions about them can be missed in a mixed
+# library, see eval/results/retrieval.md).
+ENABLE_TRANSLATION: bool = _bool("ENABLE_TRANSLATION", False)
 # Longer questions are refused: they cost tokens and are usually pasted documents.
 MAX_QUESTION_CHARS: int = _int("MAX_QUESTION_CHARS", 1000)
 
@@ -68,6 +75,10 @@ RATE_LIMIT_OVERVIEW: int = _int("RATE_LIMIT_OVERVIEW", 20)
 RATE_LIMIT_ASK: int = _int("RATE_LIMIT_ASK", 60)
 RATE_LIMIT_REPORT: int = _int("RATE_LIMIT_REPORT", 10)
 RATE_LIMIT_COMPARE: int = _int("RATE_LIMIT_COMPARE", 10)
+
+# --- Logging ---
+# DEBUG also logs each /ask step: translations made, top similarity, threshold decision.
+LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()
 
 # --- Local storage ---
 CHROMA_DIR: str = os.getenv("CHROMA_DIR", "chroma_data")

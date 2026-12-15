@@ -1,5 +1,6 @@
 """The Phase 1 page is served, and its script never turns server text into HTML."""
 
+import re
 from pathlib import Path
 
 STATIC = Path(__file__).parent.parent / "app" / "static"
@@ -8,7 +9,7 @@ STATIC = Path(__file__).parent.parent / "app" / "static"
 def test_page_and_its_files_are_served(api):
     page = api.client.get("/")
     assert page.status_code == 200
-    for element_id in ("upload-form", "doc-list", "ask-form", "answer", "passage"):
+    for element_id in ("upload-form", "doc-list", "ask-form", "answer-language", "answer", "passage"):
         assert f'id="{element_id}"' in page.text
     assert api.client.get("/app.js").status_code == 200
     assert api.client.get("/style.css").status_code == 200
@@ -27,3 +28,11 @@ def test_api_routes_are_not_hidden_by_the_static_files(api):
     response = api.client.get("/documents", headers=api.headers(
         "11111111-1111-1111-1111-111111111111"))
     assert response.status_code == 200 and response.json() == []
+
+
+def test_page_offers_exactly_the_answer_languages_the_api_accepts(api):
+    from app.services.answer import ANSWER_LANGUAGES
+
+    page = api.client.get("/").text
+    offered = set(re.findall(r'<option value="([a-z]+)"', page))
+    assert offered == set(ANSWER_LANGUAGES)

@@ -8,7 +8,6 @@ The original file is never saved: only its chunk text and metadata are kept.
 """
 
 import logging
-import re
 import uuid
 from datetime import datetime, timezone
 
@@ -18,6 +17,7 @@ from app.schemas import Document, UploadError, UploadResult
 from app.services.chunk import chunk_pages
 from app.services.embed import Embedder
 from app.services.extract import check_file_type, extract_pages
+from app.services.language import detect_language
 from app.storage.base import MetaStore, VectorStore
 
 logger = logging.getLogger(__name__)
@@ -25,28 +25,6 @@ logger = logging.getLogger(__name__)
 NO_TEXT = ("We found no text in this file. If it is a scanned document, "
            "scanned pages aren't supported yet.")
 UNEXPECTED = "Something went wrong while reading this file. Please try again."
-
-DEVANAGARI = re.compile(r"[ऀ-ॿ]")
-LATIN = re.compile(r"[A-Za-z]")
-# Very common words that exist in only one of the two languages. Both are written in
-# Devanagari, so the script alone can't tell Hindi from Marathi.
-MARATHI_WORDS = {"आहे", "आणि", "नाही", "आहेत", "करण्यात", "हे", "तसेच", "म्हणून", "असेल", "केले"}
-HINDI_WORDS = {"है", "और", "नहीं", "हैं", "के", "की", "में", "से", "को", "किया"}
-
-
-def detect_language(text: str) -> str:
-    """Return "hi", "mr" or "en" from the letters and common words in the text.
-
-    Good enough for the three languages we support; anything written in Latin letters
-    counts as English.
-    """
-    if len(DEVANAGARI.findall(text)) <= len(LATIN.findall(text)):
-        return "en"
-    words = re.findall(r"[ऀ-ॿ]+", text)
-    marathi = sum(word in MARATHI_WORDS for word in words)
-    hindi = sum(word in HINDI_WORDS for word in words)
-    return "mr" if marathi > hindi else "hi"
-
 
 def ingest_file(
     data: bytes,

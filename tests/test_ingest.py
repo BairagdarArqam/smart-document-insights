@@ -5,7 +5,8 @@ import pytest
 from app import config
 from app.errors import FileTooLargeError, UnreadableFileError, UnsupportedFileError
 from app.services.extract import check_file_type
-from app.services.ingest import detect_language, ingest_file, ingest_files
+from app.services.ingest import ingest_file, ingest_files
+from app.services.language import detect_language
 from tests.fakes import FakeEmbedder, InMemoryMetaStore, InMemoryVectorStore
 
 WS = "11111111-1111-1111-1111-111111111111"

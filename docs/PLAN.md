@@ -272,6 +272,8 @@ The project starts in a new, empty repository.
 - [x] Headings: detect from font size and bold, for English, Hindi and Marathi
 - [x] Test documents: annual report as mostly text (yearly figures = sum of Q1–Q4), business plan and market research 10–15 pages, natural text before cross-page clauses
 - [x] Regenerate `eval/questions.jsonl` and rerun the extract + chunk report
+- [x] Cross-language Ask, behind `ENABLE_TRANSLATION` (default off): translate the question into the other languages of the documents searched, search each language's documents with the question in that language, merge by similarity (RRF was tried first and lost English hits). `answer_language` option (`auto` = the question's language)
+- [x] Eval: English questions about the Hindi and Marathi documents; `eval/retrieval.py` records hit@8 alone and in the library (and before/after translation when it is on)
 
 **Done when:** you upload a 100-page PDF, ask a question whose answer is on page 80, and get it with a correct page citation.
 
@@ -336,6 +338,19 @@ Every name, company and figure in a generated document is fictional. Real docume
 | Truncated chunks | Chunks over e5's 512-token limit, counted with the model's own tokenizer (only the first 512 tokens are embedded) | Report only; 6 of 506 on 15 Dec 2026, all English tables |
 
 Run it once with vector-only retrieval and once with hybrid. The difference is a good result to show. Keep the set in `eval/questions.jsonl` and the runner in `eval/run.py` so it reruns after every change.
+
+## Future work
+
+- **Cross-language search, measured end to end.** The routed search is built and tested but
+  off by default (`ENABLE_TRANSLATION`). With human translations it found 6 of 6
+  cross-language questions in the mixed library, against 3 of 6 for plain search. Still to
+  do: run `eval/retrieval.py` with it on (about 100 Groq calls, so a day's free quota) and
+  check that English questions in a mixed library lose nothing.
+- **`TRANSLATE_MODEL`**: a separate, smaller Groq model for translations, which has a much
+  higher free daily limit than `openai/gpt-oss-120b` (100 requests a day). Check the limits
+  in the Groq console first.
+- **Translation comparison**: compare translation quality and retrieval for the big and the
+  small model before switching translation on by default.
 
 ## Open decisions
 

@@ -28,4 +28,4 @@ def ask_question(
 ) -> Answer:
     meta_store.touch_workspace(workspace_id)
     return ask(request.question, workspace_id, embedder, vector_store, meta_store, llm,
-               request.doc_ids)
+               request.doc_ids, request.answer_language)

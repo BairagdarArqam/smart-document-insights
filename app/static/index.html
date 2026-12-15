@@ -31,7 +31,17 @@
       <h2>2. Ask</h2>
       <form id="ask-form">
         <textarea id="question" rows="3" placeholder="e.g. What is the security deposit and when is it refunded?"></textarea>
-        <button type="submit">Ask</button>
+        <div class="ask-row">
+          <button type="submit">Ask</button>
+          <label class="small">Answer in
+            <select id="answer-language">
+              <option value="auto">Same as question</option>
+              <option value="en">English</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="mr">मराठी (Marathi)</option>
+            </select>
+          </label>
+        </div>
       </form>
       <div id="answer" class="answer" hidden></div>
       <div id="passage" class="passage" hidden></div>

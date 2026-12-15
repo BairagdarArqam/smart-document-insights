@@ -94,6 +94,7 @@ document.getElementById("upload-form").onsubmit = async (event) => {
 document.getElementById("ask-form").onsubmit = async (event) => {
   event.preventDefault();
   const question = document.getElementById("question").value;
+  const answerLanguage = document.getElementById("answer-language").value;
   const box = document.getElementById("answer");
   const picked = [...document.querySelectorAll(".doc-pick:checked")].map((b) => b.value);
   box.hidden = false;
@@ -103,7 +104,12 @@ document.getElementById("ask-form").onsubmit = async (event) => {
     const answer = await api("/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, doc_ids: picked.length ? picked : null }),
+      // Citations still open the original passage, whatever language the answer is in.
+      body: JSON.stringify({
+        question,
+        doc_ids: picked.length ? picked : null,
+        answer_language: answerLanguage,
+      }),
     });
     showAnswer(answer);
   } catch (error) {
