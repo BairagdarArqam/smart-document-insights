@@ -144,6 +144,7 @@ def find_sources(
     llm,
     doc_ids: list[str] | None = None,
     translate: bool | None = None,
+    hybrid: bool | None = None,
 ) -> tuple[list[SearchHit], dict[str, str]]:
     """Retrieve chunks for the question, translating it if the documents need that.
 
@@ -153,7 +154,8 @@ def find_sources(
     each group is searched with the question in its own language (see retrieve.py).
     A language whose translation failed is searched with the original question.
     Translation only runs when ENABLE_TRANSLATION is on (`translate=None` follows the
-    setting; the evaluation passes True or False to compare both).
+    setting; the evaluation passes True or False to compare both). `hybrid` works the
+    same way for BM25 keyword search (ENABLE_HYBRID).
     Returns (hits, translations).
     """
     if translate is None:
@@ -168,13 +170,15 @@ def find_sources(
         logger.debug("ask: question in %s, documents in %s, no translation (%s)",
                      question_language, sorted(by_language),
                      "needed" if not targets else "switched off")
-        return retrieve(question, workspace_id, embedder, vector_store, doc_ids), {}
+        return retrieve(question, workspace_id, embedder, vector_store, doc_ids,
+                        hybrid=hybrid), {}
     translations = translate_question(question, targets, llm)
     logger.debug("ask: question in %s, documents in %s, translations %s",
                  question_language, sorted(by_language), translations)
     routes = [(translations.get(language, question), ids)
               for language, ids in sorted(by_language.items())]
-    hits = retrieve(question, workspace_id, embedder, vector_store, routes=routes)
+    hits = retrieve(question, workspace_id, embedder, vector_store, routes=routes,
+                    hybrid=hybrid)
     return hits, translations
 
 

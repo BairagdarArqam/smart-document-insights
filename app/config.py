@@ -50,6 +50,13 @@ CHUNKS_PER_SECTION: int = _int("CHUNKS_PER_SECTION", 5)
 # just as high (they ask about the same document), so the threshold only stops clearly
 # off-topic questions; the LLM's NOT_FOUND rule handles the near misses.
 SIMILARITY_THRESHOLD: float = _float("SIMILARITY_THRESHOLD", 0.76)
+# Hybrid search: BM25 keyword search next to vector search, merged with reciprocal rank
+# fusion. Keywords catch exact strings (clause 7.2, Rs 5,00,000, EBITDA) that vector
+# search ranks too low. The similarity threshold still looks only at the vector score.
+ENABLE_HYBRID: bool = _bool("ENABLE_HYBRID", True)
+# Reciprocal rank fusion: a chunk scores 1 / (RRF_K + rank) in each list it is in.
+# 60 is the usual value; it stops one first place from outweighing two good ranks.
+RRF_K: int = _int("RRF_K", 60)
 # Cross-language search: translate the question into the other languages of the
 # documents searched and search each language with its own version. Off by default: it
 # costs an extra LLM call per question, and the free Groq tier allows about 100 calls a

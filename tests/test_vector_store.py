@@ -81,3 +81,10 @@ def test_delete_workspace_leaves_other_workspaces(filled_store, embedder):
     filled_store.delete_workspace("ws1")
     assert filled_store.search("ws1", embedder.embed_query("rent"), 10) == []
     assert len(filled_store.search("ws2", embedder.embed_query("rent"), 10)) == 1
+
+
+def test_list_chunks_returns_only_this_workspace_and_these_documents(filled_store):
+    assert [c.id for c in filled_store.list_chunks("ws1")] == ["a:0", "a:1", "b:0"]
+    assert [c.id for c in filled_store.list_chunks("ws1", ["b"])] == ["b:0"]
+    assert [c.id for c in filled_store.list_chunks("ws2")] == ["a2:0"]
+    assert filled_store.list_chunks("nobody") == []

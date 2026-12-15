@@ -20,27 +20,44 @@ def test_evidence_rank_is_where_the_last_phrase_appears():
     assert evidence_rank(ranked, None) is None
 
 
-def test_group_of_tells_cross_language_questions_apart():
-    assert group_of({"language": "mr", "question_language": "en"}).startswith("cross-language")
-    assert group_of({"language": "hi", "question_language": "hi"}) == "same language, hi/mr"
-    assert group_of({"language": "en", "question_language": "en"}) == "same language, en"
+def test_group_of_uses_question_and_document_language():
+    assert group_of({"language": "mr", "question_language": "en"}) == "en question, hi/mr document"
+    assert group_of({"language": "hi", "question_language": "hi"}) == "hi/mr question, hi/mr document"
+    assert group_of({"language": "en", "question_language": "en"}) == "en question, en document"
 
 
-def test_report_without_translation_has_only_plain_search_columns():
-    row = {"id": "q#1", "group": "same language, en", "answerable": True,
-           "alone": {"before_rank": 1, "before_best": 0.85, "before_deep_rank": 1},
-           "library": {"before_rank": None, "before_best": 0.85, "before_deep_rank": 12}}
-    report = summary([row])
-    assert "| Questions | n | alone before | library before |" in report
-    assert "Translation off" in report and "after" not in report.split("## Threshold")[0]
-    assert "`q#1` (library): plain-search rank 12" in report
+def row(qid: str, vector_rank, hybrid_rank, answerable=True, **more_methods) -> dict:
+    def setting():
+        return {"deep_rank": 12, "translations": {},
+                "vector": {"rank": vector_rank, "best": 0.85},
+                "hybrid": {"rank": hybrid_rank, "best": 0.85},
+                **{name: {"rank": rank, "best": 0.85} for name, rank in more_methods.items()}}
+    return {"id": qid, "group": "en question, en document", "answerable": answerable,
+            "alone": setting(), "library": setting()}
+
+
+def test_report_compares_vector_and_hybrid_alone_and_in_the_library():
+    report = summary([row("q#1", None, 3), row("q#2", 2, 2), row("q#3", None, None, False)])
+    assert ("| Questions | n | alone vector | alone hybrid | library vector "
+            "| library hybrid |") in report
+    assert "| en question, en document | 2 | 1/2 (50%) | 2/2 (100%) |" in report
+    assert "- library: gained 1 (`q#1`), lost 0 (none)" in report
+    assert "Translation off" in report
+    assert "None." in report  # no answerable question misses with hybrid
+
+
+def test_report_lists_misses_with_their_vector_rank():
+    report = summary([row("q#1", None, None)])
+    assert "`q#1` (library): vector-search rank 12" in report
+
+
+def test_report_with_translation_adds_its_columns_and_judges_the_last_method():
+    rows = [row("q#1", None, None, **{"vector + translation": 1, "hybrid + translation": 1})]
+    report = summary(rows)
+    assert "library hybrid + translation |" in report and "Translation off" not in report
+    assert "## What hybrid + translation changed compared with vector" in report
 
 
 def test_report_says_when_translations_failed():
-    row = {"id": "q#1", "group": "same language, en", "answerable": True,
-           "alone": {"before_rank": 1, "before_best": 0.85, "after_rank": 1, "after_best": 0.85,
-                     "before_deep_rank": 1},
-           "library": {"before_rank": 1, "before_best": 0.85, "after_rank": 1, "after_best": 0.85,
-                       "before_deep_rank": 1}}
-    assert "INCOMPLETE: 3 translation calls failed" in summary([row], failed_calls=3)
-    assert "INCOMPLETE" not in summary([row])
+    assert "INCOMPLETE: 3 translation calls failed" in summary([row("q#1", 1, 1)], 3)
+    assert "INCOMPLETE" not in summary([row("q#1", 1, 1)])

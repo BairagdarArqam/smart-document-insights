@@ -89,6 +89,12 @@ class InMemoryVectorStore(VectorStore):
         hits.sort(key=lambda h: h.similarity, reverse=True)
         return hits[:top_k]
 
+    def list_chunks(self, workspace_id: str, doc_ids: list[str] | None = None) -> list[Chunk]:
+        chunks = [chunk for chunk, _ in self._items.values()
+                  if chunk.workspace_id == workspace_id
+                  and (not doc_ids or chunk.doc_id in doc_ids)]
+        return sorted(chunks, key=lambda c: (c.doc_id, c.chunk_index))
+
     def get(self, workspace_id: str, chunk_ids: list[str]) -> list[Chunk]:
         return [
             self._items[i][0]

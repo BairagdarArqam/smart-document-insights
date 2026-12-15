@@ -18,7 +18,9 @@ from app.schemas import Chunk, Document, Overview
 
 class SearchHit(BaseModel):
     chunk: Chunk
-    similarity: float  # cosine similarity: 1.0 = same direction, 0 = unrelated
+    # Cosine similarity: 1.0 = same direction, 0 = unrelated. A chunk found only by
+    # keyword search (BM25) has no vector score and gets 0.0.
+    similarity: float
 
 
 class VectorStore(ABC):
@@ -40,6 +42,10 @@ class VectorStore(ABC):
 
         If `doc_ids` is given, only those documents are searched.
         """
+
+    @abstractmethod
+    def list_chunks(self, workspace_id: str, doc_ids: list[str] | None = None) -> list[Chunk]:
+        """Every chunk of this workspace (or of these documents), for keyword search."""
 
     @abstractmethod
     def get(self, workspace_id: str, chunk_ids: list[str]) -> list[Chunk]:

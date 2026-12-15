@@ -57,6 +57,14 @@ class ChromaVectorStore(VectorStore):
             hits.append(SearchHit(chunk=chunk, similarity=1.0 - distance))
         return hits
 
+    def list_chunks(self, workspace_id: str, doc_ids: list[str] | None = None) -> list[Chunk]:
+        result = self._collection.get(where=_where(workspace_id, doc_ids),
+                                      include=["documents", "metadatas"])
+        chunks = [_from_metadata(text, meta)
+                  for text, meta in zip(result["documents"], result["metadatas"])]
+        # Chroma gives no fixed order; sorting keeps keyword-search ties repeatable.
+        return sorted(chunks, key=lambda c: (c.doc_id, c.chunk_index))
+
     def get(self, workspace_id: str, chunk_ids: list[str]) -> list[Chunk]:
         if not chunk_ids:
             return []

@@ -1,20 +1,20 @@
 """Retrieval evaluation: does the evidence reach the top 8, and where is the threshold?
 
 Usage:  python eval/retrieval.py
-        (needs the "ml" extra for the real model, and GROQ_API_KEY for the translations)
+        (needs the "ml" extra for the real model; GROQ_API_KEY only if ENABLE_TRANSLATION)
 
 Every question in eval/questions.jsonl is run in two settings:
 - alone:   its document is the only one in its workspace
 - library: all test documents share one workspace and nothing is ticked
-and, when ENABLE_TRANSLATION is on, two ways (off, only "before" runs and no LLM call
-is made):
-- before:  plain vector search with the question as asked
-- after:   the app's search, which translates the question into the other languages of
-           the documents being searched, and searches each language's documents with
-           the question in that language
+with each search method:
+- vector:  plain vector search with the question as asked
+- hybrid:  vector search + BM25 keyword search, merged with RRF (the app's default)
+- and, only when ENABLE_TRANSLATION is on, both again with translation (the question
+  translated, each language's documents searched with its own version). Off, no LLM
+  call is made at all.
 
 For each run we record the rank of the evidence in the top 8 (hit@8) and the best
-similarity, which also gives the threshold table. Results are written to
+vector similarity, which also gives the threshold table. Results are written to
 eval/results/retrieval.md (summary, for the README) and retrieval.jsonl (per question).
 """
 
@@ -104,91 +104,112 @@ def load_workspaces(docs: list[str], embedder, vector_store, meta_store) -> dict
     return alone
 
 
-def run_question(question, workspace, embedder, vector_store, meta_store, llm) -> dict:
-    """Before and after numbers for one question in one workspace."""
-    args = (question["question"], workspace, embedder, vector_store, meta_store, llm)
-    before, _ = find_sources(*args, translate=False)
-    deep_rank = evidence_rank(
-        vector_store.search(workspace, embedder.embed_query(question["question"]), DEEP),
-        question["evidence"])
-    result = {
-        "before_rank": evidence_rank(before, question["evidence"]),
-        "before_deep_rank": deep_rank,
-        "before_best": round(max(h.similarity for h in before), 4),
-    }
+def methods() -> list[tuple[str, dict]]:
+    """The search methods to compare, as (name, find_sources options). The app's is last."""
+    names = [("vector", {"translate": False, "hybrid": False}),
+             ("hybrid", {"translate": False, "hybrid": True})]
     if config.ENABLE_TRANSLATION:
-        after, translations = find_sources(*args, translate=True)
-        result.update({
-            "after_rank": evidence_rank(after, question["evidence"]),
-            "after_best": round(max(h.similarity for h in after), 4),
-            "translations": translations,
-        })
+        names += [("vector + translation", {"translate": True, "hybrid": False}),
+                  ("hybrid + translation", {"translate": True, "hybrid": True})]
+    return names
+
+
+def run_question(question, workspace, embedder, vector_store, meta_store, llm) -> dict:
+    """Rank and best vector similarity for one question in one workspace, per method."""
+    args = (question["question"], workspace, embedder, vector_store, meta_store, llm)
+    result = {
+        # Where plain vector search puts the evidence when it misses the top 8.
+        "deep_rank": evidence_rank(
+            vector_store.search(workspace, embedder.embed_query(question["question"]), DEEP),
+            question["evidence"]),
+        "translations": {},
+    }
+    for name, options in methods():
+        hits, translations = find_sources(*args, **options)
+        result[name] = {"rank": evidence_rank(hits, question["evidence"]),
+                        "best": round(max(h.similarity for h in hits), 4)}
+        result["translations"] = result["translations"] or translations
     return result
 
 
 def group_of(question: dict) -> str:
-    if question["question_language"] != question["language"]:
-        return "cross-language (en question, hi/mr doc)"
-    return "same language, en" if question["language"] == "en" else "same language, hi/mr"
+    """Questions grouped by the question's language and its document's language."""
+    asked = "en" if question["question_language"] == "en" else "hi/mr"
+    written = "en" if question["language"] == "en" else "hi/mr"
+    return f"{asked} question, {written} document"
+
+
+def method_names(rows: list[dict]) -> list[str]:
+    """The methods found in the rows, in the order they were run."""
+    skip = {"deep_rank", "translations"}
+    return [key for key in rows[0]["alone"] if key not in skip]
 
 
 def summary(rows: list[dict], failed_calls: int = 0) -> str:
-    # Rows have "after" numbers only when the run had ENABLE_TRANSLATION on.
-    translated = all("after_rank" in row["alone"] for row in rows)
-    final = "after" if translated else "before"
-    whens = ("before", "after") if translated else ("before",)
+    names = method_names(rows)
+    final = names[-1]  # the app's method
     lines = [f"# Retrieval evaluation ({date.today().isoformat()})", ""]
     if failed_calls:
         lines += [f"**INCOMPLETE: {failed_calls} translation calls failed (e.g. the Groq daily "
-                  "limit). For those questions the \"after\" numbers are plain search. Rerun "
-                  "later: finished translations are cached.**", ""]
-    lines += [
-             f"Model `{config.EMBED_MODEL}`, top {config.TOP_K}, threshold "
-             f"{config.SIMILARITY_THRESHOLD}. hit@8 = the evidence is in the top 8 chunks. "
-             + ("Before = plain vector search; after = translate, then search each "
-                "language's documents with the question in that language."
-                if translated else
-                "Translation off (ENABLE_TRANSLATION=false): every question is searched "
-                "as typed."), ""]
-    columns = [f"{setting} {when}" for setting in ("alone", "library") for when in whens]
+                  "limit). For those questions the translation numbers are plain search. "
+                  "Rerun later: finished translations are cached.**", ""]
+    lines += [f"Model `{config.EMBED_MODEL}`, top {config.TOP_K}, threshold "
+              f"{config.SIMILARITY_THRESHOLD}, RRF k = {config.RRF_K}. hit@8 = the evidence "
+              "is in the top 8 chunks. Alone = the document is the only one in its "
+              "workspace; library = all test documents in one workspace, nothing ticked. "
+              "Vector = plain vector search; hybrid = vector + BM25 keyword search, merged "
+              "with reciprocal rank fusion."
+              + ("" if "vector + translation" in names else
+                 " Translation off (ENABLE_TRANSLATION=false): every question is searched "
+                 "as typed."), ""]
+    columns = [f"{setting} {name}" for setting in ("alone", "library") for name in names]
     lines += ["| Questions | n | " + " | ".join(columns) + " |",
               "| --- | --- | " + " | ".join("---" for _ in columns) + " |"]
+    answerable = [r for r in rows if r["answerable"]]
+    unanswerable = [r for r in rows if not r["answerable"]]
     groups = defaultdict(list)
-    for row in rows:
-        if row["answerable"]:
-            groups[row["group"]].append(row)
-            groups["all answerable"].append(row)
-    for name in sorted(groups, key=lambda g: (g == "all answerable", g)):
-        items = groups[name]
+    for row in answerable:
+        groups[row["group"]].append(row)
+        groups["all answerable"].append(row)
+    for group in sorted(groups, key=lambda g: (g == "all answerable", g)):
+        items = groups[group]
         cells = []
         for setting in ("alone", "library"):
-            for when in whens:
-                hits = sum(r[setting][f"{when}_rank"] is not None for r in items)
+            for name in names:
+                hits = sum(r[setting][name]["rank"] is not None for r in items)
                 cells.append(f"{hits}/{len(items)} ({100 * hits / len(items):.0f}%)")
-        lines.append(f"| {name} | {len(items)} | " + " | ".join(cells) + " |")
+        lines.append(f"| {group} | {len(items)} | " + " | ".join(cells) + " |")
 
-    lines += ["", f"## Threshold (best similarity of the top 8, {final} numbers)", "",
+    lines += ["", f"## What {final} changed compared with vector", ""]
+    for setting in ("alone", "library"):
+        gained = [r["id"] for r in answerable
+                  if r[setting]["vector"]["rank"] is None and r[setting][final]["rank"] is not None]
+        lost = [r["id"] for r in answerable
+                if r[setting]["vector"]["rank"] is not None and r[setting][final]["rank"] is None]
+        lines.append(f"- {setting}: gained {len(gained)} "
+                     f"({', '.join(f'`{i}`' for i in gained) or 'none'}), lost {len(lost)} "
+                     f"({', '.join(f'`{i}`' for i in lost) or 'none'})")
+
+    lines += ["", f"## Threshold (best vector similarity in the {final} top 8)", "",
               "| threshold | answerable kept (alone) | unanswerable stopped (alone) "
               "| answerable kept (library) | unanswerable stopped (library) |",
               "| --- | --- | --- | --- | --- |"]
-    answerable = [r for r in rows if r["answerable"]]
-    unanswerable = [r for r in rows if not r["answerable"]]
     for step in range(74, 87):
         t = step / 100
         cells = []
         for setting in ("alone", "library"):
-            cells.append(f"{sum(r[setting][f'{final}_best'] >= t for r in answerable)}/{len(answerable)}")
-            cells.append(f"{sum(r[setting][f'{final}_best'] < t for r in unanswerable)}/{len(unanswerable)}")
+            kept = sum(r[setting][final]["best"] >= t for r in answerable)
+            stopped = sum(r[setting][final]["best"] < t for r in unanswerable)
+            cells += [f"{kept}/{len(answerable)}", f"{stopped}/{len(unanswerable)}"]
         mark = " (current)" if abs(t - config.SIMILARITY_THRESHOLD) < 1e-9 else ""
         lines.append(f"| {t:.2f}{mark} | " + " | ".join(cells) + " |")
 
-    lines += ["", "## Answerable questions that miss the top 8", ""]
-    misses = [r for r in answerable for s in ("alone", "library") if r[s][f"{final}_rank"] is None]
-    for row in answerable:
-        for setting in ("alone", "library"):
-            if row[setting][f"{final}_rank"] is None:
-                lines.append(f"- `{row['id']}` ({setting}): plain-search rank "
-                             f"{row[setting]['before_deep_rank']}")
+    lines += ["", f"## Answerable questions that miss the top 8 ({final})", ""]
+    misses = [(row, setting) for row in answerable for setting in ("alone", "library")
+              if row[setting][final]["rank"] is None]
+    for row, setting in misses:
+        lines.append(f"- `{row['id']}` ({setting}): vector-search rank "
+                     f"{row[setting]['deep_rank']}")
     if not misses:
         lines.append("None.")
     return "\n".join(lines) + "\n"
