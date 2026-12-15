@@ -84,7 +84,7 @@ class Fact(BaseModel):  # a party, date, amount, metric...
     evidence: list[Evidence]
 
 
-class RankedSection(BaseModel):
+class RankedSection(PageRange):  # the pages the section covers
     section_key: str
     title: str
     score: float  # from the formula, never the LLM
@@ -99,8 +99,64 @@ class Warning(BaseModel):  # noqa: A001 - name comes from the plan
     evidence: list[Evidence]
 
 
+def pages_label(ranges: list[PageRange]) -> str:
+    """ "p. 3", "pp. 1–18, 40–52": several ranges in one short label."""
+    labels = [page_label(r.page_start, r.page_end) for r in ranges]
+    if len(labels) <= 1:
+        return labels[0] if labels else ""
+    return "pp. " + ", ".join(label.split(" ", 1)[1] for label in labels)
+
+
+class Coverage(BaseModel):
+    """How much of the document the Overview read. Long documents are read in part
+    (OVERVIEW_MAX_MAP_CALLS), and the user must be able to see that."""
+
+    parts_read: int
+    parts_total: int
+    pages: list[PageRange]  # the pages of the parts read, merged into ranges
+
+    @computed_field
+    @property
+    def label(self) -> str:
+        if self.parts_read == self.parts_total:
+            amount = "the whole document" if self.parts_total == 1 else f"all {self.parts_total} parts"
+        else:
+            amount = f"{self.parts_read} of {self.parts_total} parts"
+        return f"Based on {amount} ({pages_label(self.pages)})"
+
+
+class RelatedLaw(BaseModel):  # legal extras: an Act from our checked list
+    act_id: str  # chosen by the LLM, kept only if it is in sections/legal/reference.py
+    name: str  # always from our list, never from the LLM
+    url: str  # official India Code page, from our list
+    evidence: list[Evidence]
+
+
+class Extraction(BaseModel):
+    """The map-reduce "map" results for one document, merged and checked.
+
+    Written in no particular language (facts keep the document's own wording), so it is
+    built once per document and reused for the Overview in every language.
+    """
+
+    doc_id: str
+    section: Section
+    facts: list[Fact]
+    warnings: list[Warning]
+    laws: list[RelatedLaw]
+    coverage: Coverage
+    kept_evidence: int  # quotes that passed the check
+    relabelled_evidence: int = 0  # of those, found in another chunk than the one named
+    dropped_evidence: int  # quotes found in none of the chunks we sent: thrown away
+    model: str
+    generated_at: datetime
+
+
 class Overview(BaseModel):
     doc_id: str
+    language: str  # "en", "hi" or "mr": the language the cards are written in
+    section: Section
+    coverage: Coverage
     key_takeaway: str
     key_takeaway_evidence: list[Evidence]
     biggest_risk: Warning | None
@@ -152,6 +208,16 @@ class AskRequest(BaseModel):  # body of POST /ask
     # "auto" (the question's language), "en", "hi" or "mr". A plain str, not a Literal,
     # so a wrong value gets our friendly message instead of a generic 422.
     answer_language: str = "auto"
+
+
+class DocumentUpdate(BaseModel):  # body of PATCH /documents/{id}
+    section: str  # checked against the fixed list in the route, for a friendly message
+
+
+class SectionInfo(BaseModel):  # GET /sections
+    key: Section
+    name: str
+    starter_questions: list[str]
 
 
 class UploadError(BaseModel):

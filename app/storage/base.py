@@ -13,7 +13,7 @@ from abc import ABC, abstractmethod
 
 from pydantic import BaseModel
 
-from app.schemas import Chunk, Document, Overview
+from app.schemas import Chunk, Document, Extraction, Overview
 
 
 class SearchHit(BaseModel):
@@ -46,6 +46,10 @@ class VectorStore(ABC):
     @abstractmethod
     def list_chunks(self, workspace_id: str, doc_ids: list[str] | None = None) -> list[Chunk]:
         """Every chunk of this workspace (or of these documents), for keyword search."""
+
+    @abstractmethod
+    def get_embeddings(self, workspace_id: str, chunk_ids: list[str]) -> dict[str, list[float]]:
+        """The stored embedding of each chunk, by chunk id (for ranking signal C)."""
 
     @abstractmethod
     def get(self, workspace_id: str, chunk_ids: list[str]) -> list[Chunk]:
@@ -88,11 +92,31 @@ class MetaStore(ABC):
 
     @abstractmethod
     def save_overview(self, workspace_id: str, overview: Overview) -> None:
-        """Cache an overview, replacing any older one for the same document."""
+        """Cache an Overview, one per document and language."""
 
     @abstractmethod
-    def get_overview(self, workspace_id: str, doc_id: str) -> Overview | None:
-        """Return the cached overview, or None if it has not been generated yet."""
+    def get_overview(self, workspace_id: str, doc_id: str, language: str) -> Overview | None:
+        """The cached Overview in this language, or None."""
+
+    @abstractmethod
+    def save_extraction(self, workspace_id: str, extraction: Extraction) -> None:
+        """Cache the map results of a document (shared by every language)."""
+
+    @abstractmethod
+    def get_extraction(self, workspace_id: str, doc_id: str) -> Extraction | None:
+        """The cached map results, or None."""
+
+    @abstractmethod
+    def clear_overviews(self, workspace_id: str, doc_id: str) -> None:
+        """Forget the document's Overviews (all languages) and map results."""
+
+    @abstractmethod
+    def add_question_hits(self, workspace_id: str, doc_id: str, section_keys: list[str]) -> None:
+        """Count one question hit for each section key (signal Q)."""
+
+    @abstractmethod
+    def get_question_hits(self, workspace_id: str, doc_id: str) -> dict[str, int]:
+        """Question hits per section key of one document."""
 
     @abstractmethod
     def delete_workspace(self, workspace_id: str) -> None:

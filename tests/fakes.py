@@ -10,7 +10,7 @@ import math
 from datetime import datetime, timezone
 
 from app.config import EMBED_DIM
-from app.schemas import Chunk, Document, Overview
+from app.schemas import Chunk, Document, Extraction, Overview
 from app.storage.base import MetaStore, SearchHit, VectorStore
 
 
@@ -95,6 +95,10 @@ class InMemoryVectorStore(VectorStore):
                   and (not doc_ids or chunk.doc_id in doc_ids)]
         return sorted(chunks, key=lambda c: (c.doc_id, c.chunk_index))
 
+    def get_embeddings(self, workspace_id: str, chunk_ids: list[str]) -> dict[str, list[float]]:
+        return {i: self._items[i][1] for i in chunk_ids
+                if i in self._items and self._items[i][0].workspace_id == workspace_id}
+
     def get(self, workspace_id: str, chunk_ids: list[str]) -> list[Chunk]:
         return [
             self._items[i][0]
@@ -119,7 +123,10 @@ class InMemoryMetaStore(MetaStore):
     def __init__(self) -> None:
         self.workspaces: dict[str, datetime] = {}  # id -> last active time
         self._documents: dict[str, Document] = {}
-        self._overviews: dict[str, tuple[str, Overview]] = {}  # doc_id -> (ws, overview)
+        # Every record keeps its workspace id, so each lookup can check it.
+        self._overviews: dict[tuple[str, str], tuple[str, Overview]] = {}  # (doc, lang)
+        self._extractions: dict[str, tuple[str, Extraction]] = {}
+        self._hits: dict[tuple[str, str, str], int] = {}  # (ws, doc, section) -> hits
 
     def touch_workspace(self, workspace_id: str) -> None:
         self.workspaces[workspace_id] = datetime.now(timezone.utc)
@@ -138,17 +145,40 @@ class InMemoryMetaStore(MetaStore):
     def delete_document(self, workspace_id: str, doc_id: str) -> None:
         if self.get_document(workspace_id, doc_id):
             del self._documents[doc_id]
-        if self.get_overview(workspace_id, doc_id):
-            del self._overviews[doc_id]
+        self.clear_overviews(workspace_id, doc_id)
+        self._hits = {k: v for k, v in self._hits.items() if k[:2] != (workspace_id, doc_id)}
 
     def save_overview(self, workspace_id: str, overview: Overview) -> None:
-        self._overviews[overview.doc_id] = (workspace_id, overview)
+        self._overviews[(overview.doc_id, overview.language)] = (workspace_id, overview)
 
-    def get_overview(self, workspace_id: str, doc_id: str) -> Overview | None:
-        item = self._overviews.get(doc_id)
+    def get_overview(self, workspace_id: str, doc_id: str, language: str) -> Overview | None:
+        item = self._overviews.get((doc_id, language))
         return item[1] if item and item[0] == workspace_id else None
+
+    def save_extraction(self, workspace_id: str, extraction: Extraction) -> None:
+        self._extractions[extraction.doc_id] = (workspace_id, extraction)
+
+    def get_extraction(self, workspace_id: str, doc_id: str) -> Extraction | None:
+        item = self._extractions.get(doc_id)
+        return item[1] if item and item[0] == workspace_id else None
+
+    def clear_overviews(self, workspace_id: str, doc_id: str) -> None:
+        self._overviews = {k: v for k, v in self._overviews.items()
+                           if not (k[0] == doc_id and v[0] == workspace_id)}
+        if self.get_extraction(workspace_id, doc_id):
+            del self._extractions[doc_id]
+
+    def add_question_hits(self, workspace_id: str, doc_id: str, section_keys: list[str]) -> None:
+        for key in section_keys:
+            self._hits[(workspace_id, doc_id, key)] = self._hits.get((workspace_id, doc_id, key), 0) + 1
+
+    def get_question_hits(self, workspace_id: str, doc_id: str) -> dict[str, int]:
+        return {k[2]: v for k, v in self._hits.items() if k[:2] == (workspace_id, doc_id)}
 
     def delete_workspace(self, workspace_id: str) -> None:
         for doc in self.list_documents(workspace_id):
             self.delete_document(workspace_id, doc.id)
+        self._overviews = {k: v for k, v in self._overviews.items() if v[0] != workspace_id}
+        self._extractions = {k: v for k, v in self._extractions.items() if v[0] != workspace_id}
+        self._hits = {k: v for k, v in self._hits.items() if k[0] != workspace_id}
         self.workspaces.pop(workspace_id, None)

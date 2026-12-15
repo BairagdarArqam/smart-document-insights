@@ -65,6 +65,14 @@ class ChromaVectorStore(VectorStore):
         # Chroma gives no fixed order; sorting keeps keyword-search ties repeatable.
         return sorted(chunks, key=lambda c: (c.doc_id, c.chunk_index))
 
+    def get_embeddings(self, workspace_id: str, chunk_ids: list[str]) -> dict[str, list[float]]:
+        if not chunk_ids:
+            return {}
+        result = self._collection.get(ids=chunk_ids, where={"workspace_id": workspace_id},
+                                      include=["embeddings"])
+        return {chunk_id: [float(x) for x in vector]
+                for chunk_id, vector in zip(result["ids"], result["embeddings"])}
+
     def get(self, workspace_id: str, chunk_ids: list[str]) -> list[Chunk]:
         if not chunk_ids:
             return []

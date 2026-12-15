@@ -88,3 +88,11 @@ def test_list_chunks_returns_only_this_workspace_and_these_documents(filled_stor
     assert [c.id for c in filled_store.list_chunks("ws1", ["b"])] == ["b:0"]
     assert [c.id for c in filled_store.list_chunks("ws2")] == ["a2:0"]
     assert filled_store.list_chunks("nobody") == []
+
+
+def test_get_embeddings_returns_stored_vectors_for_this_workspace_only(filled_store, embedder):
+    vectors = filled_store.get_embeddings("ws1", ["a:0", "b:0", "a2:0"])
+    assert set(vectors) == {"a:0", "b:0"}  # a2:0 belongs to ws2
+    expected = embedder.embed_passages([TEXTS["a:0"]])[0]
+    assert vectors["a:0"] == pytest.approx(expected, abs=1e-6)
+    assert filled_store.get_embeddings("ws1", []) == {}

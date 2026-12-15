@@ -8,7 +8,7 @@ import sqlite3
 import threading
 from datetime import datetime, timezone
 
-from app.schemas import Document, Overview
+from app.schemas import Document, Extraction, Overview
 from app.storage.base import MetaStore
 
 SCHEMA = """
@@ -23,10 +23,27 @@ CREATE TABLE IF NOT EXISTS documents (
     uploaded_at TEXT NOT NULL,
     data TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS overviews (
+-- Phase 1 had a one-language "overviews" table that was never filled; replaced below.
+DROP TABLE IF EXISTS overviews;
+CREATE TABLE IF NOT EXISTS overview_cache (
+    doc_id TEXT NOT NULL,
+    language TEXT NOT NULL,
+    workspace_id TEXT NOT NULL,
+    data TEXT NOT NULL,
+    PRIMARY KEY (doc_id, language)
+);
+CREATE TABLE IF NOT EXISTS extractions (
     doc_id TEXT PRIMARY KEY,
     workspace_id TEXT NOT NULL,
     data TEXT NOT NULL
+);
+-- Signal Q: how often each section of a document was in the top chunks of a question.
+CREATE TABLE IF NOT EXISTS section_hits (
+    workspace_id TEXT NOT NULL,
+    doc_id TEXT NOT NULL,
+    section_key TEXT NOT NULL,
+    hits INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, doc_id, section_key)
 );
 CREATE INDEX IF NOT EXISTS idx_documents_ws ON documents (workspace_id);
 """
@@ -81,27 +98,66 @@ class SqliteMetaStore(MetaStore):
         self._run(
             "DELETE FROM documents WHERE id = ? AND workspace_id = ?", (doc_id, workspace_id)
         )
+        self.clear_overviews(workspace_id, doc_id)
         self._run(
-            "DELETE FROM overviews WHERE doc_id = ? AND workspace_id = ?",
+            "DELETE FROM section_hits WHERE doc_id = ? AND workspace_id = ?",
             (doc_id, workspace_id),
         )
 
     def save_overview(self, workspace_id: str, overview: Overview) -> None:
         self._run(
-            "INSERT OR REPLACE INTO overviews (doc_id, workspace_id, data) VALUES (?, ?, ?)",
-            (overview.doc_id, workspace_id, overview.model_dump_json()),
+            "INSERT OR REPLACE INTO overview_cache (doc_id, language, workspace_id, data) "
+            "VALUES (?, ?, ?, ?)",
+            (overview.doc_id, overview.language, workspace_id, overview.model_dump_json()),
         )
 
-    def get_overview(self, workspace_id: str, doc_id: str) -> Overview | None:
+    def get_overview(self, workspace_id: str, doc_id: str, language: str) -> Overview | None:
         rows = self._run(
-            "SELECT data FROM overviews WHERE doc_id = ? AND workspace_id = ?",
-            (doc_id, workspace_id),
+            "SELECT data FROM overview_cache WHERE doc_id = ? AND language = ? "
+            "AND workspace_id = ?",
+            (doc_id, language, workspace_id),
         )
         return Overview.model_validate_json(rows[0][0]) if rows else None
 
+    def save_extraction(self, workspace_id: str, extraction: Extraction) -> None:
+        self._run(
+            "INSERT OR REPLACE INTO extractions (doc_id, workspace_id, data) VALUES (?, ?, ?)",
+            (extraction.doc_id, workspace_id, extraction.model_dump_json()),
+        )
+
+    def get_extraction(self, workspace_id: str, doc_id: str) -> Extraction | None:
+        rows = self._run(
+            "SELECT data FROM extractions WHERE doc_id = ? AND workspace_id = ?",
+            (doc_id, workspace_id),
+        )
+        return Extraction.model_validate_json(rows[0][0]) if rows else None
+
+    def clear_overviews(self, workspace_id: str, doc_id: str) -> None:
+        for table in ("overview_cache", "extractions"):
+            self._run(f"DELETE FROM {table} WHERE doc_id = ? AND workspace_id = ?",
+                      (doc_id, workspace_id))
+
+    def add_question_hits(self, workspace_id: str, doc_id: str, section_keys: list[str]) -> None:
+        for key in section_keys:
+            self._run(
+                "INSERT INTO section_hits (workspace_id, doc_id, section_key, hits) "
+                "VALUES (?, ?, ?, 1) ON CONFLICT(workspace_id, doc_id, section_key) "
+                "DO UPDATE SET hits = hits + 1",
+                (workspace_id, doc_id, key),
+            )
+
+    def get_question_hits(self, workspace_id: str, doc_id: str) -> dict[str, int]:
+        rows = self._run(
+            "SELECT section_key, hits FROM section_hits WHERE workspace_id = ? AND doc_id = ?",
+            (workspace_id, doc_id),
+        )
+        return dict(rows)
+
     def delete_workspace(self, workspace_id: str) -> None:
         for table, column in (
-            ("overviews", "workspace_id"),
+            ("overview_cache", "workspace_id"),
+            ("extractions", "workspace_id"),
+            ("section_hits", "workspace_id"),
             ("documents", "workspace_id"),
             ("workspaces", "id"),
         ):

@@ -1,6 +1,17 @@
 """Contract tests run against both InMemoryMetaStore and SqliteMetaStore."""
 
+from datetime import datetime, timezone
+
+from app.schemas import Coverage, Extraction, PageRange
 from tests.conftest import make_document, make_overview
+
+
+def make_extraction(doc_id: str) -> Extraction:
+    return Extraction(doc_id=doc_id, section="legal", facts=[], warnings=[], laws=[],
+                      coverage=Coverage(parts_read=1, parts_total=1,
+                                        pages=[PageRange(page_start=1, page_end=2)]),
+                      kept_evidence=3, dropped_evidence=1, model="test",
+                      generated_at=datetime.now(timezone.utc))
 
 
 def test_saved_document_comes_back_unchanged(meta_store):
@@ -29,17 +40,17 @@ def test_documents_are_invisible_to_other_workspaces(meta_store):
     meta_store.save_overview("ws1", make_overview("d1"))
     assert meta_store.get_document("ws2", "d1") is None
     assert meta_store.list_documents("ws2") == []
-    assert meta_store.get_overview("ws2", "d1") is None
+    assert meta_store.get_overview("ws2", "d1", "en") is None
     # A delete from the wrong workspace does nothing.
     meta_store.delete_document("ws2", "d1")
     assert meta_store.get_document("ws1", "d1") is not None
 
 
 def test_overview_cache_round_trip(meta_store):
-    assert meta_store.get_overview("ws1", "d1") is None
+    assert meta_store.get_overview("ws1", "d1", "en") is None
     overview = make_overview("d1")
     meta_store.save_overview("ws1", overview)
-    assert meta_store.get_overview("ws1", "d1") == overview
+    assert meta_store.get_overview("ws1", "d1", "en") == overview
 
 
 def test_delete_document_also_deletes_its_overview(meta_store):
@@ -47,7 +58,7 @@ def test_delete_document_also_deletes_its_overview(meta_store):
     meta_store.save_overview("ws1", make_overview("d1"))
     meta_store.delete_document("ws1", "d1")
     assert meta_store.get_document("ws1", "d1") is None
-    assert meta_store.get_overview("ws1", "d1") is None
+    assert meta_store.get_overview("ws1", "d1", "en") is None
 
 
 def test_delete_workspace_leaves_other_workspaces(meta_store):
@@ -63,3 +74,55 @@ def test_delete_workspace_leaves_other_workspaces(meta_store):
 def test_touch_workspace_twice_is_fine(meta_store):
     meta_store.touch_workspace("ws1")
     meta_store.touch_workspace("ws1")
+
+
+def test_overviews_are_cached_per_language(meta_store):
+    meta_store.save_overview("ws1", make_overview("d1", "en"))
+    meta_store.save_overview("ws1", make_overview("d1", "mr"))
+    assert meta_store.get_overview("ws1", "d1", "mr").language == "mr"
+    assert meta_store.get_overview("ws1", "d1", "en").language == "en"
+    assert meta_store.get_overview("ws1", "d1", "hi") is None
+
+
+def test_extraction_round_trip_and_workspace_check(meta_store):
+    extraction = make_extraction("d1")
+    meta_store.save_extraction("ws1", extraction)
+    assert meta_store.get_extraction("ws1", "d1") == extraction
+    assert meta_store.get_extraction("ws2", "d1") is None
+
+
+def test_clear_overviews_removes_every_language_and_the_extraction(meta_store):
+    for language in ("en", "hi"):
+        meta_store.save_overview("ws1", make_overview("d1", language))
+    meta_store.save_extraction("ws1", make_extraction("d1"))
+    meta_store.save_overview("ws1", make_overview("d2"))
+    meta_store.clear_overviews("ws2", "d1")  # wrong workspace: nothing happens
+    assert meta_store.get_overview("ws1", "d1", "en") is not None
+    meta_store.clear_overviews("ws1", "d1")
+    assert meta_store.get_overview("ws1", "d1", "en") is None
+    assert meta_store.get_overview("ws1", "d1", "hi") is None
+    assert meta_store.get_extraction("ws1", "d1") is None
+    assert meta_store.get_overview("ws1", "d2", "en") is not None
+
+
+def test_question_hits_count_per_document_and_section(meta_store):
+    meta_store.add_question_hits("ws1", "d1", ["h0", "h2"])
+    meta_store.add_question_hits("ws1", "d1", ["h2"])
+    meta_store.add_question_hits("ws2", "d1", ["h0"])
+    assert meta_store.get_question_hits("ws1", "d1") == {"h0": 1, "h2": 2}
+    assert meta_store.get_question_hits("ws2", "d1") == {"h0": 1}
+    assert meta_store.get_question_hits("ws1", "other") == {}
+
+
+def test_deleting_a_document_or_workspace_removes_its_hits_and_caches(meta_store):
+    meta_store.save_document(make_document("ws1", "d1"))
+    meta_store.add_question_hits("ws1", "d1", ["h0"])
+    meta_store.save_extraction("ws1", make_extraction("d1"))
+    meta_store.delete_document("ws1", "d1")
+    assert meta_store.get_question_hits("ws1", "d1") == {}
+    assert meta_store.get_extraction("ws1", "d1") is None
+    meta_store.add_question_hits("ws1", "d2", ["h0"])
+    meta_store.save_overview("ws1", make_overview("d2"))
+    meta_store.delete_workspace("ws1")
+    assert meta_store.get_question_hits("ws1", "d2") == {}
+    assert meta_store.get_overview("ws1", "d2", "en") is None
