@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>Smart Document Insights</h1>
-    <p class="muted">Upload documents, then ask questions. Every answer cites the document and page.</p>
+    <p class="muted">Upload documents, open an Overview, ask questions. Every answer and fact cites the document and page.</p>
   </header>
 
   <main>
@@ -43,8 +43,27 @@
           </label>
         </div>
       </form>
+      <div id="starter-questions" class="starters"></div>
       <div id="answer" class="answer" hidden></div>
       <div id="passage" class="passage" hidden></div>
+    </section>
+
+    <section class="panel wide" id="overview-panel" hidden>
+      <div class="overview-head">
+        <h2 id="overview-title">Overview</h2>
+        <label class="small">Section
+          <select id="overview-section"></select>
+        </label>
+        <label class="small">Write in
+          <select id="overview-language">
+            <option value="auto">Document's language</option>
+            <option value="en">English</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="mr">मराठी (Marathi)</option>
+          </select>
+        </label>
+      </div>
+      <div id="overview" class="overview"></div>
     </section>
   </main>
 

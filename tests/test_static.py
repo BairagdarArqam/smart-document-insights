@@ -9,7 +9,8 @@ STATIC = Path(__file__).parent.parent / "app" / "static"
 def test_page_and_its_files_are_served(api):
     page = api.client.get("/")
     assert page.status_code == 200
-    for element_id in ("upload-form", "doc-list", "ask-form", "answer-language", "answer", "passage"):
+    for element_id in ("upload-form", "doc-list", "ask-form", "answer-language", "answer", "passage",
+                       "overview-panel", "overview-section", "overview-language", "overview"):
         assert f'id="{element_id}"' in page.text
     assert api.client.get("/app.js").status_code == 200
     assert api.client.get("/style.css").status_code == 200
@@ -33,6 +34,15 @@ def test_api_routes_are_not_hidden_by_the_static_files(api):
 def test_page_offers_exactly_the_answer_languages_the_api_accepts(api):
     from app.services.answer import ANSWER_LANGUAGES
 
+    from app.services.overview import OVERVIEW_LANGUAGES
+
     page = api.client.get("/").text
-    offered = set(re.findall(r'<option value="([a-z]+)"', page))
-    assert offered == set(ANSWER_LANGUAGES)
+    answer_select = page.split('id="answer-language"')[1].split("</select>")[0]
+    overview_select = page.split('id="overview-language"')[1].split("</select>")[0]
+    assert set(re.findall(r'<option value="([a-z]+)"', answer_select)) == set(ANSWER_LANGUAGES)
+    assert set(re.findall(r'<option value="([a-z]+)"', overview_select)) == set(OVERVIEW_LANGUAGES)
+
+
+def test_act_links_open_in_a_new_tab_without_access_to_our_page():
+    script = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'link.rel = "noopener noreferrer"' in script
