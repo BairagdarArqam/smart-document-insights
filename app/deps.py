@@ -29,6 +29,11 @@ def get_llm(request: Request):
     return request.app.state.llm
 
 
+def get_map_llm(request: Request):
+    """The LLM for the Overview's map step (MAP_MODEL): its own Groq quota."""
+    return request.app.state.map_llm
+
+
 def get_workspace_id(x_workspace_id: str | None = Header(default=None)) -> str:
     """Read the workspace from the X-Workspace-Id header.
 

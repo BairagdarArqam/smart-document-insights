@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from app.schemas import Chunk, Document, Overview
+from app.schemas import Chunk, Coverage, Document, Overview, PageRange
 from app.storage.chroma_store import ChromaVectorStore
 from app.storage.sqlite_store import SqliteMetaStore
 from tests.fakes import FakeEmbedder, FakeLLM, InMemoryMetaStore, InMemoryVectorStore
@@ -63,9 +63,13 @@ def make_document(workspace_id: str, doc_id: str, days_ago: int = 0) -> Document
     )
 
 
-def make_overview(doc_id: str) -> Overview:
+def make_overview(doc_id: str, language: str = "en") -> Overview:
     return Overview(
         doc_id=doc_id,
+        language=language,
+        section="general",
+        coverage=Coverage(parts_read=1, parts_total=1,
+                          pages=[PageRange(page_start=1, page_end=1)]),
         key_takeaway="The rent is due on the 5th.",
         key_takeaway_evidence=[],
         biggest_risk=None,
@@ -109,7 +113,8 @@ class Api:
 @pytest.fixture
 def api(monkeypatch):
     from app import rate_limit
-    from app.main import app, get_embedder, get_llm, get_meta_store, get_vector_store
+    from app.main import (app, get_embedder, get_llm, get_map_llm, get_meta_store,
+                          get_vector_store)
 
     # A fresh limiter per test, so limits used up in one test don't leak into the next.
     monkeypatch.setattr(rate_limit, "limiter", rate_limit.RateLimiter())
@@ -119,5 +124,7 @@ def api(monkeypatch):
     app.dependency_overrides[get_meta_store] = lambda: api.meta_store
     app.dependency_overrides[get_embedder] = lambda: api.embedder
     app.dependency_overrides[get_llm] = lambda: api.llm
+    # The same fake for the map step, so a test queues every reply in one list.
+    app.dependency_overrides[get_map_llm] = lambda: api.llm
     yield api
     app.dependency_overrides.clear()

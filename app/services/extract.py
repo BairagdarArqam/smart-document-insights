@@ -111,7 +111,7 @@ def _pdf_pages(data: bytes) -> list[ExtractedPage]:
 
     pages = []
     for number, (raw, found) in enumerate(zip(_remove_repeated_edges(raw_texts), raw_headings), start=1):
-        text = _clean(_join_hyphenated_lines(raw))
+        text = _clean(join_hyphenated_lines(raw))
         # Almost no text usually means the page is a scanned image. This is decided after
         # removing headers and footers, so a scan with a printed footer is still a scan.
         is_scan = len(text) < config.MIN_PAGE_CHARS
@@ -410,7 +410,7 @@ _SPLIT_WORD = re.compile(r"([A-Za-z])[-\u00ad\u2010][ \t]*\n[ \t]*([a-z])")
 _SPLIT_COMPOUND = re.compile(r"([A-Za-z])([-\u2010])[ \t]*\n[ \t]*([A-Z0-9])")
 
 
-def _join_hyphenated_lines(text: str) -> str:
+def join_hyphenated_lines(text: str) -> str:
     """Join words a PDF split at a line end, so search finds the whole word.
 
     "halluci-" + "nation" becomes "hallucination". When the next line starts with a

@@ -30,6 +30,16 @@ GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 # The groq client retries rate-limit and server errors this many times, waiting longer each time.
 LLM_MAX_RETRIES: int = _int("LLM_MAX_RETRIES", 2)
+# JSON calls (map, reduce, section detection, translation) on gpt-oss models: with the
+# default reasoning effort the model can spend its whole reply budget thinking and send
+# no JSON at all (Groq then answers 400 "json_validate_failed"). Extraction needs little
+# reasoning, so these calls use "low" effort and a larger reply budget. Answers keep the default.
+JSON_REASONING_EFFORT: str = os.getenv("JSON_REASONING_EFFORT", "low")
+JSON_MAX_TOKENS: int = _int("JSON_MAX_TOKENS", 4096)
+# The model for the Overview's "map" step (reading the document part by part). Groq
+# counts its daily request limit per model, so a second model gives the map step its own
+# quota. Defaults to the main model until eval/overview.py shows a smaller one is good enough.
+MAP_MODEL: str = os.getenv("MAP_MODEL", GROQ_MODEL)
 LLM_TIMEOUT_SECONDS: int = _int("LLM_TIMEOUT_SECONDS", 60)
 
 # --- Embeddings ---
@@ -82,6 +92,28 @@ RATE_LIMIT_OVERVIEW: int = _int("RATE_LIMIT_OVERVIEW", 20)
 RATE_LIMIT_ASK: int = _int("RATE_LIMIT_ASK", 60)
 RATE_LIMIT_REPORT: int = _int("RATE_LIMIT_REPORT", 10)
 RATE_LIMIT_COMPARE: int = _int("RATE_LIMIT_COMPARE", 10)
+
+# --- Overview (map-reduce) ---
+# At most this many "map" calls per document. Short documents are read completely; for
+# long ones the highest-ranked parts are read (plus the first part, which names the
+# parties and dates), and the Overview says how much it covered.
+OVERVIEW_MAX_MAP_CALLS: int = _int("OVERVIEW_MAX_MAP_CALLS", 4)
+# One part = consecutive chunks up to about this many tokens. Groq's free tier allows
+# 8,000 tokens a minute per model, and a call needs room for the prompt and the reply.
+MAP_PART_TOKENS: int = _int("MAP_PART_TOKENS", 3000)
+# The reduce call summarises this many top-ranked sections, each from up to this much text.
+OVERVIEW_TOP_SECTIONS: int = _int("OVERVIEW_TOP_SECTIONS", 5)
+REDUCE_SECTION_CHARS: int = _int("REDUCE_SECTION_CHARS", 1500)
+# Section detection reads the first few chunks of a document.
+# Upper limits on what one Overview shows, after merging duplicates.
+OVERVIEW_MAX_FACTS: int = _int("OVERVIEW_MAX_FACTS", 40)
+OVERVIEW_MAX_WARNINGS: int = _int("OVERVIEW_MAX_WARNINGS", 10)
+DETECT_CHUNKS: int = _int("DETECT_CHUNKS", 3)
+DETECT_CHUNK_CHARS: int = _int("DETECT_CHUNK_CHARS", 1500)
+# Section ranking: score = 0.35 C + 0.25 D + 0.25 K + 0.15 Q (see docs/PLAN.md, Ranking).
+RANK_WEIGHTS: dict[str, float] = {"C": 0.35, "D": 0.25, "K": 0.25, "Q": 0.15}
+# Each answered question counts once for the sections of its top chunks (signal Q).
+QUESTION_HIT_CHUNKS: int = _int("QUESTION_HIT_CHUNKS", 3)
 
 # --- Logging ---
 # DEBUG also logs each /ask step: translations made, top similarity, threshold decision.

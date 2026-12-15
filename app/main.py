@@ -14,12 +14,13 @@ from app import config
 from app.deps import (  # noqa: F401
     get_embedder,
     get_llm,
+    get_map_llm,
     get_meta_store,
     get_vector_store,
     get_workspace_id,
 )
 from app.errors import AppError
-from app.routes import ask, documents
+from app.routes import ask, documents, overview
 
 # Other libraries log warnings only; our own code ("app.*") logs at LOG_LEVEL, so
 # LOG_LEVEL=DEBUG shows each /ask step without drowning it in library noise.
@@ -45,6 +46,7 @@ async def lifespan(app: FastAPI):
     logger.info("Loading embedding model %s", config.EMBED_MODEL)
     app.state.embedder = E5Embedder()
     app.state.llm = GroqLLM()
+    app.state.map_llm = GroqLLM(model=config.MAP_MODEL)
     yield
 
 
@@ -82,6 +84,7 @@ def health() -> dict:
 
 app.include_router(documents.router)
 app.include_router(ask.router)
+app.include_router(overview.router)
 
 
 # Mounted last so it never hides an API route. Serves index.html at "/".

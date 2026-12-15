@@ -45,7 +45,13 @@ class GroqLLM:
         import groq
 
         client = self._get_client()
-        extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+        extra = {}
+        if json_mode:
+            extra["response_format"] = {"type": "json_object"}
+            extra["max_completion_tokens"] = config.JSON_MAX_TOKENS
+            if self.model.startswith("openai/gpt-oss"):
+                # See config.JSON_REASONING_EFFORT: otherwise the reply can come back empty.
+                extra["reasoning_effort"] = config.JSON_REASONING_EFFORT
         try:
             response = client.chat.completions.create(
                 model=self.model,

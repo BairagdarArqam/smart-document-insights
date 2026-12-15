@@ -6,7 +6,8 @@ from app import config
 from app.deps import get_embedder, get_meta_store, get_vector_store, get_workspace_id
 from app.errors import AppError, NotFoundError
 from app.rate_limit import limit
-from app.schemas import Document, Passage, UploadResult
+from app.schemas import Document, DocumentUpdate, Passage, UploadResult
+from app.sections import SECTIONS
 from app.services.embed import Embedder
 from app.services.ingest import ingest_files
 from app.storage.base import MetaStore, VectorStore
@@ -58,6 +59,26 @@ def delete_document(
     vector_store.delete_doc(workspace_id, doc_id)
     meta_store.delete_document(workspace_id, doc_id)
     return Response(status_code=204)
+
+
+@router.patch("/documents/{doc_id}", response_model=Document)
+def update_document(
+    doc_id: str,
+    update: DocumentUpdate,
+    workspace_id: str = Depends(get_workspace_id),
+    meta_store: MetaStore = Depends(get_meta_store),
+) -> Document:
+    """Change a document's section. The user's choice wins over detection, and the
+    cached Overview is cleared because it was built for the old section."""
+    document = meta_store.get_document(workspace_id, doc_id)
+    if document is None:
+        raise NotFoundError(GONE)
+    if update.section not in SECTIONS:
+        raise AppError("The section must be one of: " + ", ".join(SECTIONS) + ".")
+    document = document.model_copy(update={"section": update.section, "section_source": "user"})
+    meta_store.save_document(document)
+    meta_store.clear_overviews(workspace_id, doc_id)
+    return document
 
 
 @router.get("/chunks/{chunk_id}", response_model=Passage)

@@ -182,6 +182,16 @@ def find_sources(
     return hits, translations
 
 
+def record_question_hits(workspace_id: str, hits: list[SearchHit], meta_store: MetaStore) -> None:
+    """Signal Q for the Overview's ranking: the sections of the top chunks of every
+    question that passed the threshold count one hit each (what users actually ask about)."""
+    by_doc: dict[str, set[str]] = defaultdict(set)
+    for hit in hits[:config.QUESTION_HIT_CHUNKS]:
+        by_doc[hit.chunk.doc_id].add(hit.chunk.section_key)
+    for doc_id, keys in by_doc.items():
+        meta_store.add_question_hits(workspace_id, doc_id, sorted(keys))
+
+
 def ask(
     question: str,
     workspace_id: str,
@@ -214,6 +224,7 @@ def ask(
     hits = [hit for hit in hits if hit.chunk.doc_id in filenames]
     if not hits:
         return not_found(language)
+    record_question_hits(workspace_id, hits, meta_store)
     labels = label_sources(hits, filenames)
     system = system_prompt(language)
     user_prompt = build_user_prompt(question, hits, labels)

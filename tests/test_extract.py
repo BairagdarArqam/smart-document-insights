@@ -10,7 +10,7 @@ from docx.oxml import OxmlElement
 from app import config
 from app.errors import UnreadableFileError, UnsupportedFileError
 from app.services.extract import (
-    _join_hyphenated_lines,
+    join_hyphenated_lines,
     _remove_repeated_edges,
     _table_rows,
     extract_pages,
@@ -154,7 +154,7 @@ def test_page_with_only_a_footer_keeps_its_number_and_counts_as_a_scan():
     ],
 )
 def test_split_words_are_joined(text, expected):
-    assert _join_hyphenated_lines(text) == expected
+    assert join_hyphenated_lines(text) == expected
 
 
 @pytest.mark.parametrize(
@@ -167,7 +167,7 @@ def test_split_words_are_joined(text, expected):
     ],
 )
 def test_other_hyphens_and_line_breaks_are_kept(text):
-    assert _join_hyphenated_lines(text) == text
+    assert join_hyphenated_lines(text) == text
 
 
 def test_a_word_split_across_pages_is_not_joined():

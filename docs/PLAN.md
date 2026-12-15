@@ -46,7 +46,7 @@ Ingest fills the vector store once per upload. Every question reads from it, and
 3. **Chunk**: `RecursiveCharacterTextSplitter` (from the small `langchain-text-splitters` package), about 1,200 characters, with up to 200 characters of overlap when a paragraph has to be cut. Chunks may cross a page break, so a clause that runs onto the next page stays whole. Cuts between paragraphs fall on the paragraph break and need no overlap. Each chunk keeps `doc_id`, `page_start`, `page_end`, `chunk_index` and the nearest heading.
 4. **Embed**: `intfloat/multilingual-e5-small` via sentence-transformers (384 dimensions, CPU-friendly, covers Hindi and Marathi). Prefix ` passage:  ` for chunks and ` query:  ` for questions, as the model expects.
 5. **Store**: vectors plus chunk text and metadata (`workspace_id`, `doc_id`, `page_start`, `page_end`, `section`).
-6. **Detect section**: the LLM reads the first three chunks and picks one value from a fixed list (legal, research, financial, business, general). Anything else is rejected and becomes `general`. The user can override it in Library.
+6. **Detect section** (when the Overview is first built, not at upload, so uploads stay fast and unopened documents cost no quota): the LLM reads the file name and the first three chunks and picks one value from a fixed list (legal, research, financial, business, general). Anything else, or a Groq outage, becomes `general`. The user can override it (`PATCH /documents/{id}`).
 7. **Mark ready**: status goes `processing` → `ready` or `failed`, and the page polls it.
 
 The Overview and Reports are generated **lazily** the first time someone opens them, then cached. That keeps uploads fast and avoids LLM calls for documents nobody reads.
@@ -60,7 +60,9 @@ The Overview and Reports are generated **lazily** the first time someone opens t
 
 ### Overview and report generation (map-reduce)
 
-Long documents don't fit one prompt, so: **map**, i.e. run the section's extraction schema over batches of about 12,000 characters, where every extracted item carries the chunk IDs it came from; **merge** the lists in code (dedupe parties, dates, amounts); **reduce**, i.e. one final call writes the key takeaway and biggest-risk cards from the merged items. Legal keeps its checked list of Acts: the LLM picks law IDs, and name and India Code link come from our list.
+Long documents don't fit one prompt, so: **map**, i.e. run the section's extraction schema over parts of about 3,000 estimated tokens (Groq's free tier allows, per model, 8,000 tokens a minute, 200,000 tokens and 100 requests a day; Devanagari counts double), where every extracted item carries a source label and an exact quote; **check** each quote against its chunk, normalised like extraction (whitespace, line-end hyphens, Devanagari digits), and drop items without valid evidence; **merge** the lists in code (dedupe facts, warnings, Acts); **reduce**, i.e. one final call writes the key takeaway and the summaries of the top 5 ranked sections in the requested language. Legal keeps its checked list of Acts: the LLM picks law IDs, and name and India Code link come from our list.
+
+**Budget**: at most `OVERVIEW_MAX_MAP_CALLS` (4) map calls per document. Short documents are read completely; long ones read the first part plus the best-ranked parts, and the Overview shows its coverage ("Based on 4 of 22 parts (pp. 1–18, 40–52)"). The map step uses `MAP_MODEL` (Groq counts the daily limit per model, so a second model gives it its own quota). Map results are cached once per document; the reduce step runs and is cached per language (`?language=auto|en|hi|mr`, auto = the document's language).
 
 ### Stack choices
 
@@ -101,7 +103,7 @@ A *section* is a run of chunks under the same detected heading. If a document ha
 | C: centrality | How much the section is about what the whole document is about | Cosine similarity between the section's mean embedding and the document's mean embedding |
 | D: fact density | Concrete content: amounts, dates, percentages, durations | Regex matches per 1,000 characters (₹/Rs/$, dd/mm/yyyy, %, *days/months/years*, Devanagari digits too) |
 | K: section keywords | Language that signals obligations, risk or findings | Hits per 1,000 characters from the section's word list. Legal: *shall, must, terminate, penalty, indemnify, liable*. Financial: *loss, impairment, debt, default, decline*. Research: *we propose, results show, outperforms, limitation* |
-| Q: question hits | What users actually ask about | Times the section appeared in the top 3 retrieved chunks for questions in this workspace, log-scaled |
+| Q: question hits | What users actually ask about | Times the section appeared in the top 3 retrieved chunks for questions in this workspace, log-scaled. Counted in a SQLite table per (workspace, document, section) |
 
 Each signal is min-max normalised to 0–1 within the document. Until anyone has asked a question, Q is 0 and its 0.15 weight is split evenly across the other three. The weights are a starting point: tune them by asking 3 people to rank the sections of 5 documents and checking which weights match their order best (Spearman correlation).
 
@@ -150,8 +152,9 @@ class Chunk(BaseModel):          # one vector-store record
     heading: str | None          # nearest heading above it
     section_key: str             # groups chunks for ranking
     text: str
-    question_hits: int = 0       # signal Q
     # the 384-dim embedding is stored by the vector DB itself
+    # signal Q is not stored on chunks: MetaStore keeps question hits per
+    # (workspace_id, doc_id, section_key), so a question never rewrites vector records
 
 class Evidence(BaseModel):
     chunk_id: str
@@ -164,6 +167,8 @@ class Fact(BaseModel):           # a party, date, amount, metric...
 
 class RankedSection(BaseModel):
     section_key: str
+    page_start: int
+    page_end: int
     title: str
     score: float                 # from the formula, never the LLM
     signals: dict[str, float]    # {"C": .., "D": .., "K": .., "Q": ..}
@@ -175,15 +180,42 @@ class Warning(BaseModel):
     level: Literal["Low", "Medium", "High"]
     evidence: list[Evidence]
 
-class Overview(BaseModel):
+class Coverage(BaseModel):     # how much of the document the map step read
+    parts_read: int
+    parts_total: int
+    pages: list[PageRange]
+    label: str                   # computed: "Based on 4 of 22 parts (pp. 1–18, 40–52)"
+
+class RelatedLaw(BaseModel):     # legal extras
+    act_id: str                  # from sections/legal/reference.py only
+    name: str                    # from our list, never the LLM
+    url: str                     # official India Code link, from our list
+    evidence: list[Evidence]
+
+class Extraction(BaseModel):     # cached map results, shared by every language
     doc_id: str
+    section: Section
+    facts: list[Fact]
+    warnings: list[Warning]
+    laws: list[RelatedLaw]
+    coverage: Coverage
+    kept_evidence: int
+    dropped_evidence: int
+    model: str
+    generated_at: datetime
+
+class Overview(BaseModel):       # cached per (doc_id, language)
+    doc_id: str
+    language: str                # "en", "hi" or "mr"
+    section: Section
+    coverage: Coverage
     key_takeaway: str
     key_takeaway_evidence: list[Evidence]
     biggest_risk: Warning | None
     facts: list[Fact]
     sections: list[RankedSection]     # sorted by score
     warnings: list[Warning]
-    extras: dict                      # section-specific, e.g. legal: related_laws
+    extras: dict                      # section-specific, e.g. legal: related_laws (RelatedLaw)
     model: str
     generated_at: datetime
 
@@ -231,7 +263,7 @@ All endpoints read the `X-Workspace-Id` header and return only that workspace's 
 | `GET /documents` | Library | List with filters: `section`, `language`, `q`, `sort` | none |
 | `PATCH /documents/{id}` | Library | Change `section` (sets `section_source=user`, clears cached overview) | none |
 | `DELETE /documents/{id}` | Library | Delete document, its chunks, overview and reports | none |
-| `GET /documents/{id}/overview` | Overview | Return cached `Overview`, or generate it on first call | 20 / hour |
+| `GET /documents/{id}/overview?language=` | Overview | Return cached `Overview`, or generate it on first call (`auto`, `en`, `hi`, `mr`) | 20 new Overviews / hour (cached opens are free) |
 | `GET /chunks/{chunk_id}` | all | One passage plus its neighbours, for citation click-through | none |
 | `POST /ask` | Ask | `{question, doc_ids?}` → `Answer` | 60 / hour |
 | `POST /reports` | Reports | `{doc_ids, template}` → `Report` | 10 / hour |
@@ -279,11 +311,14 @@ The project starts in a new, empty repository.
 
 ### Phase 2: Overview + sections (2 weeks)
 
-- [ ] Section detection with fixed-list validation and user override
-- [ ] Map-reduce extraction for `legal` (contract review), `general` and `research`
-- [ ] `app/sections/legal/reference.py`: the checked list of Indian Acts, with each India Code link opened and checked
-- [ ] Ranking formula with the four signals, stored per section
-- [ ] Overview cache in `MetaStore`; regenerate when the section changes
+- [x] Section detection with fixed-list validation and user override (`PATCH /documents/{id}`); runs at first Overview
+- [x] Section packs for `legal`, `research`, `business`, `general` (+ a basic `financial` pack, completed in Phase 4); `GET /sections` with starter questions
+- [x] Map-reduce extraction with checked quotes (normalised like extraction), `OVERVIEW_MAX_MAP_CALLS` with coverage shown, `MAP_MODEL`, `?language=`
+- [x] `app/sections/legal/reference.py`: 25 Indian Acts with official India Code links; `eval/check_links.py` opens each and prints its title next to the recorded one
+- [x] Ranking formula with the four signals; Q counted in SQLite per (document, section)
+- [x] Overview cache in `MetaStore` per language; map results cached per document; both cleared when the section changes
+- [x] Overview panel on the current page: cards, facts with hover quotes, ranked sections with signals, Acts, starter questions
+- [ ] `eval/overview.py`: fact recall of the main model vs a smaller map model; choose `MAP_MODEL`
 
 **Done when:** every document in the test set gets an Overview with ranked sections, and every fact hovers to its source quote.
 
