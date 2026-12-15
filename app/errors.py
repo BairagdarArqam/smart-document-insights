@@ -30,3 +30,11 @@ class UnsupportedFileError(AppError):
 
 class UnreadableFileError(AppError):
     status_code = 400
+
+
+class FileTooLargeError(AppError):
+    status_code = 413
+
+
+class NotFoundError(AppError):
+    status_code = 404

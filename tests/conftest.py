@@ -76,3 +76,46 @@ def make_overview(doc_id: str) -> Overview:
         model="test-model",
         generated_at=datetime.now(timezone.utc),
     )
+
+
+# --- API fixtures: the real app with fakes for the stores and embedder. ---
+
+
+class Api:
+    """A TestClient plus the fakes behind it, so a test can look inside the stores."""
+
+    def __init__(self) -> None:
+        from fastapi.testclient import TestClient
+
+        from app.main import app
+
+        self.vector_store = InMemoryVectorStore()
+        self.meta_store = InMemoryMetaStore()
+        self.embedder = FakeEmbedder()
+        self.client = TestClient(app, raise_server_exceptions=False)
+
+    def headers(self, workspace_id: str) -> dict:
+        return {"X-Workspace-Id": workspace_id}
+
+    def upload(self, workspace_id: str, *files: tuple[str, bytes]):
+        return self.client.post(
+            "/documents",
+            files=[("files", (name, data)) for name, data in files],
+            headers=self.headers(workspace_id),
+        )
+
+
+@pytest.fixture
+def api(monkeypatch):
+    from app import rate_limit
+    from app.main import app, get_embedder, get_meta_store, get_vector_store
+
+    # A fresh limiter per test, so limits used up in one test don't leak into the next.
+    monkeypatch.setattr(rate_limit, "limiter", rate_limit.RateLimiter())
+    api = Api()
+    # No `with TestClient(...)`: the startup hook (real stores, real model) never runs.
+    app.dependency_overrides[get_vector_store] = lambda: api.vector_store
+    app.dependency_overrides[get_meta_store] = lambda: api.meta_store
+    app.dependency_overrides[get_embedder] = lambda: api.embedder
+    yield api
+    app.dependency_overrides.clear()

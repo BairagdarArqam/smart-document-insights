@@ -8,6 +8,13 @@ from pydantic import BaseModel, computed_field, model_validator
 Section = Literal["legal", "research", "financial", "business", "general"]
 
 
+def page_label(page_start: int, page_end: int) -> str:
+    """What the user sees: "p. 3" for one page, "pp. 3–4" for a range."""
+    if page_start == page_end:
+        return f"p. {page_start}"
+    return f"pp. {page_start}–{page_end}"
+
+
 class PageRange(BaseModel):
     """The pages a chunk covers. Chunks may cross a page break, so this is a range."""
 
@@ -114,10 +121,7 @@ class Citation(PageRange):
     @computed_field
     @property
     def page_label(self) -> str:
-        """What the user sees: "p. 3" for one page, "pp. 3–4" for a range."""
-        if self.page_start == self.page_end:
-            return f"p. {self.page_start}"
-        return f"pp. {self.page_start}–{self.page_end}"
+        return page_label(self.page_start, self.page_end)
 
 
 class Answer(BaseModel):
@@ -125,6 +129,32 @@ class Answer(BaseModel):
     citations: list[Citation]  # only labels we actually sent
     verified: bool  # False = no valid citation survived
     not_found: bool  # True = similarity below threshold
+
+
+class Passage(PageRange):  # GET /chunks/{chunk_id}: what a citation click shows
+    chunk_id: str
+    doc_id: str
+    filename: str
+    text: str
+    # The text just before and after, so the passage can be read in context.
+    previous_text: str | None = None
+    next_text: str | None = None
+
+    @computed_field
+    @property
+    def page_label(self) -> str:
+        return page_label(self.page_start, self.page_end)
+
+
+class UploadError(BaseModel):
+    filename: str
+    message: str  # friendly, shown to the user as it is
+
+
+class UploadResult(BaseModel):  # POST /documents
+    # One bad file never fails the others: good ones are stored, bad ones listed here.
+    documents: list[Document]
+    errors: list[UploadError]
 
 
 class Report(BaseModel):

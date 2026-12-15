@@ -36,6 +36,30 @@ SUPPORTED = (".pdf", ".txt", ".docx")
 UNREADABLE = "We couldn't read this file. It may be damaged or password-protected."
 
 
+def check_file_type(data: bytes, filename: str) -> None:
+    """Make sure the file really is what its name says, from its first bytes.
+
+    A file name is easy to change, so "report.pdf" could be anything. Every PDF starts
+    with "%PDF-", and a DOCX is a zip archive, which starts with "PK". A text file has
+    no zero bytes. (PyMuPDF and python-docx would fail on a wrong file too, but with a
+    less helpful message.)
+    """
+    extension = Path(filename).suffix.lower()
+    if extension not in SUPPORTED:
+        raise UnsupportedFileError("Please upload a PDF, DOCX or TXT file.")
+    if extension == ".pdf":
+        # The PDF standard allows a little junk before the marker, so look at 1 KB.
+        looks_right = b"%PDF-" in data[:1024]
+    elif extension == ".docx":
+        looks_right = data.startswith(b"PK")
+    else:
+        looks_right = b"\x00" not in data[:4096]
+    if not looks_right:
+        raise UnsupportedFileError(
+            f"This file's content doesn't match its {extension} name. Please check the file."
+        )
+
+
 def extract_pages(data: bytes, filename: str) -> list[ExtractedPage]:
     """Return the file's pages in order, numbered from 1."""
     extension = Path(filename).suffix.lower()

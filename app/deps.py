@@ -1,0 +1,41 @@
+"""Shared FastAPI dependencies. Tests swap these with `app.dependency_overrides`.
+
+The stores and embedder are made once at startup (see `lifespan` in main.py) and
+kept on `app.state`; these functions hand them to each request.
+"""
+
+import uuid
+
+from fastapi import Header, Request
+
+from app.errors import BadWorkspaceError
+from app.services.embed import Embedder
+from app.storage.base import MetaStore, VectorStore
+
+
+def get_vector_store(request: Request) -> VectorStore:
+    return request.app.state.vector_store
+
+
+def get_meta_store(request: Request) -> MetaStore:
+    return request.app.state.meta_store
+
+
+def get_embedder(request: Request) -> Embedder:
+    return request.app.state.embedder
+
+
+def get_workspace_id(x_workspace_id: str | None = Header(default=None)) -> str:
+    """Read the workspace from the X-Workspace-Id header.
+
+    Every query is filtered by this id, so no one can see another workspace's data.
+
+    The browser makes a random UUID. We insist on that shape so a typo or an empty
+    header can never match somebody else's workspace.
+    """
+    if not x_workspace_id:
+        raise BadWorkspaceError("Missing workspace. Please reload the page.")
+    try:
+        return str(uuid.UUID(x_workspace_id))
+    except ValueError:
+        raise BadWorkspaceError("Invalid workspace. Please reload the page.") from None

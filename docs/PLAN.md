@@ -261,7 +261,7 @@ The project starts in a new, empty repository.
 - [x] `services/extract.py`: per-page text with page numbers (PyMuPDF)
 - [x] `services/chunk.py`: splitting with page\_start and page\_end, crossing page breaks
 - [x] `services/embed.py`: load `multilingual-e5-small` once at startup
-- [ ] `POST /documents`: validate → extract → chunk → embed → store, synchronous
+- [x] `POST /documents`: validate → extract → chunk → embed → store, synchronous
 - [ ] `POST /ask`: retrieve top 8 → threshold → prompt with `S1..S8` → citation check → `Answer`
 - [ ] Minimal HTML/JS page: upload, ask, click a citation to see the passage
 - [ ] Tests: a clause that runs over a page break stays in one chunk with the right page range; an unknown citation label is dropped; a below-threshold question returns `not_found` without an LLM call
