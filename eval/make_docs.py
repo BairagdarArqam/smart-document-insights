@@ -502,13 +502,20 @@ def build_all(out_dir: Path) -> dict:
 
 def question_row(qid: str, doc: str, section: str, language: str, question: dict,
                  evidence: list[str] | None, pages: list[tuple[int, int]], source: str) -> dict:
-    """One line of questions.jsonl. A question the document can't answer has no pages."""
+    """One line of questions.jsonl. A question the document can't answer has no pages.
+
+    `language` is the document's language; `question_language` is the language the
+    question is asked in. They differ for cross-language questions (e.g. an English
+    question about a Marathi agreement), which a fact-sheet question marks with
+    `language: en`.
+    """
     answerable = question["answer"] is not None
     return {
         "id": qid,
         "doc": doc,
         "section": section,
         "language": language,
+        "question_language": question.get("language", language),
         "question": question["question"],
         "answer": question["answer"],
         "evidence": evidence if answerable else None,

@@ -154,3 +154,20 @@ questions:
   - question: क्या किरायेदार को पार्किंग की जगह मिलेगी?
     answer: null
     facts: []
+  # Cross-language: English questions about this Hindi document.
+  - question: What is the monthly rent and by when must it be paid?
+    language: en
+    answer: ₹14,500 a month, paid in advance by the 7th of every month.
+    facts: [rent]
+  - question: How much is the security deposit and when will it be returned?
+    language: en
+    answer: ₹45,000; the balance after deductions is returned within 30 days of vacating.
+    facts: [deposit, refund]
+  - question: How much notice is needed to end the rent agreement?
+    language: en
+    answer: 2 months' written notice.
+    facts: [notice]
+  - question: Will the tenant get a parking space?
+    language: en
+    answer: null
+    facts: []

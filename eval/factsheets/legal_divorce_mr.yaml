@@ -118,6 +118,7 @@ facts:
   visits: दुसऱ्या व चौथ्या शनिवारी सकाळी १० ते सायंकाळी ६
   child_support: दरमहा ₹१५,०००/- (अक्षरी रुपये पंधरा हजार फक्त)
   law: हिंदू विवाह कायदा, १९५५ च्या कलम १३-ब
+  marriage: विवाह दिनांक १८ मे २०१६ रोजी हिंदू धार्मिक रीतीरिवाजाप्रमाणे सातारा येथे झाला
 
 questions:
   - question: पत्नीला एकूण किती कायमस्वरूपी पोटगी मिळणार आहे?
@@ -132,5 +133,27 @@ questions:
     answer: दरमहा ₹१५,०००/-, मुलगा १८ वर्षांचा होईपर्यंत.
     facts: [child_support]
   - question: पतीच्या चारचाकी वाहनाचे काय होणार आहे?
+    answer: null  # not covered by the document
+    facts: []
+  # Reported as Not found in the app on 15 Dec 2026 (could not be reproduced).
+  - question: पती आणि पत्नी यांचा विवाह कधी आणि कुठे झाला?
+    answer: १८ मे २०१६ रोजी सातारा येथे, हिंदू धार्मिक रीतीरिवाजाप्रमाणे.
+    facts: [marriage]
+  # Cross-language: English questions about this Marathi document. Before the
+  # translate-and-merge fix, the alimony one was lost in a mixed library.
+  - question: What is the total permanent alimony amount agreed upon, and how will it be paid?
+    language: en
+    answer: ₹12,00,000 in total; ₹5,00,000 by demand draft when the petition is filed, and ₹7,00,000 before the final decree.
+    facts: [alimony]
+  - question: Who will have custody of the child, and when can the father visit?
+    language: en
+    answer: The mother keeps custody; the father can visit on the second and fourth Saturday of every month, 10 am to 6 pm.
+    facts: [custody, visits]
+  - question: How much will the husband pay each month for the child's expenses?
+    language: en
+    answer: ₹15,000 a month, until the son turns 18.
+    facts: [child_support]
+  - question: What happens to the husband's car?
+    language: en
     answer: null  # not covered by the document
     facts: []

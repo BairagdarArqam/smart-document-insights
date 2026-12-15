@@ -24,6 +24,9 @@ ANSWERABLE = [q for q in QUESTIONS if q["answer"] is not None]
 
 # Western digits and Devanagari digits (०-९), with commas and points inside, e.g. ₹१८,०००.
 NUMBER = re.compile(r"[0-9०-९](?:[0-9०-९,.]*[0-9०-९])?")
+# An English answer about a Marathi document writes ₹12,00,000 where the page says
+# ₹१२,००,०००, so numbers are compared with Devanagari digits turned into 0-9.
+WESTERN_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
 
 @cache
@@ -62,8 +65,8 @@ def test_evidence_is_on_the_claimed_pages(question):
 def test_numbers_in_the_answer_are_on_those_pages(question):
     if question.get("needs_ocr"):
         pytest.skip("scanned page: needs OCR (Phase 5)")
-    text = text_of(question["doc"], question["page_start"], question["page_end"])
-    for number in NUMBER.findall(question["answer"]):
+    text = text_of(question["doc"], question["page_start"], question["page_end"]).translate(WESTERN_DIGITS)
+    for number in NUMBER.findall(question["answer"].translate(WESTERN_DIGITS)):
         assert number in text, f"{number} from the answer is not on pp. {question['page_start']}-{question['page_end']}"
 
 
@@ -74,11 +77,20 @@ def test_unanswerable_questions_have_no_answer_or_pages():
             assert question["page_start"] is None and question["page_end"] is None
 
 
-def test_each_document_has_three_answerable_and_one_unanswerable():
-    counts = Counter((q["doc"], q["answer"] is None) for q in QUESTIONS)
-    for doc in {q["doc"] for q in QUESTIONS}:
-        assert counts[(doc, False)] == 3, doc
-        assert counts[(doc, True)] == 1, doc
+def test_each_document_and_question_language_has_three_answerable_and_one_unanswerable():
+    # Counted per question language, so the English questions about a Hindi document
+    # are a full set of their own. A few extra answerable questions are allowed (e.g.
+    # one added after a bug report).
+    counts = Counter((q["doc"], q["question_language"], q["answer"] is None) for q in QUESTIONS)
+    for doc, language in {(q["doc"], q["question_language"]) for q in QUESTIONS}:
+        assert counts[(doc, language, False)] >= 3, (doc, language)
+        assert counts[(doc, language, True)] == 1, (doc, language)
+
+
+def test_cross_language_questions_exist_for_hindi_and_marathi():
+    cross = {(q["language"], q["question_language"]) for q in QUESTIONS
+             if q["language"] != q["question_language"]}
+    assert {("hi", "en"), ("mr", "en")} <= cross
 
 
 def test_every_question_says_where_it_came_from():
