@@ -263,7 +263,7 @@ The project starts in a new, empty repository.
 - [x] `services/embed.py`: load `multilingual-e5-small` once at startup
 - [x] `POST /documents`: validate → extract → chunk → embed → store, synchronous
 - [x] `POST /ask`: retrieve top 8 → threshold → prompt with `S1..S8` → citation check → `Answer`
-- [ ] Minimal HTML/JS page: upload, ask, click a citation to see the passage
+- [x] Minimal HTML/JS page: upload, ask, click a citation to see the passage
 - [x] Tests: a clause that runs over a page break stays in one chunk with the right page range; an unknown citation label is dropped; a below-threshold question returns `not_found` without an LLM call
 - [x] Test document set in `eval/docs/`, built by `eval/make_docs.py` (see Evaluation plan)
 - [x] `extract.py`: remove repeated headers and footers (top/bottom 2 lines repeating on at least half the pages, digits normalised)

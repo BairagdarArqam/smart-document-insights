@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Document Insights</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Smart Document Insights</h1>
+    <p class="muted">Upload documents, then ask questions. Every answer cites the document and page.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>1. Upload</h2>
+      <form id="upload-form">
+        <input id="file-input" type="file" multiple accept=".pdf,.docx,.txt">
+        <button type="submit">Upload</button>
+      </form>
+      <p class="muted small">PDF, DOCX or TXT · up to 5 files · 20 MB each. Original files are not kept, only their text.</p>
+      <div id="upload-status" class="status"></div>
+
+      <h2>Your documents</h2>
+      <p class="muted small">Tick documents to ask only about them. Nothing ticked = all documents.</p>
+      <ul id="doc-list" class="doc-list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>2. Ask</h2>
+      <form id="ask-form">
+        <textarea id="question" rows="3" placeholder="e.g. What is the security deposit and when is it refunded?"></textarea>
+        <button type="submit">Ask</button>
+      </form>
+      <div id="answer" class="answer" hidden></div>
+      <div id="passage" class="passage" hidden></div>
+    </section>
+  </main>
+
+  <footer class="muted small">
+    Workspace <code id="workspace-id"></code>. This ID is not a password: anyone who has it
+    can read this workspace. Workspaces unused for 7 days are deleted.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
