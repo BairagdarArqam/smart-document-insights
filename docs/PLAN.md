@@ -248,7 +248,7 @@ The build runs in six phases, about 9–10 weeks for a three-person team. Phase 
 
 The project starts in a new, empty repository.
 
-- [x] Create the GitHub repo `smart-document-insights` with `CLAUDE.md` and this plan as `docs/PLAN.md`
+- [x] Create the GitHub repo `smart-document-insights` with this plan as `docs/PLAN.md`
 - [x] `pyproject.toml`, the folder structure from `CLAUDE.md`, `config.py`, `.env.example`, `.gitignore`
 - [x] `app/storage/` with two interfaces, `VectorStore` (`add`, `search`, `delete_doc`) and `MetaStore`, plus Chroma and SQLite versions
 - [x] `tests/fakes.py`: `FakeEmbedder`, `FakeLLM` and in-memory stores, so tests never need an API key or the model download
@@ -333,6 +333,7 @@ Every name, company and figure in a generated document is fictional. Real docume
 | Citation validity | Cited passage actually supports the sentence (manual check of 30 answers) | ≥ 90% |
 | Refusal on unanswerable | Says not found instead of inventing | ≥ 80% |
 | Latency | Median seconds per `/ask` on the deployed service | < 5 s |
+| Truncated chunks | Chunks over e5's 512-token limit, counted with the model's own tokenizer (only the first 512 tokens are embedded) | Report only; 6 of 506 on 15 Dec 2026, all English tables |
 
 Run it once with vector-only retrieval and once with hybrid. The difference is a good result to show. Keep the set in `eval/questions.jsonl` and the runner in `eval/run.py` so it reruns after every change.
 
