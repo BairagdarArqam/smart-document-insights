@@ -253,7 +253,7 @@ blocks:
       header: [Feature, Very important (%)]
       rows:
         - [Real-world range of at least 110 km, "81"]
-        - [On-road price under ₹1,15,000, "76"]
+        - ["On-road price under ₹1,15,000", "76"]
         - [Service centre within 5 km, "69"]
         - [Battery warranty of 5 years or more, "58"]
         - [Removable battery, "47"]
@@ -299,7 +299,7 @@ blocks:
         - ["₹1,05,000", "77"]
         - ["₹1,15,000", "62"]
         - ["₹1,30,000", "24"]
-        - [Over ₹1,30,000, "9"]
+        - ["Over ₹1,30,000", "9"]
   - paragraphs:
       - >-
         Financing is important: 57% of planned electric buyers expect to take a loan, and most
@@ -490,7 +490,7 @@ blocks:
       rows:
         - [Planning an EV, "31", "29", "24", "27"]
         - [Planning an EV in 2024, "21", "16", "14", "15"]
-        - [Would pay up to ₹1,15,000, "64", "63", "58", "61"]
+        - ["Would pay up to ₹1,15,000", "64", "63", "58", "61"]
         - [Plan to charge at home, "81", "84", "82", "86"]
         - [Range anxiety among non-considerers, "49", "58", "55", "54"]
         - [No service centre nearby among non-considerers, "24", "29", "41", "40"]
@@ -504,7 +504,7 @@ blocks:
     table:
       header: [Result, Practical commuters (%), Young first-time buyers (%), Family second vehicles (%), Cautious upgraders (%)]
       rows:
-        - [Would pay up to ₹1,15,000, "66", "59", "54", "73"]
+        - ["Would pay up to ₹1,15,000", "66", "59", "54", "73"]
         - [Expect to take a loan, "52", "71", "48", "39"]
         - [Plan to charge at home, "88", "74", "91", "86"]
         - [Battery warranty very important, "61", "43", "55", "82"]

@@ -335,7 +335,7 @@ blocks:
         - [Staff, "27.4", "20.1"]
         - [Rent and utilities, "9.4", "6.9"]
         - [Marketing, "17.2", "12.6"]
-        - [Technology, admin and other overheads, "19.7", "14.5"]
+        - ["Technology, admin and other overheads", "19.7", "14.5"]
         - [Operating profit (loss), "(-) 7.1", "(-) 5.2"]
   - paragraphs:
       - >-
@@ -359,7 +359,7 @@ blocks:
         - [Staff, "28.6", "52.0", "78.0"]
         - [Rent and utilities, "9.8", "21.5", "32.0"]
         - [Marketing, "18.0", "16.0", "20.5"]
-        - [Technology, admin and other overheads, "20.6", "18.0", "21.0"]
+        - ["Technology, admin and other overheads", "20.6", "18.0", "21.0"]
         - [Operating profit (loss), "(-) 7.4", "29.2", "65.8"]
   - paragraphs:
       - >-
@@ -368,7 +368,7 @@ blocks:
         the founders draw a salary only from month 6, and because the customer support and
         technology costs grow with the number of orders.
     table:
-      header: [₹ lakh, Revenue, Food, packaging and commission, Staff, Rent, Marketing, Overheads, Operating profit (loss)]
+      header: [₹ lakh, Revenue, "Food, packaging and commission", Staff, Rent, Marketing, Overheads, Operating profit (loss)]
       rows:
         - [Month 1, "4.6", "2.3", "1.7", "0.6", "2.0", "0.6", "-2.6"]
         - [Month 2, "6.2", "3.2", "1.7", "0.6", "1.8", "0.5", "-1.6"]

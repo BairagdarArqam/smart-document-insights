@@ -85,6 +85,22 @@ def test_lead_in_that_is_too_short_is_an_error(sheets):
         make_docs.build(sheet, sheets)
 
 
+def test_table_row_with_the_wrong_column_count_is_an_error():
+    table = {"header": ["Month", "Revenue", "Cost"], "rows": [["Month 1", "4.6", "2.3"],
+                                                              ["Month 2", "6.2"]]}
+    with pytest.raises(ValueError, match="2 cells but the header has 3"):
+        make_docs.check_table(table)
+
+
+def test_every_table_in_the_fact_sheets_matches_its_header(sheets):
+    # Fact-sheet tables only; the financial reports' tables are built in code and are
+    # checked when the documents are rendered.
+    for sheet_id, sheet in sheets.items():
+        for block in sheet.get("blocks", []):
+            if "table" in block:
+                make_docs.check_table(block["table"])
+
+
 @pytest.mark.parametrize("sheet_id", ["legal_leave_licence_pune", "legal_divorce_mr", "edge_docx_notice"])
 def test_rebuild_gives_identical_bytes(sheets, sheet_id):
     sheet = sheets[sheet_id]

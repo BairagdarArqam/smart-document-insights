@@ -192,7 +192,22 @@ def render_blocks(pdf: FPDF, blocks: list[dict], language: str) -> None:
                 pdf.multi_cell(0, LINE_HEIGHT, line, new_x="LMARGIN", new_y="NEXT")
 
 
+def check_table(table: dict) -> None:
+    """Every row must have as many cells as the header.
+
+    Otherwise values sit under the wrong column in the PDF and the test document says
+    something the fact sheet doesn't. An unquoted comma in a YAML header such as
+    [Food, packaging and commission] silently makes two columns, so this check exists.
+    """
+    columns = len(table["header"])
+    for row in table["rows"]:
+        if len(row) != columns:
+            raise ValueError(f"Table row has {len(row)} cells but the header has {columns}: "
+                             f"header {table['header']}, row {row}")
+
+
 def render_table(pdf: FPDF, table: dict) -> None:
+    check_table(table)
     pdf.set_font(pdf.font_family, "", 9.5)
     widths = table.get("widths")
     with pdf.table(col_widths=widths, line_height=5.2, text_align="LEFT") as out:

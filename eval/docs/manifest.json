@@ -77,7 +77,7 @@
         "page_end": 5
       }
     ],
-    "sha256": "71a7c850c7f8fcab119596531e1e4308702bcdb9367e5341c5cf099fecfbb5b3"
+    "sha256": "710687f380a2d7f678c6fdf36de3e7840882be6efe1b4a38d49d50a1881a9688"
   },
   "biz_market_research": {
     "file": "market_research_ev_two_wheelers.pdf",
@@ -102,8 +102,8 @@
       },
       "warranty": {
         "text": "battery warranty of at least 5 years or 60,000 km",
-        "page_start": 8,
-        "page_end": 8
+        "page_start": 7,
+        "page_end": 7
       },
       "sample": {
         "text": "We surveyed 2,400 adults",
@@ -128,7 +128,7 @@
         "page_end": 4
       }
     ],
-    "sha256": "bb24cbf49685e655744c6f3054484bf9919caefbad11b69d2fcdeebc3f872359"
+    "sha256": "931b0b373e7f8326e06bde32bafdbe6604dc665d06795ae6291db3abfb6b6c8d"
   },
   "biz_vendor_proposal": {
     "file": "vendor_proposal_solar_rooftop.pdf",
