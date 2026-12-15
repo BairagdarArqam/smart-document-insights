@@ -32,6 +32,8 @@ GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 # --- Embeddings ---
 EMBED_MODEL: str = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-small")
 EMBED_DIM: int = 384  # fixed by the model, so not an env var
+# Chunks embedded per step. Bigger is a little faster but uses more memory.
+EMBED_BATCH_SIZE: int = _int("EMBED_BATCH_SIZE", 32)
 
 # --- Chunking and retrieval ---
 CHUNK_SIZE: int = _int("CHUNK_SIZE", 1200)
