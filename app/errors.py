@@ -38,3 +38,9 @@ class FileTooLargeError(AppError):
 
 class NotFoundError(AppError):
     status_code = 404
+
+
+class LLMUnavailableError(AppError):
+    """Groq is missing a key, down or over its limit. Not the user's fault."""
+
+    status_code = 503

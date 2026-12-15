@@ -7,7 +7,7 @@ import pytest
 from app.schemas import Chunk, Document, Overview
 from app.storage.chroma_store import ChromaVectorStore
 from app.storage.sqlite_store import SqliteMetaStore
-from tests.fakes import FakeEmbedder, InMemoryMetaStore, InMemoryVectorStore
+from tests.fakes import FakeEmbedder, FakeLLM, InMemoryMetaStore, InMemoryVectorStore
 
 
 @pytest.fixture
@@ -78,7 +78,7 @@ def make_overview(doc_id: str) -> Overview:
     )
 
 
-# --- API fixtures: the real app with fakes for the stores and embedder. ---
+# --- API fixtures: the real app with fakes for the stores, embedder and LLM. ---
 
 
 class Api:
@@ -92,6 +92,7 @@ class Api:
         self.vector_store = InMemoryVectorStore()
         self.meta_store = InMemoryMetaStore()
         self.embedder = FakeEmbedder()
+        self.llm = FakeLLM()
         self.client = TestClient(app, raise_server_exceptions=False)
 
     def headers(self, workspace_id: str) -> dict:
@@ -108,7 +109,7 @@ class Api:
 @pytest.fixture
 def api(monkeypatch):
     from app import rate_limit
-    from app.main import app, get_embedder, get_meta_store, get_vector_store
+    from app.main import app, get_embedder, get_llm, get_meta_store, get_vector_store
 
     # A fresh limiter per test, so limits used up in one test don't leak into the next.
     monkeypatch.setattr(rate_limit, "limiter", rate_limit.RateLimiter())
@@ -117,5 +118,6 @@ def api(monkeypatch):
     app.dependency_overrides[get_vector_store] = lambda: api.vector_store
     app.dependency_overrides[get_meta_store] = lambda: api.meta_store
     app.dependency_overrides[get_embedder] = lambda: api.embedder
+    app.dependency_overrides[get_llm] = lambda: api.llm
     yield api
     app.dependency_overrides.clear()

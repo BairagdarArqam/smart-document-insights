@@ -146,6 +146,11 @@ class Passage(PageRange):  # GET /chunks/{chunk_id}: what a citation click shows
         return page_label(self.page_start, self.page_end)
 
 
+class AskRequest(BaseModel):  # body of POST /ask
+    question: str
+    doc_ids: list[str] | None = None  # None or empty = the whole workspace
+
+
 class UploadError(BaseModel):
     filename: str
     message: str  # friendly, shown to the user as it is

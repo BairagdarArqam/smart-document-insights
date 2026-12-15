@@ -28,6 +28,9 @@ def _bool(name: str, default: bool) -> bool:
 # Empty by default: only the code that actually calls Groq should complain.
 GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+# The groq client retries rate-limit and server errors this many times, waiting longer each time.
+LLM_MAX_RETRIES: int = _int("LLM_MAX_RETRIES", 2)
+LLM_TIMEOUT_SECONDS: int = _int("LLM_TIMEOUT_SECONDS", 60)
 
 # --- Embeddings ---
 EMBED_MODEL: str = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-small")
@@ -42,8 +45,13 @@ TOP_K: int = _int("TOP_K", 8)
 # Documents with no headings are grouped into sections of this many chunks for ranking.
 CHUNKS_PER_SECTION: int = _int("CHUNKS_PER_SECTION", 5)
 # Below this cosine similarity we say "not found" and skip the LLM entirely.
-# 0.75 is a starting guess for e5; tune it on the eval set.
-SIMILARITY_THRESHOLD: float = _float("SIMILARITY_THRESHOLD", 0.75)
+# Picked with eval/threshold.py (15 Dec 2026): every answerable eval question has a best
+# chunk at 0.771 or above, so 0.76 never blocks one. Unanswerable eval questions score
+# just as high (they ask about the same document), so the threshold only stops clearly
+# off-topic questions; the LLM's NOT_FOUND rule handles the near misses.
+SIMILARITY_THRESHOLD: float = _float("SIMILARITY_THRESHOLD", 0.76)
+# Longer questions are refused: they cost tokens and are usually pasted documents.
+MAX_QUESTION_CHARS: int = _int("MAX_QUESTION_CHARS", 1000)
 
 # --- Uploads ---
 MAX_FILE_MB: int = _int("MAX_FILE_MB", 20)

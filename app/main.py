@@ -13,12 +13,13 @@ from app import config
 # Re-exported so tests can write `from app.main import get_meta_store`.
 from app.deps import (  # noqa: F401
     get_embedder,
+    get_llm,
     get_meta_store,
     get_vector_store,
     get_workspace_id,
 )
 from app.errors import AppError
-from app.routes import documents
+from app.routes import ask, documents
 
 logger = logging.getLogger("app")
 
@@ -31,6 +32,7 @@ async def lifespan(app: FastAPI):
     # Imported here so tests that replace them with fakes never touch the real Chroma or
     # SQLite files, and never load the model.
     from app.services.embed import E5Embedder
+    from app.services.llm import GroqLLM
     from app.storage.chroma_store import ChromaVectorStore
     from app.storage.sqlite_store import SqliteMetaStore
 
@@ -38,6 +40,7 @@ async def lifespan(app: FastAPI):
     app.state.meta_store = SqliteMetaStore(path=config.SQLITE_PATH)
     logger.info("Loading embedding model %s", config.EMBED_MODEL)
     app.state.embedder = E5Embedder()
+    app.state.llm = GroqLLM()
     yield
 
 
@@ -74,6 +77,7 @@ def health() -> dict:
 
 
 app.include_router(documents.router)
+app.include_router(ask.router)
 
 
 # Mounted last so it never hides an API route. Serves index.html at "/".

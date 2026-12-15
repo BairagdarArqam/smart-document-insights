@@ -1,6 +1,6 @@
 """Shared FastAPI dependencies. Tests swap these with `app.dependency_overrides`.
 
-The stores and embedder are made once at startup (see `lifespan` in main.py) and
+The stores, embedder and LLM are made once at startup (see `lifespan` in main.py) and
 kept on `app.state`; these functions hand them to each request.
 """
 
@@ -23,6 +23,10 @@ def get_meta_store(request: Request) -> MetaStore:
 
 def get_embedder(request: Request) -> Embedder:
     return request.app.state.embedder
+
+
+def get_llm(request: Request):
+    return request.app.state.llm
 
 
 def get_workspace_id(x_workspace_id: str | None = Header(default=None)) -> str:
