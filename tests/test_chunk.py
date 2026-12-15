@@ -7,8 +7,8 @@ from app.schemas import ExtractedPage
 from app.services.chunk import chunk_pages, is_heading
 
 
-def page(number: int, text: str, is_scan: bool = False) -> ExtractedPage:
-    return ExtractedPage(page=number, text=text, is_scan=is_scan)
+def page(number: int, text: str, is_scan: bool = False, headings: list[str] | None = None) -> ExtractedPage:
+    return ExtractedPage(page=number, text=text, is_scan=is_scan, headings=headings)
 
 
 def long_text(words: int, word: str = "rent") -> str:
@@ -130,7 +130,6 @@ def test_marathi_text_splits_at_the_devanagari_full_stop():
         "(a) Scope of Work",
         "Clause 7",
         "SCHEDULE A",
-        "PAYMENT TERMS",
         "१. व्याख्या",
         "कलम ५",
         "धारा 12: भाडे",
@@ -147,6 +146,7 @@ def test_headings_are_recognised(line):
         "1. The tenant shall pay the rent on time.",
         "भाडेकरूने भाडे द्यावे।",
         "Payment terms",
+        "PAYMENT TERMS",  # ALL CAPS alone is not enough: "RAG" and "FY 2024-25" are not headings
         "",
         "SECTION " + "X" * 100,
     ],
@@ -168,8 +168,8 @@ def test_chunk_gets_the_nearest_heading_above_it():
 
 def test_heading_carries_over_to_the_next_page():
     pages = [
-        page(1, "PAYMENT TERMS\n" + long_text(30, "rent")),
-        page(2, long_text(30, "fee")),
+        page(1, "PAYMENT TERMS\n" + long_text(30, "rent"), headings=["PAYMENT TERMS"]),
+        page(2, long_text(30, "fee"), headings=[]),
     ]
     chunks = chunk_pages(pages, "ws", "doc")
     assert any(c.page_start == 2 for c in chunks)
@@ -177,7 +177,7 @@ def test_heading_carries_over_to_the_next_page():
 
 
 def test_text_before_any_heading_has_no_heading():
-    pages = [page(1, long_text(30, "intro")), page(2, "TERMS\n" + long_text(30, "rent"))]
+    pages = [page(1, long_text(30, "intro"), headings=[]), page(2, "TERMS\n" + long_text(30, "rent"), headings=["TERMS"])]
     chunks = chunk_pages(pages, "ws", "doc")
     assert chunks[0].heading is None
     assert chunks[-1].heading == "TERMS"
@@ -188,9 +188,9 @@ def test_text_before_any_heading_has_no_heading():
 
 def test_section_key_changes_when_the_heading_changes():
     pages = [
-        page(1, long_text(30, "intro")),
-        page(2, "RENT\n" + long_text(30, "rent")),
-        page(3, "DEPOSIT\n" + long_text(30, "deposit")),
+        page(1, long_text(30, "intro"), headings=[]),
+        page(2, "RENT\n" + long_text(30, "rent"), headings=["RENT"]),
+        page(3, "DEPOSIT\n" + long_text(30, "deposit"), headings=["DEPOSIT"]),
     ]
     chunks = chunk_pages(pages, "ws", "doc")
     expected = {None: "h0", "RENT": "h1", "DEPOSIT": "h2"}
@@ -202,3 +202,71 @@ def test_without_headings_chunks_are_grouped_in_fives():
     chunks = chunk_pages([page(1, long_text(400))], "ws", "doc")
     assert len(chunks) > 10
     assert [c.section_key for c in chunks] == [f"g{i // 5}" for i in range(len(chunks))]
+
+
+# --- Tables ---
+
+TABLE_HEADER = "| Month | Plant | Output (t) |\n| --- | --- | --- |"
+
+
+def table_text(rows: int) -> str:
+    months = ["April", "May", "June", "July", "August", "September"]
+    lines = [f"| {months[i % 6]} {i} | Dewas flour mill line {i} | {1000 + i} |" for i in range(rows)]
+    return TABLE_HEADER + "\n" + "\n".join(lines)
+
+
+def test_a_chunk_that_starts_inside_a_table_gets_the_header_row():
+    pages = [page(1, "Monthly production is shown below.\n" + table_text(60) + "\nThat ends the table.")]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert len(chunks) >= 3
+    for chunk in chunks:
+        if "| April 0 |" not in chunk.text and chunk.text.lstrip().startswith("|"):
+            assert chunk.text.startswith(TABLE_HEADER)
+
+
+def test_the_header_does_not_change_the_page_range():
+    pages = [page(1, "Production below.\n" + table_text(30)), page(2, table_text(30)[len(TABLE_HEADER) + 1 :])]
+    chunks = chunk_pages(pages, "ws", "doc")
+    last = chunks[-1]
+    assert last.text.startswith(TABLE_HEADER)
+    assert last.page_start == 2
+
+
+def test_text_after_a_table_gets_no_header():
+    pages = [page(1, table_text(5) + "\n\n" + long_text(60, "notice"))]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert not chunks[-1].text.startswith(TABLE_HEADER)
+
+
+def test_table_rows_are_never_headings():
+    assert not is_heading("| 640 | people trained |")
+    assert not is_heading("| PRIORITY | TIME |")
+
+
+# --- Headings found by extract.py ---
+
+
+def test_headings_from_extract_are_used_instead_of_text_rules():
+    # "1. Rent" would match the text rules, but extract.py says only "Deposit" is a heading.
+    pages = [page(1, "1. Rent\n" + long_text(20, "rent") + "\nDeposit\n" + long_text(60, "deposit"), headings=["Deposit"])]
+    chunks = chunk_pages(pages, "ws", "doc")
+    assert chunks[0].heading is None
+    assert chunks[-1].heading == "Deposit"
+
+
+def test_a_heading_wrapped_over_two_lines_is_one_heading():
+    text = "Report on Corporate\nGovernance\n" + long_text(20, "board")
+    chunks = chunk_pages([page(1, text, headings=["Report on Corporate\nGovernance"])], "ws", "doc")
+    assert chunks[0].heading == "Report on Corporate Governance"
+
+
+def test_marathi_headings_from_extract_are_used():
+    text = "पक्षकार\nपहिला पक्षकार पुणे येथे राहतो।\nअटी व शर्ती\n" + "पती पत्नीला पोटगी देईल। " * 80
+    chunks = chunk_pages([page(1, text, headings=["पक्षकार", "अटी व शर्ती"])], "ws", "doc")
+    assert chunks[-1].heading == "अटी व शर्ती"
+
+
+def test_text_rules_are_used_when_the_file_has_no_formatting():
+    chunks = chunk_pages([page(1, "1. Rent\n" + long_text(20, "rent"))], "ws", "doc")
+    assert chunks[0].heading == "1. Rent"
+

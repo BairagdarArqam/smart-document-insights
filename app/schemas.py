@@ -60,6 +60,10 @@ class ExtractedPage(BaseModel):  # output of services/extract.py
     page: int  # 1-based, as shown in a PDF viewer
     text: str
     is_scan: bool = False  # too little text: probably an image, needs OCR
+    # Heading lines on this page, found from font size and bold (PDF) or Word heading
+    # styles (DOCX). A heading wrapped over two lines keeps its "\n". None means the
+    # file has no formatting to go by (TXT), so chunking falls back to text rules.
+    headings: list[str] | None = None
 
 
 class Evidence(BaseModel):

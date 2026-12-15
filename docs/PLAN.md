@@ -266,6 +266,10 @@ The project starts in a new, empty repository.
 - [ ] Minimal HTML/JS page: upload, ask, click a citation to see the passage
 - [ ] Tests: a clause that runs over a page break stays in one chunk with the right page range; an unknown citation label is dropped; a below-threshold question returns `not_found` without an LLM call
 - [x] Test document set in `eval/docs/`, built by `eval/make_docs.py` (see Evaluation plan)
+- [x] `extract.py`: remove repeated headers and footers (top/bottom 2 lines repeating on at least half the pages, digits normalised)
+- [x] `extract.py`: join words split by a hyphen at a line end (not for Devanagari)
+- [x] Tables: detect with PyMuPDF `find_tables()`, write as rows with the header row, repeat the header in each chunk a table is split across
+- [x] Headings: detect from font size and bold, for English, Hindi and Marathi
 
 **Done when:** you upload a 100-page PDF, ask a question whose answer is on page 80, and get it with a correct page citation.
 

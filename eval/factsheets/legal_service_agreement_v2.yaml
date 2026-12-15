@@ -148,7 +148,7 @@ facts:
   breach_notice: notify the Client of any personal data breach within 24 (twenty-four) hours
   service_credit: service credit of 5% of that month's fee for each further missed P1 incident
   term: continues for 24 (twenty-four) months
-  p1: P1 Laboratory information system down at any laboratory 30 minutes 4 hours
+  p1: "P1 | Laboratory information system down at any laboratory | 30 minutes | 4 hours"
 
 questions:
   - question: How much notice is needed to terminate the agreement for convenience?

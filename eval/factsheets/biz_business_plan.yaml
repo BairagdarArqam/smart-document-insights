@@ -101,7 +101,7 @@ facts:
   survey: 63% said they skip breakfast at least three days a week
   kulhad_cost: Kulhads are bought from potters in Bhandara district at ₹3.20 each
   cac: target customer acquisition cost is ₹140
-  combo: Breakfast combo (poha + tea) 109
+  combo: "Breakfast combo (poha + tea) | 109"
 
 questions:
   - question: How much money is the company raising, and for what stake?

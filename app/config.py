@@ -20,6 +20,10 @@ def _float(name: str, default: float) -> float:
     return float(os.getenv(name, default))
 
 
+def _bool(name: str, default: bool) -> bool:
+    return os.getenv(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
+
+
 # --- LLM (Groq) ---
 # Empty by default: only the code that actually calls Groq should complain.
 GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
@@ -44,6 +48,9 @@ MAX_FILE_MB: int = _int("MAX_FILE_MB", 20)
 MAX_FILES_PER_UPLOAD: int = _int("MAX_FILES_PER_UPLOAD", 5)
 # A PDF page with less text than this is treated as a scanned image (OCR in Phase 5).
 MIN_PAGE_CHARS: int = _int("MIN_PAGE_CHARS", 20)
+# Find tables in PDFs and write them as rows with their header. It costs about half a
+# second for each page that has drawn lines, so it can be switched off.
+DETECT_TABLES: bool = _bool("DETECT_TABLES", True)
 
 # --- Rate limits (requests per IP per hour) ---
 RATE_LIMIT_UPLOAD: int = _int("RATE_LIMIT_UPLOAD", 10)

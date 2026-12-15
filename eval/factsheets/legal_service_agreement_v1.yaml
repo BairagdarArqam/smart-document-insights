@@ -131,7 +131,7 @@ facts:
   liability: shall not exceed the fees paid by the Client in the 6 (six) months before the event
   service_credit: service credit of 5% of that month's fee for each further missed P1 incident
   term: continues for 24 (twenty-four) months
-  p1: P1 Laboratory information system down at any laboratory 1 hour 6 hours
+  p1: "P1 | Laboratory information system down at any laboratory | 1 hour | 6 hours"
 
 questions:
   - question: How much notice is needed to terminate the agreement for convenience?

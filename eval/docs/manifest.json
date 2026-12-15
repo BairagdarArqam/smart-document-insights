@@ -72,7 +72,7 @@
         "page_end": 2
       },
       "combo": {
-        "text": "Breakfast combo (poha + tea) 109",
+        "text": "Breakfast combo (poha + tea) | 109",
         "page_start": 1,
         "page_end": 1
       }
@@ -118,7 +118,7 @@
         "page_end": 1
       },
       "nashik": {
-        "text": "Nashik 640 31 7",
+        "text": "Nashik | 640 | 31 | 7",
         "page_start": 1,
         "page_end": 1
       }
@@ -164,7 +164,7 @@
         "page_end": 2
       },
       "payback": {
-        "text": "Simple payback period 3.6 years",
+        "text": "Simple payback period | 3.6 years",
         "page_start": 2,
         "page_end": 2
       }
@@ -722,7 +722,7 @@
         "page_end": 2
       },
       "p1": {
-        "text": "P1 Laboratory information system down at any laboratory 1 hour 6 hours",
+        "text": "P1 | Laboratory information system down at any laboratory | 1 hour | 6 hours",
         "page_start": 1,
         "page_end": 1
       }
@@ -773,7 +773,7 @@
         "page_end": 2
       },
       "p1": {
-        "text": "P1 Laboratory information system down at any laboratory 30 minutes 4 hours",
+        "text": "P1 | Laboratory information system down at any laboratory | 30 minutes | 4 hours",
         "page_start": 1,
         "page_end": 1
       }

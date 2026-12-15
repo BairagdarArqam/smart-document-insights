@@ -4,8 +4,13 @@ The pages are joined into one text before splitting, so a clause that runs onto 
 next page stays in one chunk. We remember where each page starts in that text, which
 tells us the range of pages (page_start to page_end) every chunk covers.
 
-Every chunk also gets the nearest heading above it (from simple text rules) and a
-`section_key` that groups chunks under the same heading. Phase 2 ranks those groups.
+Every chunk also gets the nearest heading above it and a `section_key` that groups
+chunks under the same heading. Phase 2 ranks those groups. Headings come from extract.py,
+which reads font size and bold; plain text files fall back to simple text rules.
+
+Tables arrive from extract.py as rows under a header row ("| Month | Revenue |"). When a
+chunk starts in the middle of a table, we put the header row in front of it, so its
+numbers still say which column they belong to.
 """
 
 import re
@@ -41,17 +46,21 @@ _KEYWORD = re.compile(
 
 
 def is_heading(line: str) -> bool:
-    """Guess whether a line is a heading. Simple rules: some will be missed."""
+    """Guess whether a line is a heading from its text alone.
+
+    Only used when the file has no formatting to go by (plain text). Simple rules: some
+    headings will be missed.
+    """
     line = line.strip()
     if not line or len(line) > MAX_HEADING_CHARS:
+        return False
+    if line.startswith("|"):  # a table row, not a heading
         return False
     # Headings don't end like sentences.
     if line[-1] in ".,;।":
         return False
-    if _NUMBERED.match(line) or _KEYWORD.match(line):
-        return True
-    # ALL CAPS, e.g. "PAYMENT TERMS". English only: Devanagari has no capitals.
-    return bool(re.search(r"[A-Z]{2}", line)) and line == line.upper()
+    # (An ALL CAPS rule caught too many abbreviations such as "RAG" and "FY 2024-25".)
+    return bool(_NUMBERED.match(line) or _KEYWORD.match(line))
 
 
 def _headings_with_offsets(text: str) -> list[tuple[int, str]]:
@@ -62,6 +71,23 @@ def _headings_with_offsets(text: str) -> list[tuple[int, str]]:
         if is_heading(line):
             found.append((offset, line.strip()))
         offset += len(line) + 1  # +1 for the "\n" removed by split
+    return found
+
+
+def _found_headings(pages: list[ExtractedPage], starts: list[int], numbers: list[int]) -> list[tuple[int, str]]:
+    """(character offset, heading) for the headings extract.py found on each page."""
+    page_offset = dict(zip(numbers, starts))
+    found = []
+    for page in pages:
+        if page.page not in page_offset:
+            continue  # a scanned or empty page, left out of the text
+        search_from = 0
+        for heading in page.headings or []:
+            at = page.text.find(heading, search_from)
+            if at == -1:
+                continue  # the line changed during clean-up; skip rather than guess
+            search_from = at + len(heading)
+            found.append((page_offset[page.page] + at, " ".join(heading.split())))
     return found
 
 
@@ -104,7 +130,11 @@ def chunk_pages(pages: list[ExtractedPage], workspace_id: str, doc_id: str) -> l
     text, starts, numbers = join_pages(pages)
     if not text.strip():
         return []
-    headings = _headings_with_offsets(text)
+    if all(page.headings is None for page in pages):
+        headings = _headings_with_offsets(text)
+    else:
+        headings = _found_headings(pages, starts, numbers)
+    tables = _table_bodies(text)
 
     pieces: list[tuple[int, int, str, str | None]] = []  # (page_start, page_end, text, heading)
     search_from = 0
@@ -116,6 +146,10 @@ def chunk_pages(pages: list[ExtractedPage], workspace_id: str, doc_id: str) -> l
         search_from = start + 1
         end = start + len(piece) - 1  # offset of the chunk's last character
         above = [h for offset, h in headings if offset <= start]
+        # The header is a label added in front, so it doesn't change the page range.
+        header = next((h for body_start, body_end, h in tables if body_start <= start < body_end), None)
+        if header and not piece.startswith(header):
+            piece = header + "\n" + piece
         pieces.append(
             (
                 page_at(start, starts, numbers),
@@ -140,6 +174,39 @@ def chunk_pages(pages: list[ExtractedPage], workspace_id: str, doc_id: str) -> l
         )
         for index, (page_start, page_end, piece, heading) in enumerate(pieces)
     ]
+
+
+_TABLE_RULE = re.compile(r"^\|( --- \|)+$")  # the "| --- | --- |" line under a header
+
+
+def _table_bodies(text: str) -> list[tuple[int, int, str]]:
+    """Find each table's data rows in the text: (start offset, end offset, header).
+
+    The header is the header row plus its "| --- |" line, ready to put in front of a
+    chunk that starts somewhere among the data rows.
+    """
+    lines = text.split("\n")
+    offsets = []
+    offset = 0
+    for line in lines:
+        offsets.append(offset)
+        offset += len(line) + 1
+    bodies = []
+    i = 0
+    while i < len(lines) - 1:
+        if lines[i].startswith("|") and _TABLE_RULE.match(lines[i + 1]):
+            header = lines[i] + "\n" + lines[i + 1]
+            j = i + 2
+            while j < len(lines) and lines[j].startswith("|") and not _TABLE_RULE.match(lines[j]):
+                j += 1
+            if j < len(lines) and _TABLE_RULE.match(lines[j]):
+                j -= 1  # that line belongs to the next table's header
+            end = offsets[j] if j < len(lines) else len(text)
+            bodies.append((offsets[i + 2] if i + 2 < len(lines) else len(text), end, header))
+            i = max(j, i + 2)
+        else:
+            i += 1
+    return bodies
 
 
 def _section_keys(headings: list[str | None]) -> list[str]:

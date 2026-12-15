@@ -24,9 +24,9 @@ documents:
       - question: How well did Ragas agree with human annotators on faithfulness, compared with the baselines?
         answer: 0.95 accuracy, against 0.72 for GPT Score and 0.54 for GPT Ranking.
         evidence:
-          - Ragas 0.95 0.78 0.70
-          - GPT Score 0.72 0.52 0.63
-          - GPT Ranking 0.54 0.40 0.52
+          - "Ragas | 0.95 | 0.78 | 0.70"
+          - "GPT Score | 0.72 | 0.52 | 0.63"
+          - "GPT Ranking | 0.54 | 0.40 | 0.52"
       - question: How much does it cost in US dollars to evaluate a thousand answers with Ragas?
         answer: null
 

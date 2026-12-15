@@ -99,7 +99,7 @@ facts:
   guarantee: guarantee a generation of at least 3,40,000 units a year
   shortfall: pay for the shortfall at ₹8.70 per unit
   schedule: complete installation within 45 days of receiving the advance
-  payback: Simple payback period 3.6 years
+  payback: "Simple payback period | 3.6 years"
 
 questions:
   - question: What is the total price and what does it include?

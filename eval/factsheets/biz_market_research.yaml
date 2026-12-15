@@ -85,7 +85,7 @@ facts:
   price: pay up to ₹1,15,000 on-road
   warranty: battery warranty of at least 5 years or 60,000 km
   sample: We surveyed 2,400 adults
-  nashik: Nashik 640 31 7
+  nashik: "Nashik | 640 | 31 | 7"
 
 questions:
   - question: What share of planned buyers intend to buy an electric two-wheeler?
