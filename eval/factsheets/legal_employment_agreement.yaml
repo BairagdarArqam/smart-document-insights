@@ -81,8 +81,50 @@ blocks:
         carried forward. Maternity and paternity leave follow the Company's leave policy and
         applicable law.
 
-  - heading: 7. Confidentiality and Intellectual Property
+  - heading: 7. Benefits
+    paragraphs:
+      - >-
+        The Employee, the Employee's spouse or partner, two children and two parents shall be
+        covered under the Company's group medical insurance policy for a sum insured of
+        ₹5,00,000 per year, and the Employee shall be covered under the Company's group term
+        life insurance and personal accident insurance policies. The premiums for these
+        policies are paid by the Company and are not part of the fixed compensation.
+      - >-
+        The Employee shall be a member of the provident fund and shall be entitled to gratuity
+        under the Payment of Gratuity Act, 1972, as set out in clause 4. The Employee may also
+        join the Company's meal card and fuel reimbursement schemes, which are offered as a
+        part of the fixed compensation at the Employee's choice.
+      - >-
+        The Company may change, replace or withdraw any benefit scheme in line with changes in
+        law or Company policy, after giving the Employee at least one month's written notice.
+
+  - heading: 8. Travel, Expenses and Equipment
+    paragraphs:
+      - >-
+        The Employee may be required to travel within India or abroad for the Company's
+        business. Travel, hotel and daily allowances shall be paid as per the Company's travel
+        policy, and reasonable expenses incurred for the Company's business shall be reimbursed
+        within 30 days of submitting the bills through the expense system.
+      - >-
+        The Company shall provide the Employee with a laptop, a mobile data allowance of ₹1,000
+        per month and access to the software needed for the role. The laptop and all other
+        equipment remain the property of the Company, shall be used mainly for the Company's
+        work, and shall be returned in good condition on the last working day.
+      - >-
+        For work from home, the Company shall pay a one-time allowance of ₹15,000 towards a
+        chair, desk or monitor, which the Employee may keep.
+
+  - heading: 9. Confidentiality and Intellectual Property
     cross_page_break: true
+    lead_in:
+      - "Holidays that fall on a weekend shall not be replaced by another day off."
+      - "Leave shall be applied for through the Company's leave system and approved by the manager in advance, except sick leave, which may be applied for on return."
+      - "Sick leave of more than three days in a row shall be supported by a medical certificate."
+      - "Leave cannot be taken during the notice period without the written approval of the manager."
+      - "Unused earned leave above the carry-forward limit shall lapse at the end of the calendar year and shall not be paid out."
+      - "On leaving the Company, unused earned leave of up to 30 days shall be paid at the rate of the basic salary."
+      - "Leave without pay may be granted for up to 30 days in a year in special circumstances, at the manager's discretion."
+      - "Absence without approved leave for more than eight days in a row may be treated as abandonment of employment."
     paragraphs:
       - >-
         The Employee shall keep confidential all information about the Company, its clients
@@ -97,7 +139,7 @@ blocks:
         Employee informs the manager in writing before contributing to any project that
         competes with the Company's products.
 
-  - heading: 8. Notice Period and Termination
+  - heading: 10. Notice Period and Termination
     paragraphs:
       - >-
         After confirmation, either party may end the employment by giving 60 (sixty) days'
@@ -106,7 +148,7 @@ blocks:
         employment without notice for gross misconduct, including fraud, theft, harassment,
         or a serious breach of the confidentiality clause.
 
-  - heading: 9. Non-Solicitation
+  - heading: 11. Non-Solicitation
     paragraphs:
       - >-
         For 12 (twelve) months after leaving the Company, the Employee shall not solicit
@@ -114,14 +156,14 @@ blocks:
         persuade any employee of the Company to leave. This clause does not prevent the
         Employee from taking up any lawful employment.
 
-  - heading: 10. Code of Conduct and Policies
+  - heading: 12. Code of Conduct and Policies
     paragraphs:
       - >-
         The Employee shall follow the Company's code of conduct, information security
         policy, anti-harassment policy and other policies in force from time to time, which
         are available on the Company intranet.
 
-  - heading: 11. Governing Law
+  - heading: 13. Governing Law
     paragraphs:
       - >-
         This Agreement is governed by the laws of India, and the courts at Hyderabad shall

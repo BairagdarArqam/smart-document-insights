@@ -43,7 +43,6 @@ blocks:
         - [Monitoring, "Web and mobile dashboard with 5-minute data", 1]
 
   - heading: 3. Commercial Offer
-    cross_page_break: true
     paragraphs:
       - >-
         The total price for the complete turnkey work is ₹1,12,50,000 (Rupees One Crore

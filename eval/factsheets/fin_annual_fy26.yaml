@@ -1,0 +1,140 @@
+# Fictional company. The annual report for FY 2025-26, the same year as the four quarterly
+# reports. Its yearly figures are the sum of Q1-Q4 in fin_company_vindhya.yaml, and its
+# comparatives (FY 2024-25) are the sum of that year's four quarters, so the five
+# documents cannot contradict each other. The prose is written in eval/annual_report.py.
+
+id: fin_annual_fy26
+section: financial
+language: en
+kind: annual
+company: fin_company_vindhya
+filename: vindhya_agro_annual_report_fy26.pdf
+min_pages: 100
+# The planted fact must land deep in the document, around page 80.
+fact_page_must_be: {gst_demand: [75, 85]}
+
+year: "2025-26"
+report_number: 23rd
+dividend_per_share: 6.00
+last_year_dividend_per_share: 3.50  # for FY 2024-25, paid in September 2025
+chairman: Dr. Shailendra Pratap Chouhan
+company_secretary: Neha Agrawal
+auditors: Joshi Bhandari & Co., Chartered Accountants (Firm Registration No. 108765W)
+secretarial_auditor: Mehta Sanghvi & Associates, Company Secretaries
+cost_auditor: Patel Nandwani & Co., Cost Accountants
+board_date: 14 May 2026
+agm:
+  date: Friday, 18 September 2026
+  time: "11:00 a.m."
+  venue: Hotel Narmada Residency, A.B. Road, Indore
+  book_closure: 12 September 2026 to 18 September 2026
+  last: Friday, 19 September 2025
+
+# Earlier years for the five-year record, in ₹ crore. FY25 and FY26 come from the quarters.
+history:
+  FY22: {revenue: 2391.15, ebitda: 168.95, pat: 70.40, net_worth: 668.75}
+  FY23: {revenue: 2655.80, ebitda: 190.20, pat: 84.10, net_worth: 734.20}
+  FY24: {revenue: 2781.45, ebitda: 205.60, pat: 93.75, net_worth: 808.90}
+fy24_dividend_paid: 14.46  # ₹3.00 per share for FY 2023-24, paid in FY 2024-25
+# Profit before tax of the three years before FY26, for the CSR obligation (₹ crore).
+pbt_for_csr: {FY23: 112.39, FY24: 127.10}
+
+plants:
+  - {name: Indore, location: the Sanwer Road Industrial Area, Indore, products: [Refined soybean oil, Refined mustard oil], capacity_tpd: 900, since: 2004, seed: 11, markets: western Madhya Pradesh and Gujarat,
+     narrative: "Indore is our largest refinery and the base of the Edible Oils business. The heat-recovery deodoriser installed last year completed its first full year of operation and kept steam use per tonne about 9% below the level of two years ago. Work on a 4.2 MW solar plant on the vacant land behind the tank farm will begin in the first quarter of FY 2026-27."}
+  - {name: Dewas, location: Industrial Area No. 2, Dewas, products: [Chakki atta, Multigrain atta], capacity_tpd: 420, since: 2011, seed: 12, markets: Madhya Pradesh and Maharashtra,
+     narrative: "Dewas is our main flour mill. The new chakki-atta line, capitalised on 14 April 2025 at a cost of ₹38.60 crore, ran at 71% utilisation in its first quarter and at 88% in the fourth quarter, once distributors in Maharashtra had added the larger 10 kg pack."}
+  - {name: Ujjain, location: the Maksi Road Industrial Area, Ujjain, products: [Turmeric powder, Chilli powder], capacity_tpd: 60, since: 2013, seed: 13, markets: Madhya Pradesh and export customers in the Gulf,
+     narrative: "Ujjain grinds and packs straight spices. The steam sterilisation unit installed in October 2024 allowed the plant to ship 41 containers of turmeric and chilli powder to customers in the Gulf region during the year, against 26 in the previous year."}
+  - {name: Mandideep, location: the Mandideep Industrial Area, Raisen district, products: [Kachi ghani mustard oil, Groundnut oil], capacity_tpd: 250, since: 2009, seed: 14, markets: eastern Madhya Pradesh, Uttar Pradesh and Bihar,
+     narrative: "Mandideep runs traditional cold-press expellers for kachi ghani mustard oil, which sells at a premium in eastern markets. The late monsoon and the sharp rise in mustard seed prices in the second quarter hit this plant harder than any other, and it ran at reduced load for most of August and September."}
+  - {name: Jabalpur, location: the Richhai Industrial Area, Jabalpur, products: [Chakki atta, Sooji], capacity_tpd: 240, since: 2015, seed: 15, markets: eastern Madhya Pradesh and Chhattisgarh,
+     narrative: "Jabalpur serves eastern Madhya Pradesh and Chhattisgarh. Wheat is bought directly from 64 procurement centres within 120 km of the plant. Dispatches were disrupted in August, when flooding in the Narmada valley closed roads to the south of the plant for several days."}
+  - {name: Ratlam, location: the Ratlam Industrial Area, products: [Besan, Ready-to-cook mixes], capacity_tpd: 97, since: 2017, seed: 16, markets: Madhya Pradesh, Rajasthan and Gujarat,
+     narrative: "Ratlam produces besan and ready-to-cook mixes. A new blending and packing line for ready-to-cook mixes, with a capacity of 12 tonnes per day, started production in July 2025 and makes the poha mix and upma mix launched that month. Including this line, the plant's capacity is now 97 tonnes per day."}
+  - {name: Butibori, location: the Butibori MIDC area, Nagpur, products: [Refined soybean oil, Vanaspati], capacity_tpd: 400, since: 2012, seed: 17, markets: Maharashtra and Telangana,
+     narrative: "Butibori, near Nagpur, supplies Maharashtra and Telangana. A good kharif soybean crop in Vidarbha allowed the plant to buy most of its seed locally in the second half of the year, which saved freight and improved its utilisation."}
+  - {name: Kota, location: the RIICO Industrial Area, Kota, products: [Refined mustard oil, Mustard cake], capacity_tpd: 300, since: 2016, seed: 18, markets: Rajasthan and northern Madhya Pradesh,
+     narrative: "Kota is in the heart of the mustard belt of Rajasthan. The plant processes seed bought mainly from farmer producer organisations in the Hadoti region. The upgraded effluent treatment plant, under construction at the start of the year, was completed in June 2025."}
+  - {name: Akola, location: the MIDC Industrial Area, Akola, products: [Cotton seed oil, Refined soybean oil], capacity_tpd: 180, since: 2019, seed: 19, markets: Vidarbha and Marathwada,
+     narrative: "Akola crushes cotton seed and soybean from the Vidarbha region and has run with zero liquid discharge since January 2025. In February 2026 the Company completed the purchase of a 2.5 acre site in the same industrial area, where a new spices plant is to be built during FY 2026-27."}
+  - {name: Raipur, location: the Urla Industrial Area, Raipur, products: [Chakki atta, Maida], capacity_tpd: 200, since: 2018, seed: 20, markets: Chhattisgarh and Odisha,
+     narrative: "Raipur supplies flour to Chhattisgarh and Odisha. Its 1.1 MW rooftop solar plant completed its first full year and met about 14% of the plant's power need."}
+  - {name: Gwalior, location: the Malanpur Industrial Area, Bhind district, products: [Spice blends, Garam masala], capacity_tpd: 45, since: 2021, seed: 21, markets: northern Madhya Pradesh and Uttar Pradesh,
+     narrative: "Malanpur, near Gwalior, makes blended spices. Most of the 18 blends in the Malwa Masala range and all of the festive gift packs are made here; the plant ran two shifts on Sundays through October to meet Diwali demand."}
+  - {name: Sagar, location: the Sidhgunwa Industrial Area, Sagar, products: [Refined soybean oil, Soybean meal], capacity_tpd: 220, since: 2014, seed: 22, markets: Bundelkhand and export customers for soybean meal,
+     narrative: "Sagar crushes soybean and sells the de-oiled meal to poultry feed makers in India and abroad. Meal exports to Vietnam, which resumed in the fourth quarter of last year, continued through the year."}
+
+directors:
+  - {name: Dr. Shailendra Pratap Chouhan, category: Chairman and Independent Director, din: "02215870", joined: 2016, shares: 4200,
+     profile: "Dr. Chouhan is an agricultural economist and a former professor at a central university, where he taught agricultural markets and price policy for over thirty years. He joined the Board in 2016 and has chaired it since 2020. He has served on expert committees on crop insurance and on minimum support prices."}
+  - {name: Rajendra Malviya, category: Managing Director, din: "07381946", joined: 2019, shares: 61500,
+     profile: "Mr. Malviya is a food technologist and has been with the Company since 2005. He led the setting up of the Dewas and Jabalpur flour mills, and ran the Packaged Flour business before becoming Managing Director in 2019."}
+  - {name: Kavita Shrivastava, category: Whole-time Director and Chief Financial Officer, din: "08127345", joined: 2021, shares: 18300,
+     profile: "Ms. Shrivastava is a chartered accountant with 23 years of experience in finance and treasury, of which 12 years have been with the Company. Before joining the Company she worked in the corporate banking division of a private sector bank."}
+  - {name: Anil Kumar Jain, category: Non-Executive Director (Promoter), din: "00483621", joined: 2003, shares: 11245600,
+     profile: "Mr. Jain is one of the founders of the Company and guides its procurement strategy. He has over 35 years of experience in the edible oil trade and is a past president of a regional association of oilseed processors."}
+  - {name: Sunita Raghuvanshi, category: Independent Director, din: "06614098", joined: 2020, shares: 0,
+     profile: "Ms. Raghuvanshi is a former banker who spent 28 years with a public sector bank, retiring as a General Manager in charge of agricultural credit. She chairs the Audit Committee."}
+  - {name: Prof. Imran Siddiqui, category: Independent Director, din: "09034772", joined: 2021, shares: 0,
+     profile: "Prof. Siddiqui teaches supply chain management at a management institute in central India and advises the Company on distribution design. His research is on rural retail and the movement of food staples."}
+  - {name: Meenakshi Deshmukh, category: Independent Director, din: "08856213", joined: 2021, shares: 0,
+     profile: "Ms. Deshmukh is a food safety expert who previously headed quality assurance at a large dairy co-operative. She has led audits of food plants under several certification schemes."}
+  - {name: Vikram Singh Rathore, category: Non-Executive Director, din: "05529104", joined: 2018, shares: 2500,
+     profile: "Mr. Rathore is a cost accountant and a former director of finance of a state agro-industries corporation. He chairs the Stakeholders' Relationship Committee."}
+  - {name: Pooja Mittal, category: Independent Director, din: "10248837", joined: 2024, shares: 0,
+     profile: "Ms. Mittal is a technology entrepreneur who built a distributor-ordering platform used by consumer goods companies. She joined the Board in 2024 and advises on the Company's digital projects."}
+
+lenders:
+  - [Narmada Valley Bank Ltd., term loan, 7.10]
+  - [Malwa Commercial Bank Ltd., term loan, 7.25]
+  - [Central Plains Bank Ltd., term loan, 6.95]
+  - [Satpura Co-operative Bank Ltd., working capital, 7.85]
+
+# [project, area, where, amount in ₹ lakh, what it achieved]
+csr_projects:
+  - [Farmer soil-testing camps, agriculture, Dewas and Ujjain districts, 58.40, "10,420 soil samples were tested and every farmer received a soil health card with advice on fertiliser use for the coming season"]
+  - [Midday meal kitchen support, nutrition, Indore, 41.20, "the central kitchen served hot meals to about 14,800 children in 98 government schools on every school day"]
+  - [Girls' scholarship programme, education, Jabalpur and Sagar, 38.60, "326 girls were supported to complete Class 12, and 47 of them joined college or a nursing course"]
+  - [Village pond desilting, water conservation, Kota district, 34.75, "nine ponds were desilted before the monsoon, raising their storage by about 1.9 lakh cubic metres"]
+  - [Mobile health van, health, Raisen district, 29.30, "the van made 19,200 patient visits in 66 villages and referred 1,210 people for further care"]
+  - [Skill centre for food processing, livelihoods, Dewas, 27.15, "668 young people were trained as machine operators and quality assistants, and 471 were placed in jobs"]
+  - [Tree plantation drive, environment, Akola, 14.80, "19,500 saplings were planted along the plant boundary and in two village schools"]
+  - [Flood relief in the Narmada valley, relief, Hoshangabad and Raisen districts, 24.60, "dry ration kits and drinking water were given to 3,150 families after the floods of August 2025"]
+
+# The contingent-liabilities note. The planted fact for the long-document test lives here.
+contingent_liabilities:
+  - >-
+    A demand of ₹4.37 crore raised by the GST authorities for the financial year 2020-21,
+    relating to input tax credit claimed on transport services, against which the Company has
+    filed an appeal before the Appellate Authority, Indore. The appeal was heard in January
+    2026 and the order is awaited. Based on legal advice, the Company believes that the demand
+    is not tenable.
+  - >-
+    A claim of ₹1.12 crore by a former transport contractor for alleged short payment of
+    freight, pending before the Commercial Court, Indore.
+  - >-
+    Bank guarantees of ₹7.45 crore given to the Madhya Pradesh Power Management Company and
+    the Maharashtra State Electricity Distribution Company for security deposits.
+
+facts:
+  gst_demand: demand of ₹4.37 crore raised by the GST authorities for the financial year 2020-21
+  dividend: final dividend of ₹6.00 per equity share of ₹10 each for the financial year 2025-26, amounting to ₹28.93 crore
+  revenue: Revenue from operations for the year was ₹3,195.25 crore
+  ratlam: with a capacity of 12 tonnes per day, started production in July 2025
+
+questions:
+  - question: Is there any tax demand pending against Vindhya Agro, and what is it about?
+    answer: >-
+      Yes. A GST demand of ₹4.37 crore for FY 2020-21 about input tax credit on transport
+      services, under appeal before the Appellate Authority, Indore.
+    facts: [gst_demand]
+  - question: What dividend did the Board recommend for FY 2025-26, and how much does it come to?
+    answer: A final dividend of ₹6.00 per equity share of ₹10 each, amounting to ₹28.93 crore.
+    facts: [dividend]
+  - question: What new production line started at the Ratlam plant during the year?
+    answer: A blending and packing line for ready-to-cook mixes, with a capacity of 12 tonnes per day, which started in July 2025.
+    facts: [ratlam]
+  - question: Who is Vindhya Agro's brand ambassador?
+    answer: null
+    facts: []

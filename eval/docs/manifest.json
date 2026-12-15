@@ -8,7 +8,7 @@
       "looms": {
         "text": "add 96 air-jet looms at the Shiroli weaving unit at a total cost of ₹48.60 crore",
         "page_start": 1,
-        "page_end": 2
+        "page_end": 1
       },
       "dividend": {
         "text": "interim dividend of ₹1.50 per equity share",
@@ -22,8 +22,8 @@
       },
       "power": {
         "text": "increase in contract demand to 6.5 MVA",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 1,
+        "page_end": 1
       },
       "absent": {
         "text": "Leave of absence was granted to Mr. Suresh Bhosale",
@@ -31,20 +31,13 @@
         "page_end": 1
       }
     },
-    "cross_page_clauses": [
-      {
-        "starts": "The Managing Director presented a proposal to add 96 air-jet",
-        "page_start": 1,
-        "page_end": 2
-      }
-    ],
-    "sha256": "fa60087a020d13f172462dabafd3dd89bfcc8a0feee4d5aa95c9ee403c159d93"
+    "sha256": "3e99c362267bcc137e211fdcd4068ccc2f31da0713b14e928b42bf8bdae20072"
   },
   "biz_business_plan": {
     "file": "business_plan_chaiwala_cloud_kitchen.pdf",
     "section": "business",
     "language": "en",
-    "pages": 2,
+    "pages": 11,
     "facts": {
       "raise": {
         "text": "raising ₹60 lakh for 12% of the company",
@@ -58,39 +51,39 @@
       },
       "survey": {
         "text": "63% said they skip breakfast at least three days a week",
-        "page_start": 1,
-        "page_end": 1
+        "page_start": 2,
+        "page_end": 2
       },
       "kulhad_cost": {
         "text": "Kulhads are bought from potters in Bhandara district at ₹3.20 each",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 4,
+        "page_end": 4
       },
       "cac": {
         "text": "target customer acquisition cost is ₹140",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 6,
+        "page_end": 6
       },
       "combo": {
         "text": "Breakfast combo (poha + tea) | 109",
-        "page_start": 1,
-        "page_end": 1
+        "page_start": 4,
+        "page_end": 4
       }
     },
     "cross_page_clauses": [
       {
         "starts": "Each kitchen will be about 450 square feet, rented in a lane",
-        "page_start": 1,
-        "page_end": 2
+        "page_start": 4,
+        "page_end": 5
       }
     ],
-    "sha256": "a6bd3cc224fdf3e0e1389c8ad95d0792545f0dbf87469afed0acbc337be8a52e"
+    "sha256": "71a7c850c7f8fcab119596531e1e4308702bcdb9367e5341c5cf099fecfbb5b3"
   },
   "biz_market_research": {
     "file": "market_research_ev_two_wheelers.pdf",
     "section": "business",
     "language": "en",
-    "pages": 2,
+    "pages": 10,
     "facts": {
       "ev_share": {
         "text": "28% of planned buyers say their next two-wheeler will be electric",
@@ -109,8 +102,8 @@
       },
       "warranty": {
         "text": "battery warranty of at least 5 years or 60,000 km",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 8,
+        "page_end": 8
       },
       "sample": {
         "text": "We surveyed 2,400 adults",
@@ -119,18 +112,23 @@
       },
       "nashik": {
         "text": "Nashik | 640 | 31 | 7",
-        "page_start": 1,
-        "page_end": 1
+        "page_start": 2,
+        "page_end": 2
+      },
+      "solapur_heat": {
+        "text": "Summer temperatures above 42°C worry buyers about battery life",
+        "page_start": 4,
+        "page_end": 4
       }
     },
     "cross_page_clauses": [
       {
         "starts": "Interest in electric scooters is highest among women aged 18",
-        "page_start": 1,
-        "page_end": 2
+        "page_start": 3,
+        "page_end": 4
       }
     ],
-    "sha256": "7a0c1041ac2cb59f287ff660652f92e36f6fa40b17bf8cd3f7b499ec9374e751"
+    "sha256": "bb24cbf49685e655744c6f3054484bf9919caefbad11b69d2fcdeebc3f872359"
   },
   "biz_vendor_proposal": {
     "file": "vendor_proposal_solar_rooftop.pdf",
@@ -141,7 +139,7 @@
       "price": {
         "text": "₹1,12,50,000 (Rupees One Crore Twelve Lakh Fifty Thousand only)",
         "page_start": 1,
-        "page_end": 2
+        "page_end": 1
       },
       "modules": {
         "text": "455 bifacial mono-PERC modules of 550 Wp each",
@@ -150,18 +148,18 @@
       },
       "guarantee": {
         "text": "guarantee a generation of at least 3,40,000 units a year",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 1,
+        "page_end": 1
       },
       "shortfall": {
         "text": "pay for the shortfall at ₹8.70 per unit",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 1,
+        "page_end": 1
       },
       "schedule": {
         "text": "complete installation within 45 days of receiving the advance",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 1,
+        "page_end": 1
       },
       "payback": {
         "text": "Simple payback period | 3.6 years",
@@ -169,14 +167,7 @@
         "page_end": 2
       }
     },
-    "cross_page_clauses": [
-      {
-        "starts": "The total price for the complete turnkey work is ₹1,12,50,00",
-        "page_start": 1,
-        "page_end": 2
-      }
-    ],
-    "sha256": "5ca396f84f10eaf18e8e2cc6a40c34fb52172371577c783c8ffb28680e593636"
+    "sha256": "12514d57f18be71ab705d63eecd77afb20966618beb3ba2e61332c8dfe7808ef"
   },
   "edge_blank_pdf": {
     "file": "blank_two_pages.pdf",
@@ -259,39 +250,34 @@
     },
     "sha256": "e1da2cf44cea93a714fba290dcb4d1497016029fb9736d191db368d7dcf8ed9a"
   },
-  "fin_annual_fy25": {
-    "file": "vindhya_agro_annual_report_fy25.pdf",
+  "fin_annual_fy26": {
+    "file": "vindhya_agro_annual_report_fy26.pdf",
     "section": "financial",
     "language": "en",
     "pages": 100,
     "facts": {
       "gst_demand": {
         "text": "demand of ₹4.37 crore raised by the GST authorities for the financial year 2020-21",
-        "page_start": 79,
-        "page_end": 79
+        "page_start": 76,
+        "page_end": 76
       },
       "dividend": {
-        "text": "dividend of ₹3.50 per equity share of ₹10 each for the financial year 2024-25",
+        "text": "final dividend of ₹6.00 per equity share of ₹10 each for the financial year 2025-26, amounting to ₹28.93 crore",
+        "page_start": 7,
+        "page_end": 7
+      },
+      "revenue": {
+        "text": "Revenue from operations for the year was ₹3,195.25 crore",
         "page_start": 4,
         "page_end": 4
       },
-      "auditors": {
-        "text": "Joshi Bhandari & Co., Chartered Accountants (Firm Registration No. 108765W)",
-        "page_start": 2,
-        "page_end": 2
-      },
-      "outlets": {
-        "text": "available in over 1.6 lakh retail outlets across seven states",
-        "page_start": 2,
-        "page_end": 2
-      },
       "ratlam": {
-        "text": "raised capacity from 65 to 85 tonnes per day in August 2024",
-        "page_start": 39,
-        "page_end": 39
+        "text": "with a capacity of 12 tonnes per day, started production in July 2025",
+        "page_start": 41,
+        "page_end": 41
       }
     },
-    "sha256": "b1ff4a7cb82897b6906bed196b84a55a905d79127a22e315e7628770f3d702ac"
+    "sha256": "84b2b1086fdb4b422db739fac15edeccb0d3581b3c574d0066d16d4e69006e11"
   },
   "fin_loan_sanction": {
     "file": "loan_sanction_letter_shree_ganesh.pdf",
@@ -316,8 +302,8 @@
       },
       "collateral": {
         "text": "valued at ₹1,62,00,000 by the Bank's approved valuer",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 1,
+        "page_end": 1
       },
       "prepayment": {
         "text": "a prepayment charge of 2% of the amount prepaid shall apply",
@@ -330,14 +316,7 @@
         "page_end": 2
       }
     },
-    "cross_page_clauses": [
-      {
-        "starts": "Primary security: hypothecation of the machinery financed fr",
-        "page_start": 1,
-        "page_end": 2
-      }
-    ],
-    "sha256": "da5ab89fb5a93156163a37c0c6f1398ca6197987b559a91d905a5ac53a111d62"
+    "sha256": "cfe6a40c5b06d58341b209e8529cafca94f31a80215a1858636f3296fcaacada"
   },
   "fin_q1_fy26": {
     "file": "vindhya_agro_q1_fy26_results.pdf",
@@ -524,7 +503,7 @@
         "page_end": 2
       }
     ],
-    "sha256": "8ac1bf8a73872365c2dce6ec5304d6dc82b6cce9962e38d868dda6b8fa8aaed8"
+    "sha256": "21ef892195bf49522e4c19934872fe2ac76a888ad646fa9785b077bceacd8261"
   },
   "legal_employment_agreement": {
     "file": "employment_agreement_tarangini.pdf",
@@ -565,7 +544,7 @@
         "page_end": 3
       }
     ],
-    "sha256": "60b5389919b439ef1cb9a8c9cf3b821c412358f22237e8e1f1ff22fd57adeaac"
+    "sha256": "0360392116b43a5adfcca1913efae04e97de4850fd93b4028c903a36a6832a99"
   },
   "legal_leave_licence_pune": {
     "file": "leave_and_licence_kothrud.pdf",
@@ -590,8 +569,8 @@
       },
       "deposit_refund": {
         "text": "within 15 (fifteen) days of the Licensee handing over possession",
-        "page_start": 3,
-        "page_end": 3
+        "page_start": 2,
+        "page_end": 2
       },
       "registration": {
         "text": "registered under Section 55 of the Maharashtra Rent Control Act, 1999",
@@ -606,7 +585,7 @@
         "page_end": 3
       }
     ],
-    "sha256": "8885e5a04d766acfe81f3a970ff94458dacdf9b1137e0b91a7ce5d55481eec0c"
+    "sha256": "22a3d494c2d97b5dee7a8b14aabdb3cbfa6a1b9261bb362c81525fe1c36b4158"
   },
   "legal_nda_mutual": {
     "file": "mutual_nda_kestrel_orbitline.pdf",
@@ -647,7 +626,7 @@
         "page_end": 2
       }
     ],
-    "sha256": "83dc2806328ffb868588215daf1fd49e5f6f96bbe8634eb5884674fe3ae3ad85"
+    "sha256": "9b580a3693e6186c822c899bac5d7cea97acafb77660b63e29f967218347cc08"
   },
   "legal_rent_agreement_hi": {
     "file": "kirayanama_bhopal_hi.pdf",
@@ -667,7 +646,7 @@
       },
       "refund": {
         "text": "शेष राशि 30 दिनों के भीतर किरायेदार को लौटा दी जाएगी",
-        "page_start": 2,
+        "page_start": 1,
         "page_end": 2
       },
       "notice": {
@@ -688,7 +667,7 @@
         "page_end": 2
       }
     ],
-    "sha256": "1f800ab25b86f46e7c2d164ffe72fb6c66f4aadb956cf2861fb75d908a44fc7c"
+    "sha256": "cdd35e17bace19aa6183575ca87b60bac462a77b63a0876efee249bdf877f58d"
   },
   "legal_service_agreement_v1": {
     "file": "it_support_agreement_v1.pdf",
@@ -713,7 +692,7 @@
       },
       "service_credit": {
         "text": "service credit of 5% of that month's fee for each further missed P1 incident",
-        "page_start": 2,
+        "page_start": 1,
         "page_end": 2
       },
       "term": {
@@ -734,7 +713,7 @@
         "page_end": 2
       }
     ],
-    "sha256": "c4b1fb1a192cb8d455496deb7ba1903544f083870b69eb37d1f9b4e800430f56"
+    "sha256": "af28077b6eb186f7b02fa262e209cdfc5b36a093378067971cfe13274f65e422"
   },
   "legal_service_agreement_v2": {
     "file": "it_support_agreement_v2.pdf",
@@ -764,8 +743,8 @@
       },
       "service_credit": {
         "text": "service credit of 5% of that month's fee for each further missed P1 incident",
-        "page_start": 2,
-        "page_end": 2
+        "page_start": 1,
+        "page_end": 1
       },
       "term": {
         "text": "continues for 24 (twenty-four) months",
@@ -778,14 +757,7 @@
         "page_end": 1
       }
     },
-    "cross_page_clauses": [
-      {
-        "starts": "If the Service Provider misses the resolution time for more ",
-        "page_start": 1,
-        "page_end": 2
-      }
-    ],
-    "sha256": "7d3090ec21659087700e5316605c9efa15a9fa102c679458e66a409fd1138a01"
+    "sha256": "b473072fb53c115e040471e337a0f4734bd5e4c6d6943e11f471dde01fc7608e"
   },
   "research_literature_review": {
     "file": "literature_review_groundwater.pdf",
@@ -805,8 +777,8 @@
       },
       "time_split": {
         "text": "Only 12 of the 46 studies used a proper time-ordered test period",
-        "page_start": 3,
-        "page_end": 3
+        "page_start": 2,
+        "page_end": 2
       },
       "studies": {
         "text": "This review covers 46 studies published between 2015 and 2025",
@@ -815,18 +787,11 @@
       },
       "pumping": {
         "text": "pumping estimates in only 4, because pumping is rarely metered in India",
-        "page_start": 3,
-        "page_end": 3
+        "page_start": 2,
+        "page_end": 2
       }
     },
-    "cross_page_clauses": [
-      {
-        "starts": "Every study used past groundwater levels and rainfall. Tempe",
-        "page_start": 2,
-        "page_end": 3
-      }
-    ],
-    "sha256": "4dd79d65b78b79499fcfc3e4a072a1e2392e2621c6a1d0f5e178c168c18b605a"
+    "sha256": "7a49e197b4dad42cc240102dfcb919f4d29c4cc9a7aa61a54d56d3a336e78daf"
   },
   "research_paper_two_column": {
     "file": "paper_crop_disease_two_column.pdf",

@@ -71,7 +71,6 @@ blocks:
         - [Wavelet-neural hybrids, 5, 1–3 months, "0.91"]
 
   - heading: 4. Input Data
-    cross_page_break: true
     paragraphs:
       - >-
         Every study used past groundwater levels and rainfall. Temperature or

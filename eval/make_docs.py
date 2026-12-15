@@ -7,7 +7,8 @@
 Every document is fictional. After building a file we read it back with our own
 extract.py, find each fact from the fact sheet, and record the pages it is on. So the
 answer pages in the manifest are measured, never guessed. The build stops with an error
-if a fact cannot be found, if a clause marked `cross_page_break` did not cross a page, or
+if a fact cannot be found, if a clause marked `cross_page_break` did not cross a page or
+has blank space above it, or
 if a document breaks one of its own rules (e.g. the annual report's planted fact page).
 
 Runs give byte-identical files: fixed dates, fixed random seeds and committed fonts.
@@ -37,7 +38,7 @@ sys.path.insert(0, str(EVAL_DIR.parent))  # so `app` imports when run as a scrip
 
 from app.errors import UnreadableFileError  # noqa: E402
 from app.services.extract import extract_pages  # noqa: E402
-from eval import financials  # noqa: E402
+from eval import annual_report, financials  # noqa: E402
 from eval.readback import FOOTER, find_pages, normalise, page_texts  # noqa: E402
 
 FACTSHEETS = EVAL_DIR / "factsheets"
@@ -88,20 +89,67 @@ def new_pdf(language: str, title: str, footer: bool = True) -> FPDF:
     return pdf
 
 
-def move_near_page_bottom(pdf: FPDF, lines: int) -> None:
-    """Move down so only `lines` lines fit before the page ends.
+PARAGRAPH_GAP = 1.8  # mm after each paragraph
+HEADING_BEFORE, HEADING_LINE, HEADING_AFTER = 1.5, 6.5, 0.8  # mm
 
-    The block written next then has to continue on the following page, which is how we
-    make a clause run over a page break on purpose.
+
+def lines_of(pdf: FPDF, text: str, align: str) -> int:
+    """How many lines `text` takes in the current font, measured without drawing it."""
+    return len(pdf.multi_cell(0, LINE_HEIGHT, text.strip(), align=align, dry_run=True, output="LINES"))
+
+
+def y_after_paragraph(pdf: FPDF, lines: int) -> float:
+    """Where the next text would start after a paragraph of `lines` lines, which may
+    run over onto the next page."""
+    y = pdf.get_y()
+    fits = int((pdf.page_break_trigger - y) / LINE_HEIGHT + 1e-6)
+    if lines <= fits:
+        return y + lines * LINE_HEIGHT + PARAGRAPH_GAP
+    per_page = int((pdf.page_break_trigger - pdf.t_margin) / LINE_HEIGHT + 1e-6)
+    return pdf.t_margin + ((lines - fits) % per_page) * LINE_HEIGHT + PARAGRAPH_GAP
+
+
+def block_height(pdf: FPDF, block: dict, align: str) -> float:
+    family = pdf.font_family
+    height = 0.0
+    if "heading" in block:
+        pdf.set_font(family, "B", 11.5)
+        lines = len(pdf.multi_cell(0, HEADING_LINE, block["heading"], dry_run=True, output="LINES"))
+        pdf.set_font(family, "", 10.5)
+        height += HEADING_BEFORE + lines * HEADING_LINE + HEADING_AFTER
+    for text in block.get("paragraphs", []):
+        height += lines_of(pdf, text, align) * LINE_HEIGHT + PARAGRAPH_GAP
+    return height
+
+
+def write_lead_in(pdf: FPDF, block: dict, align: str) -> None:
+    """Write just enough of the block's `lead_in` sentences that the block starts near the
+    foot of a page and runs onto the next one.
+
+    This is how a clause is made to cross a page break on purpose without leaving blank
+    space above it: the page is filled with ordinary text instead. The lead-in sentences
+    are written as the end of the section before, so they read naturally.
     """
-    target = pdf.page_break_trigger - lines * LINE_HEIGHT
-    if pdf.get_y() < target:
-        pdf.set_y(target)
+    sentences = block.get("lead_in", [])
+    # The block must start with room for its heading and two lines of text, as a real
+    # page would break, and must leave at least two lines for the next page.
+    heading = block_height(pdf, {"heading": block["heading"]}, align) if "heading" in block else 0
+    room_needed = heading + 2 * LINE_HEIGHT
+    room_allowed = block_height(pdf, block, align) - 2 * LINE_HEIGHT
+    for count in range(len(sentences) + 1):
+        text = " ".join(sentences[:count])
+        y = y_after_paragraph(pdf, lines_of(pdf, text, align)) if count else pdf.get_y()
+        if room_needed <= pdf.page_break_trigger - y <= room_allowed:
+            if count:
+                write_paragraph(pdf, text, align)
+            return
+    raise ValueError(f"Not enough lead_in sentences to make this block cross a page: "
+                     f"{block.get('heading') or block.get('paragraphs', ['?'])[0][:40]}")
 
 
 def write_paragraph(pdf: FPDF, text: str, align: str) -> None:
     pdf.multi_cell(0, LINE_HEIGHT, text.strip(), align=align, new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(1.8)
+    pdf.ln(PARAGRAPH_GAP)
 
 
 def render_blocks(pdf: FPDF, blocks: list[dict], language: str) -> None:
@@ -113,7 +161,7 @@ def render_blocks(pdf: FPDF, blocks: list[dict], language: str) -> None:
         if block.get("page_break"):
             pdf.add_page()
         if block.get("cross_page_break"):
-            move_near_page_bottom(pdf, lines=3 if "heading" in block else 2)
+            write_lead_in(pdf, block, align)
         elif "heading" in block and pdf.will_page_break(KEEP_WITH_HEADING):
             # Don't leave a heading alone at the foot of a page, as a real report wouldn't.
             pdf.add_page()
@@ -123,11 +171,11 @@ def render_blocks(pdf: FPDF, blocks: list[dict], language: str) -> None:
             pdf.ln(4)
             pdf.set_font(family, "", 10.5)
         if "heading" in block:
-            pdf.ln(1.5)
+            pdf.ln(HEADING_BEFORE)
             pdf.set_font(family, "B", 11.5)
-            pdf.multi_cell(0, 6.5, block["heading"], new_x="LMARGIN", new_y="NEXT")
+            pdf.multi_cell(0, HEADING_LINE, block["heading"], new_x="LMARGIN", new_y="NEXT")
             pdf.set_font(family, "", 10.5)
-            pdf.ln(0.8)
+            pdf.ln(HEADING_AFTER)
         if block.get("columns") == 2:
             with pdf.text_columns(ncols=2, gutter=7, text_align=align, balance=True, line_height=1.3) as columns:
                 for text in block.get("paragraphs", []):
@@ -310,7 +358,7 @@ def build(sheet: dict, sheets: dict[str, dict]) -> bytes:
         sheet = {**sheet, "blocks": financials.quarterly_blocks(sheets[sheet["company"]], sheet)}
         kind = "pdf"
     elif kind == "annual":
-        sheet = {**sheet, "blocks": financials.annual_blocks(sheets[sheet["company"]], sheet)}
+        sheet = {**sheet, "blocks": annual_report.annual_blocks(sheets[sheet["company"]], sheet)}
         kind = "pdf"
     return BUILDERS[kind](sheet)
 
@@ -364,6 +412,8 @@ def check(sheet: dict, data: bytes) -> dict:
             found = find_pages(clause, pages)
             if found is None or found[0] == found[1]:
                 raise AssertionError(f"{name}: clause did not cross a page break: {clause[:50]}")
+            if largest_gap(data, found[0]) > MAX_GAP:
+                raise AssertionError(f"{name}: blank space on page {found[0]} before a clause: {clause[:50]}")
             entry.setdefault("cross_page_clauses", []).append(
                 {"starts": clause[:60], "page_start": found[0], "page_end": found[1]}
             )
@@ -374,6 +424,20 @@ def check(sheet: dict, data: bytes) -> dict:
     if "min_pages" in sheet and entry["pages"] < sheet["min_pages"]:
         raise AssertionError(f"{name}: only {entry['pages']} pages, wanted {sheet['min_pages']}+")
     return entry
+
+
+MAX_GAP = 12  # mm: more empty space than this between two pieces of text looks like a hole
+
+
+def largest_gap(data: bytes, page_number: int) -> float:
+    """The largest empty vertical space, in mm, between two text blocks on a page,
+    leaving out the footer."""
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        page = pdf[page_number - 1]
+        footer_top = page.rect.height - 15 * 72 / 25.4
+        boxes = sorted(b[:4] for b in page.get_text("blocks") if b[1] < footer_top)
+    gaps = [boxes[i + 1][1] - max(b[3] for b in boxes[: i + 1]) for i in range(len(boxes) - 1)]
+    return max(gaps, default=0) * 25.4 / 72
 
 
 def decrypted_text(data: bytes, password: str) -> str:

@@ -270,6 +270,8 @@ The project starts in a new, empty repository.
 - [x] `extract.py`: join words split by a hyphen at a line end (not for Devanagari)
 - [x] Tables: detect with PyMuPDF `find_tables()`, write as rows with the header row, repeat the header in each chunk a table is split across
 - [x] Headings: detect from font size and bold, for English, Hindi and Marathi
+- [x] Test documents: annual report as mostly text (yearly figures = sum of Q1–Q4), business plan and market research 10–15 pages, natural text before cross-page clauses
+- [x] Regenerate `eval/questions.jsonl` and rerun the extract + chunk report
 
 **Done when:** you upload a 100-page PDF, ask a question whose answer is on page 80, and get it with a correct page citation.
 

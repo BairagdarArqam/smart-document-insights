@@ -1,9 +1,11 @@
 # Fictional test document. The firm, survey and figures are made up.
+# City figures are weighted to the all-city totals (2,400 interviews, 28% planning an EV).
 
 id: biz_market_research
 section: business
 language: en
 filename: market_research_ev_two_wheelers.pdf
+min_pages: 10
 
 blocks:
   - title: Electric Two-Wheeler Adoption in Tier-2 Cities of Maharashtra
@@ -12,6 +14,18 @@ blocks:
         Market research report prepared by Sahyadri Insights Research Private Limited for
         Vegavaan Motors Private Limited. Fieldwork: November to December 2025. Report date:
         20th January, 2026.
+      - >-
+        Contents: 1. Key Findings; 2. Background and Objectives; 3. Method; 4. The
+        Market Today; 5. Who Is Buying; 6. City Profiles; 7. Owners' Experience; 8.
+        Features Buyers Want; 9. Barriers to Buying; 10. Price and Financing; 11.
+        Charging and Service; 12. Brand Perception; 13. Buyer Segments; 14. Where
+        Buyers Look for Information; 15. Changes Since 2024; 16. Recommendations;
+        Appendix A: Sample Profile; Appendix B: Questionnaire; Appendix C:
+        Definitions; Appendix D: Results by City.
+      - >-
+        This report is confidential to Vegavaan Motors Private Limited. Percentages are of
+        weighted responses and may not add to 100 because of rounding or because more than one
+        answer was allowed.
 
   - heading: 1. Key Findings
     paragraphs:
@@ -25,8 +39,31 @@ blocks:
         Buyers expect a real-world range of at least 110 km per charge and are willing to
         pay up to ₹1,15,000 on-road for a scooter that meets it. Only 9% would pay more than
         ₹1,30,000.
+      - >-
+        Interest is spreading beyond early adopters. Women aged 18 to 34, households with
+        rooftop solar, and commuters who ride 20 to 40 km a day are now the groups most likely
+        to buy electric. Home charging is the norm, but apartment dwellers face a real
+        obstacle in getting permission for charging points.
+      - >-
+        For Vegavaan, the opportunity is largest in Nashik and Kolhapur, where it is already
+        known, and the main gap is service: buyers rank a nearby service centre above almost
+        everything except range and price.
 
-  - heading: 2. Method
+  - heading: 2. Background and Objectives
+    paragraphs:
+      - >-
+        Vegavaan Motors sells electric scooters through eleven showrooms in western
+        Maharashtra and plans to launch a new model in the second half of 2026. It asked us to
+        measure how many two-wheeler buyers in four tier-2 cities are likely to choose an
+        electric model, what stops the others, what range and price buyers expect, how they
+        plan to charge and service their vehicles, and how Vegavaan is seen against other
+        brands.
+      - >-
+        This is the second wave of a study first carried out in November 2024 in the same four
+        cities with the same method, so the results can be compared over time. Where a figure
+        is compared with 2024, the question was asked in exactly the same words in both years.
+
+  - heading: 3. Method
     paragraphs:
       - >-
         Face-to-face interviews were conducted at homes, markets and dealer showrooms by
@@ -42,9 +79,94 @@ blocks:
         - [Solapur, 600, 24, 4]
         - [Amravati, 580, 27, 5]
         - [All four cities, "2,400", 28, 6]
+  - paragraphs:
+      - >-
+        Who was interviewed. Respondents were adults aged 18 to 60 who either own a
+        two-wheeler or plan to buy one within the next two years. Planned buyers make up 1,520
+        of the 2,400 respondents; the rest own a two-wheeler but have no plan to replace it
+        soon, and were asked only the questions on awareness and brand perception.
+      - >-
+        Fieldwork and quality control. Forty interviewers, all with at least two years of
+        experience, were briefed for two days before fieldwork began. Interviews took about 22
+        minutes and were recorded on tablets, which logged the time and location of each
+        interview. Supervisors called back 15% of respondents to confirm that the interview had
+        taken place, and 31 interviews that failed these checks were replaced.
+      - >-
+        Weighting. Results were weighted by age, gender and city to the population of adults in
+        two-wheeler-owning households, using the census and the latest vehicle registration
+        figures. Showroom interviews were given a lower weight, so that people already shopping
+        for a vehicle do not count for more than their share.
 
-  - heading: 3. Who Is Buying
+  - heading: 4. The Market Today
+    paragraphs:
+      - >-
+        About 2.1 lakh two-wheelers were registered in the four cities in the twelve months to
+        October 2025, of which about 7.8% were electric, up from 4.6% a year earlier. Nashik
+        had the highest electric share, at 9.4%, and Solapur the lowest, at 5.9%. Scooters made
+        up 38% of all two-wheeler registrations but 91% of electric ones, because electric
+        motorcycles are still few and expensive.
+    table:
+      header: [City, Two-wheelers registered, Of which electric, Electric share (%)]
+      rows:
+        - [Nashik, "64,800", "6,090", "9.4"]
+        - [Kolhapur, "48,300", "3,860", "8.0"]
+        - [Solapur, "52,100", "3,070", "5.9"]
+        - [Amravati, "44,600", "3,300", "7.4"]
+        - [All four cities, "2,09,800", "16,320", "7.8"]
+  - paragraphs:
+      - >-
+        Prices of electric scooters have fallen over the year as the cost of batteries has
+        come down and new models have been launched. The median on-road price of the electric
+        scooters on sale in the four cities was about ₹1,18,000 in December 2025, against
+        ₹1,29,000 a year earlier. Petrol scooters of similar size cost about ₹95,000 on-road.
+      - >-
+        Most electric scooters on sale claim a range of 100 to 150 km, but owners in our survey
+        reported real-world ranges about a quarter lower than claimed, especially in summer and
+        on hilly roads. This gap between claimed and actual range shapes how buyers judge new
+        models, and is one reason they now ask for a certified real-world figure.
+
+  - paragraphs:
+      - >-
+        The table below lists the electric scooter models most often named by respondents who
+        plan to buy one, with their makers' claimed range and typical on-road price in the four
+        cities in December 2025. Model names are replaced by letters, as agreed with the client.
+    table:
+      header: [Model, Claimed range (km), Typical on-road price (₹), Named by planned EV buyers (%)]
+      rows:
+        - [Model A (established petrol brand), "113", "1,21,000", "34"]
+        - [Model B (electric-only brand), "151", "1,39,000", "27"]
+        - [Model C (established petrol brand), "104", "1,09,000", "22"]
+        - [Model D (Vegavaan), "118", "1,12,000", "11"]
+        - [Model E (electric-only brand), "95", "92,000", "9"]
+        - [Other models, "-", "-", "14"]
+  - paragraphs:
+      - >-
+        Government support remains important to prices. The central subsidy for electric
+        two-wheelers was reduced during 2025, but the state's exemption from road tax and
+        registration fees continued, and buyers in all four cities still pay noticeably less on
+        the road than the ex-showroom price would suggest. Several buyers told us they were
+        hurrying to buy before any further cut in support.
+      - >-
+        Showroom networks are growing fast but unevenly. Across the four cities there were 61
+        showrooms selling electric two-wheelers in December 2025, against 38 a year earlier,
+        but only 17 of them had a workshop able to repair batteries and motors on site. The rest
+        send vehicles to workshops in Pune or Aurangabad, which is why repair waits are long.
+
+  - heading: 5. Who Is Buying
     cross_page_break: true
+    lead_in:
+      - "Dealers in all four cities told our interviewers that walk-in enquiries for electric models rose sharply after the price cuts in August."
+      - "Second-hand electric scooters are still rare, and their resale prices are hard to judge because buyers worry about the age of the battery."
+      - "Petrol scooter makers have responded with longer warranties and cheaper finance, which keeps many undecided buyers with petrol for now."
+      - "Two of the four cities, Nashik and Kolhapur, now have public charging points at most large petrol pumps on the main roads."
+      - "Delivery companies have begun renting electric scooters to their riders by the week, which has made the vehicles a familiar sight."
+      - "In all four cities, the local electricity company now offers a separate meter for charging, although few owners have asked for one."
+      - "Fuel prices stayed high through the year, and owners who switched told us the saving on petrol was the first thing they noticed."
+      - "Banks and finance companies now offer loans for electric scooters on the same terms as for petrol ones, which was not the case two years ago."
+      - "The state government's road tax exemption for electric vehicles continued through the year, saving buyers about ₹8,000 on a typical scooter."
+      - "Several colleges in Nashik and Kolhapur have allowed students to charge scooters in their parking areas, which has raised interest among students."
+      - "Showroom staff say buyers now arrive having watched online reviews, and ask detailed questions about battery chemistry and warranty terms."
+      - "Overall, the market has moved from early adopters towards ordinary commuters, and the next sections look at who those buyers are."
     paragraphs:
       - >-
         Interest in electric scooters is highest among women aged 18 to 34 (36%) and among
@@ -53,24 +175,227 @@ blocks:
         fuel savings are large but their range needs are still well within today's
         scooters. Those riding over 60 km a day, mostly sales staff and delivery riders, are
         the least interested (14%).
+      - >-
+        Income matters less than we expected. Interest rises with household income, but only
+        from 24% in households earning under ₹40,000 a month to 33% in those earning over ₹1
+        lakh, and many lower-income buyers see an electric scooter as a way to cut their
+        monthly costs. Interest is higher among those buying their first two-wheeler (31%) than
+        among those replacing one (26%).
+    table:
+      header: [Group of planned buyers, Planning an EV (%)]
+      rows:
+        - [Women aged 18 to 34, "36"]
+        - [Men aged 18 to 34, "29"]
+        - [Aged 35 to 60, "22"]
+        - [Households with rooftop solar, "44"]
+        - [Ride 20 to 40 km a day, "37"]
+        - [Ride over 60 km a day, "14"]
+        - [First-time buyers, "31"]
 
-  - heading: 4. Charging and Service
+  - heading: 6. City Profiles
+    paragraphs:
+      - >-
+        Nashik. Nashik has the most developed electric market of the four cities, with 31% of
+        planned buyers intending to go electric and 7% of respondents already owning an
+        electric two-wheeler. The city has good public charging along the Mumbai-Agra highway
+        and in the industrial areas of Satpur and Ambad, and four brands have their own service
+        centres. Vegavaan has two showrooms here and is better known than in any other city.
+      - >-
+        Kolhapur. Interest in Kolhapur (29%) is driven by families and by women commuters, many
+        of whom work in the city's textile and foundry businesses. Hilly roads to the west of
+        the city worry buyers about range, and the most common question to dealers is how far a
+        scooter will go on the ghat roads. Rooftop solar is more common here than in the other
+        cities, and owners with solar are the most satisfied with their electric scooters.
+      - >-
+        Solapur. Solapur is the least developed market (24% planning an EV, 4% already owning
+        one). Summer temperatures above 42°C worry buyers about battery life, and there are
+        only two brand service centres in the city. Buyers here are the most price-sensitive,
+        and the share who would pay more than ₹1,15,000 is the lowest of the four cities.
+      - >-
+        Amravati. Amravati (27%) has a young population and a large number of students, who
+        make up a third of planned electric buyers. Few housing societies have charging points,
+        but most students and families live in independent houses where charging at home is
+        easy. No brand yet has a full service centre in the city, and buyers named this as
+        their main worry after range.
+
+  - heading: 7. Owners' Experience
+    paragraphs:
+      - >-
+        We interviewed 144 people who already own an electric two-wheeler. Most are satisfied:
+        78% would recommend an electric two-wheeler to a friend, and 71% would buy electric
+        again. Owners like the low running cost, the quiet ride and not having to visit a petrol
+        pump. Their complaints are about service, the real-world range in summer, and the time
+        it takes to charge from empty, which averages four and a half hours at home.
+    table:
+      header: [Owners' rating, Satisfied or very satisfied (%)]
+      rows:
+        - [Running cost, "91"]
+        - [Ride and comfort, "82"]
+        - [Real-world range, "58"]
+        - [Charging time, "49"]
+        - [After-sales service, "44"]
+        - [Overall, "76"]
+  - paragraphs:
+      - >-
+        The real-world range owners report is on average 24% below the range claimed by the
+        maker, and the gap is larger in summer and for riders who carry a passenger. Owners who
+        were told the real-world range by the dealer before buying were much more satisfied
+        than those who learned it later, which suggests that honest range figures help sales.
+
+  - heading: 8. Features Buyers Want
+    paragraphs:
+      - >-
+        Planned electric buyers were asked how important each of twelve features is when
+        choosing a scooter. Range and price come first, as expected, but a nearby service centre
+        ranks above fast charging and app features, and a removable battery, which can be
+        carried indoors to charge, matters a great deal to apartment dwellers.
+    table:
+      header: [Feature, Very important (%)]
+      rows:
+        - [Real-world range of at least 110 km, "81"]
+        - [On-road price under ₹1,15,000, "76"]
+        - [Service centre within 5 km, "69"]
+        - [Battery warranty of 5 years or more, "58"]
+        - [Removable battery, "47"]
+        - [Under-seat storage for a helmet, "44"]
+        - [Fast charging in under one hour, "36"]
+        - [Mobile app and connected features, "22"]
+
+  - heading: 9. Barriers to Buying
+    paragraphs:
+      - >-
+        Planned buyers who are not considering an electric two-wheeler were asked what stops
+        them; they could give more than one reason. Range anxiety is still the most common
+        reason, but it has fallen from 61% in 2024, while worries about service have risen as
+        more people know owners who have had to wait for repairs.
+    table:
+      header: [Reason for not considering an EV, 2025 (%), 2024 (%)]
+      rows:
+        - [Not enough range for my needs, "54", "61"]
+        - [Battery replacement is expensive, "41", "44"]
+        - [No service centre nearby, "33", "26"]
+        - [Price is too high, "31", "38"]
+        - [Nowhere to charge at home, "22", "24"]
+        - [Worried about fire or safety, "18", "21"]
+        - [Resale value is uncertain, "16", "12"]
+  - paragraphs:
+      - >-
+        Fear of battery fires, widely reported two years ago, has faded but not disappeared,
+        and is highest among buyers aged 35 to 60. The worry about resale value is new, and
+        comes mainly from buyers who plan to sell their vehicle within three years.
+
+  - heading: 10. Price and Financing
+    paragraphs:
+      - >-
+        Planned electric buyers were shown descriptions of scooters at different prices and
+        ranges and asked which they would buy. The results show a clear ceiling: demand falls
+        slowly up to ₹1,15,000 on-road and then sharply. At ₹1,15,000, 62% of planned electric
+        buyers would consider a scooter with a real-world range of 110 km; at ₹1,30,000 the
+        figure is 24%, and only 9% would pay more than that.
+    table:
+      header: [On-road price, Would consider at 110 km range (%)]
+      rows:
+        - ["₹95,000", "88"]
+        - ["₹1,05,000", "77"]
+        - ["₹1,15,000", "62"]
+        - ["₹1,30,000", "24"]
+        - [Over ₹1,30,000, "9"]
+  - paragraphs:
+      - >-
+        Financing is important: 57% of planned electric buyers expect to take a loan, and most
+        want a monthly instalment under ₹3,500. A battery subscription, where the buyer pays a
+        lower price for the scooter and a monthly fee for the battery, appealed to 23%, mostly
+        to those worried about the cost of replacing the battery.
+      - >-
+        Running costs are a strong argument for electric scooters. Owners in our survey spend
+        an average of ₹420 a month on charging, against about ₹2,300 a month on petrol for a
+        similar distance. When this saving was explained to planned buyers who were not
+        considering an electric model, 18% of them said they would reconsider.
+
+  - heading: 11. Charging and Service
     paragraphs:
       - >-
         83% of likely buyers plan to charge at home. However, 37% of those living in
         apartments say their society has not allowed charging points in the parking area,
         or they have not asked. Respondents rated "a service centre within 5 km" as more
         important than fast charging on highways.
+      - >-
+        Among current owners, the average wait for a repair at a brand service centre was four
+        days, and 29% had waited more than a week at least once. Owners who had waited a week
+        or more were half as likely to recommend their brand to a friend. Roadside assistance
+        and a replacement vehicle during long repairs were the two services owners most wanted.
+      - >-
+        Public charging is used mainly on longer trips. Only 11% of owners use a public charger
+        at least once a week, and most of them live in apartments without charging at home.
 
-  - heading: 5. Brand Perception
+  - heading: 12. Brand Perception
     paragraphs:
       - >-
         Established petrol scooter brands are trusted most for reliability, while new
         electric-only brands lead on technology and app features. Vegavaan is known to 19%
         of respondents unprompted and 46% when shown the logo, mostly in Nashik and Kolhapur
         where it has showrooms.
+      - >-
+        Among those who know Vegavaan, it is rated well for design and value for money, and
+        less well for service and for how long the company will be around. Owners of Vegavaan
+        scooters rate the product highly (an average of 4.2 out of 5) but the service network
+        poorly (3.1 out of 5).
+    table:
+      header: [City, Know Vegavaan unprompted (%), Know Vegavaan when shown the logo (%)]
+      rows:
+        - [Nashik, "31", "63"]
+        - [Kolhapur, "24", "55"]
+        - [Solapur, "11", "33"]
+        - [Amravati, "9", "31"]
+        - [All four cities, "19", "46"]
 
-  - heading: 6. Recommendations
+  - heading: 13. Buyer Segments
+    paragraphs:
+      - >-
+        Using their answers on commuting, budget, charging and attitudes, we grouped planned
+        electric buyers into four segments.
+      - >-
+        Practical commuters (34% of planned electric buyers) ride 20 to 40 km a day to work,
+        charge at home, and choose on running cost and reliability. They want a proven brand
+        and a nearby service centre more than the latest features.
+      - >-
+        Young first-time buyers (27%) are mostly students and young women buying their first
+        vehicle. They care about style, app features and a low monthly instalment, and are the
+        most open to new brands.
+      - >-
+        Family second vehicles (24%) are bought by households that already own a petrol
+        motorcycle and want a scooter for short trips in the city. They are the most
+        price-sensitive segment and the most likely to have rooftop solar.
+      - >-
+        Cautious upgraders (15%) are older buyers replacing a petrol scooter. They worry most
+        about battery life and resale value, and are most influenced by a long battery warranty.
+
+  - heading: 14. Where Buyers Look for Information
+    paragraphs:
+      - >-
+        Planned buyers use many sources, but trust the advice of people they know most.
+        Friends and family who own an electric two-wheeler were named as the most trusted source
+        by 41% of planned electric buyers, followed by online video reviews (27%), dealers (14%)
+        and advertising (6%). Test rides matter: 64% said they would not buy without one, and
+        half of those want to ride for at least a day rather than around the block.
+      - >-
+        Younger buyers rely more on online reviews and social media, while buyers over 35 rely
+        more on dealers and on mechanics they already know. Local newspapers and radio still
+        reach older buyers in Solapur and Amravati.
+
+  - heading: 15. Changes Since 2024
+    paragraphs:
+      - >-
+        Compared with our first survey in November 2024, interest in electric two-wheelers has
+        risen in all four cities, most of all in Kolhapur (from 16% to 29%) and Amravati (from
+        15% to 27%). The price buyers are willing to pay has risen a little, from ₹1,08,000 to
+        ₹1,15,000, while the range they expect has stayed about the same. Concerns about
+        range and price have fallen, but concerns about service and resale value have grown.
+      - >-
+        Awareness of Vegavaan has risen from 13% to 19% unprompted, almost all of the increase
+        coming from Nashik and Kolhapur, where it opened showrooms during the year.
+
+  - heading: 16. Recommendations
     paragraphs:
       - >-
         (1) Launch a model with a certified real-world range of 110 to 120 km at an on-road
@@ -78,6 +403,127 @@ blocks:
         km, which 58% said would make them more likely to buy. (3) Open service points in
         Solapur and Amravati before expanding showrooms there. (4) Work with housing
         societies to install shared charging points, starting with 50 societies in Nashik.
+      - >-
+        We also suggest that Vegavaan show the monthly running cost next to the price in its
+        advertising, since the saving persuades a fifth of undecided buyers, and that it offer
+        a loan with an instalment under ₹3,500 a month through a partner bank.
+
+  - heading: 17. Implications for the Launch Plan
+    paragraphs:
+      - >-
+        Taken together, the findings suggest that Vegavaan's new model should be launched first
+        in Nashik and Kolhapur, where the brand is known, interest is highest and charging is
+        easiest. Launching in Solapur and Amravati should wait until service points are open
+        there, since a weak service record would undo the brand's good reputation for design.
+      - >-
+        The best target segments for the launch are practical commuters and young first-time
+        buyers, who together make up 61% of planned electric buyers. Practical commuters will
+        respond to a certified real-world range, a long battery warranty and a nearby service
+        centre; young buyers to style, a low monthly instalment and online reviews.
+      - >-
+        Timing matters. Most planned buyers expect to buy around Dussehra and Diwali, and 38%
+        named the festival season as when they would buy. A launch in July or August 2026 would
+        give time for test rides, reviews and word of mouth to build before the season.
+
+  - heading: 18. Limitations of the Study
+    paragraphs:
+      - >-
+        Like any survey, this one has limits. Respondents say what they plan to do, and not
+        everyone who plans to buy an electric two-wheeler will do so; in our experience, about
+        half to two-thirds of stated intentions turn into purchases within two years. The four
+        cities were chosen by the client and do not represent all tier-2 cities in Maharashtra.
+      - >-
+        Showroom interviews may include people who are more interested in buying than average;
+        we reduced this by weighting, but cannot remove it entirely. Prices and models change
+        quickly in this market, so the price findings describe December 2025 and should be
+        checked again before the launch price is fixed.
+
+  - heading: "Appendix A: Sample Profile"
+    table:
+      header: [Group, Share of the weighted sample (%)]
+      rows:
+        - [Women, "44"]
+        - [Men, "56"]
+        - [Aged 18 to 24, "21"]
+        - [Aged 25 to 34, "29"]
+        - [Aged 35 to 44, "24"]
+        - [Aged 45 to 60, "26"]
+        - [Salaried employees, "38"]
+        - [Self-employed and business owners, "27"]
+        - [Students, "17"]
+        - [Homemakers and others, "18"]
+
+  - heading: "Appendix B: Questionnaire"
+    paragraphs:
+      - >-
+        The main questions, in the order they were asked, were: Q1. Which two-wheelers does your
+        household own? Q2. Do you plan to buy a two-wheeler in the next two years? Q3. Will it
+        be a scooter or a motorcycle? Q4. Will it be petrol or electric? Q5. How many kilometres
+        do you ride on a typical day? Q6. Where would you charge an electric two-wheeler?
+        Q7. What, if anything, stops you from considering an electric two-wheeler? Q8. What is
+        the highest on-road price you would pay? Q9. Would you take a loan, and what monthly
+        instalment could you afford? Q10. How important is each of these features? Q11. Which
+        brands of electric two-wheeler have you heard of? Q12. How would you rate each brand you
+        know on reliability, technology, service and value?
+      - >-
+        Questions for current owners of electric two-wheelers covered the real-world range they
+        get, how much they spend on charging, their experience of service and repairs, and
+        whether they would recommend their brand. All questions were asked in Marathi or Hindi,
+        as the respondent preferred.
+
+  - heading: "Appendix C: Definitions"
+    paragraphs:
+      - >-
+        Planned buyer: a respondent who plans to buy a two-wheeler within two years. Real-world
+        range: the distance an owner says the vehicle travels on a full charge in normal use.
+        On-road price: the price including registration, insurance and accessories, after any
+        subsidy. Tier-2 city: a city with a population of roughly 5 lakh to 20 lakh. Margin of
+        error: the range within which the true figure is expected to lie, 95 times out of 100.
+
+  - heading: "Appendix D: Results by City"
+    paragraphs:
+      - >-
+        The table below gives the main results for each city. City results have a margin of
+        error of about plus or minus 4 percentage points.
+    table:
+      header: [Result, Nashik (%), Kolhapur (%), Solapur (%), Amravati (%)]
+      rows:
+        - [Planning an EV, "31", "29", "24", "27"]
+        - [Planning an EV in 2024, "21", "16", "14", "15"]
+        - [Would pay up to ₹1,15,000, "64", "63", "58", "61"]
+        - [Plan to charge at home, "81", "84", "82", "86"]
+        - [Range anxiety among non-considerers, "49", "58", "55", "54"]
+        - [No service centre nearby among non-considerers, "24", "29", "41", "40"]
+        - [Know Vegavaan unprompted, "31", "24", "11", "9"]
+
+  - heading: "Appendix E: Results by Segment"
+    paragraphs:
+      - >-
+        The table gives the main results for each of the four buyer segments described in
+        section 13. Figures are percentages of planned electric buyers in each segment.
+    table:
+      header: [Result, Practical commuters (%), Young first-time buyers (%), Family second vehicles (%), Cautious upgraders (%)]
+      rows:
+        - [Would pay up to ₹1,15,000, "66", "59", "54", "73"]
+        - [Expect to take a loan, "52", "71", "48", "39"]
+        - [Plan to charge at home, "88", "74", "91", "86"]
+        - [Battery warranty very important, "61", "43", "55", "82"]
+        - [Service centre within 5 km very important, "78", "51", "70", "77"]
+        - [Would consider Vegavaan, "41", "47", "36", "28"]
+
+  - heading: "Appendix F: About Sahyadri Insights"
+    paragraphs:
+      - >-
+        Sahyadri Insights Research Private Limited is a market research firm based in Pune that
+        specialises in consumer research in the smaller cities and towns of Maharashtra, Goa and
+        Karnataka. It carries out face-to-face, telephone and online surveys in Marathi, Hindi,
+        Kannada, Konkani and English, and follows the code of conduct of the market research
+        industry body. This study was led by the firm's mobility research team; fieldwork was
+        managed from its offices in Nashik and Kolhapur.
+      - >-
+        All personal data collected during the survey is held securely by Sahyadri Insights and
+        is not shared with the client. Respondents agreed to take part on the understanding that
+        their answers would be reported only in combination with those of others.
 
 facts:
   ev_share: 28% of planned buyers say their next two-wheeler will be electric
@@ -86,17 +532,18 @@ facts:
   warranty: battery warranty of at least 5 years or 60,000 km
   sample: We surveyed 2,400 adults
   nashik: "Nashik | 640 | 31 | 7"
+  solapur_heat: Summer temperatures above 42°C worry buyers about battery life
 
 questions:
   - question: What share of planned buyers intend to buy an electric two-wheeler?
     answer: 28%, up from 17% in 2024.
     facts: [ev_share]
-  - question: What is the main barrier to buying an electric scooter?
-    answer: Range anxiety, named by 54% of those not considering one.
-    facts: [range_anxiety]
-  - question: Which city had the highest interest in EVs?
-    answer: Nashik, with 31% planning an EV.
-    facts: [nashik]
+  - question: Why are buyers in Solapur hesitant about electric scooters?
+    answer: Summer temperatures above 42°C worry them about battery life, and there are only two brand service centres in the city.
+    facts: [solapur_heat]
+  - question: What battery warranty does the report recommend Vegavaan offer?
+    answer: At least 5 years or 60,000 km, which 58% said would make them more likely to buy.
+    facts: [warranty]
   - question: What is Vegavaan's market share in Pune?
     answer: null
     facts: []

@@ -63,6 +63,13 @@ blocks:
 
   - heading: 4. Obligations of the Receiving Party
     cross_page_break: true
+    lead_in:
+      - "The burden of showing that any of these exclusions applies shall lie on the Receiving Party."
+      - "Information shall not fall within an exclusion merely because a part of it is public or known to the Receiving Party."
+      - "A combination of items of information shall not be excluded only because each item, taken alone, is public."
+      - "Where only part of a document falls within an exclusion, the rest of the document remains Confidential Information."
+      - "The Receiving Party shall tell the Disclosing Party in writing before relying on any exclusion for information marked as confidential."
+      - "The exclusions do not allow either Party to disclose the existence or terms of the discussions between the Parties."
     paragraphs:
       - >-
         The Receiving Party shall (a) use the Confidential Information only for the

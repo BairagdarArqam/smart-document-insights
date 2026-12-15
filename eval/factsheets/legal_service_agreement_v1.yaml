@@ -63,13 +63,22 @@ blocks:
 
   - heading: 5. Service Credits
     cross_page_break: true
+    lead_in:
+      - "Every incident shall be logged on the help desk portal, which shall record the time it was reported, responded to and resolved."
+      - "The priority of an incident shall be set by the Client's IT coordinator, and may be changed only with the coordinator's agreement."
+      - "The clock shall stop while the Service Provider is waiting for the Client to give access, information or a decision."
+      - "The Service Provider shall send the Client a monthly report of all incidents, the times achieved and the reasons for any delay."
+      - "The Parties shall meet once a quarter to review the reports and agree on actions to prevent repeated incidents."
+      - "Planned maintenance agreed in writing with the Client at least three days in advance shall not count as an incident."
     paragraphs:
       - >-
         If the Service Provider misses the resolution time for more than 2 P1 incidents in
         a calendar month, the Client shall be entitled to a service credit of 5% of that
         month's fee for each further missed P1 incident, up to a maximum of 20% of the
         monthly fee. Service credits shall be adjusted in the next invoice and are the
-        Client's sole financial remedy for missed service levels.
+        Client's sole financial remedy for missed service levels. The Service Provider shall
+        show each service credit as a separate line on the invoice, with the incident numbers
+        to which it relates.
 
   - heading: 6. Term
     paragraphs:

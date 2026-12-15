@@ -111,10 +111,23 @@ blocks:
         Licensee shall not carry on any commercial activity from the said Premises and
         shall not keep any pets without the prior written consent of the Licensor.
 
-  # make_docs.py starts this clause two lines above the bottom margin, so it runs onto
-  # the next page. The deposit-refund answer then has a two-page range.
+  # make_docs.py adds just enough lead_in sentences (read as the end of clause 8) that
+  # this clause starts near the foot of a page and runs onto the next one.
   - heading: 9. Refund of Security Deposit
     cross_page_break: true
+    lead_in:
+      - "The Licensee shall not store any inflammable or hazardous material in the said Premises, other than cooking gas cylinders in normal household quantities."
+      - "The Licensee shall follow the bye-laws and rules of the society, including the rules on parking, the use of the lift and the disposal of garbage."
+      - "Guests of the Licensee may stay in the said Premises for not more than fifteen days at a time, after the names of the guests are given to the society office."
+      - "The Licensee shall not make any structural change or addition to the said Premises, and shall not drill holes in the outer walls or the kitchen tiles."
+      - "Pictures and curtain rods may be fixed on the inner walls, provided the holes are filled and painted over before the Premises are handed back."
+      - "The Licensee shall keep the said Premises clean and in good condition, and shall allow the society's staff to enter for urgent repairs to common pipes."
+      - "The Licensee shall not cause any nuisance or annoyance to the neighbours, and shall keep the volume of music and television low after 10 p.m."
+      - "The Licensee shall not put up any sign board or name plate on the outer door other than the Licensee's own name."
+      - "The Licensee shall inform the Licensor in writing of any leakage, crack or damage within seven days of noticing it."
+      - "The Licensee shall not park more than one car and one two-wheeler in the space allotted to the said Premises."
+      - "The Licensee shall not use the said Premises for any illegal or immoral purpose."
+      - "The Licensee shall ensure that every person staying in the said Premises observes the terms of this clause."
     paragraphs:
       - >-
         On the expiry or earlier termination of this licence, the Licensee shall hand over

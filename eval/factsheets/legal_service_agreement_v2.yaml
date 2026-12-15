@@ -64,7 +64,6 @@ blocks:
         - [P4, Request for new user account or software install, 2 business days, 5 business days]
 
   - heading: 5. Service Credits
-    cross_page_break: true
     paragraphs:
       - >-
         If the Service Provider misses the resolution time for more than 2 P1 incidents in

@@ -55,7 +55,6 @@ blocks:
         a margin of 25% on stocks and 40% on receivables up to 90 days old shall apply.
 
   - heading: 4. Security
-    cross_page_break: true
     paragraphs:
       - >-
         Primary security: hypothecation of the machinery financed from the term loan, and

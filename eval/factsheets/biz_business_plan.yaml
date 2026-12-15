@@ -1,9 +1,11 @@
 # Fictional test document. The company, people and figures are made up.
+# Every table adds up: the twelve months of year one sum to the Year 1 column.
 
 id: biz_business_plan
 section: business
 language: en
 filename: business_plan_chaiwala_cloud_kitchen.pdf
+min_pages: 10
 
 blocks:
   - title: "Business Plan: Kulhad Kitchen"
@@ -11,6 +13,20 @@ blocks:
       - >-
         A cloud kitchen for regional breakfast and tea in Nagpur. Prepared by the founders,
         Aditi Rangari and Saurabh Wankhede, for discussion with investors. April 2026.
+      - >-
+        Contents: 1. Executive Summary; 2. The Founders and the Team; 3. The Problem
+        and the Opportunity; 4. The Nagpur Market; 5. Our Customers; 6. Competition;
+        7. Locations; 8. Products and Pricing; 9. Kitchen Operations; 10. Suppliers
+        and Food Safety; 11. Sustainability; 12. Staffing and Training; 13. Technology
+        and Ordering; 14. Customer Service; 15. Marketing and Launch Plan; 16. Unit
+        Economics; 17. Financial Projections; 18. Legal and Compliance; 19. Funding
+        and Use of Funds; 20. Milestones; 21. Expansion Plan; 22. Risks; Appendix A:
+        Survey Results; Appendix B: Kitchen Equipment; Appendix C: Trial Results;
+        Appendix D: Key Assumptions.
+      - >-
+        This plan is confidential and is shared only with investors who have been invited to
+        discuss it with the founders. The projections are our best estimates and are not a
+        promise of future results.
 
   - heading: 1. Executive Summary
     paragraphs:
@@ -23,8 +39,42 @@ blocks:
       - >-
         We expect revenue of ₹1.42 crore in year one and ₹4.10 crore in year three, and plan
         to reach monthly operating break-even in month 14.
+      - >-
+        Breakfast is the one meal of the day that delivery apps in Nagpur serve badly. Most
+        kitchens on the apps open at eleven, and the few that open earlier sell sandwiches and
+        packaged snacks. We tested demand for six weeks in January and February 2026 with a
+        trial menu cooked in a rented catering kitchen, and took 3,180 orders, of which 46%
+        came from customers who had ordered before. The average order was ₹136.
+      - >-
+        Our advantage is focus. We will cook only a short menu of Vidarbha and Maharashtrian
+        breakfast dishes that travel well, from small kitchens placed within four kilometres
+        of the hostels and offices we serve, and we will be ready to deliver from 6:30 a.m.,
+        when the larger kitchens are still closed.
 
-  - heading: 2. The Problem and the Opportunity
+  - heading: 2. The Founders and the Team
+    paragraphs:
+      - >-
+        Aditi Rangari (31) is a hotel management graduate who spent seven years in the kitchens
+        of two hotel chains in Pune and Hyderabad, the last three as a sous chef in charge of
+        breakfast service for a 220-room hotel. Aditi grew up in Nagpur and designed our menu,
+        our recipes and our kitchen layout.
+      - >-
+        Saurabh Wankhede (33) is an engineer who worked for six years in operations at a food
+        delivery company, where he managed the onboarding of restaurant partners in four
+        cities in Maharashtra. Saurabh understands how the delivery apps rank kitchens and what
+        makes a kitchen reliable in their eyes, and is responsible for operations, technology
+        and finance.
+      - >-
+        Our two advisers are the owner of a well-known sweet shop chain in Nagpur, who advises
+        us on sourcing and local tastes, and a chartered accountant who has worked with several
+        food start-ups and who will prepare our monthly accounts until we hire a finance
+        manager in year two.
+      - >-
+        Each kitchen will have a head cook and six staff. At the company level we will hire a
+        marketing executive before launch, a customer support executive in month 3, and a
+        kitchen operations manager when the second kitchen opens in month 10.
+
+  - heading: 3. The Problem and the Opportunity
     paragraphs:
       - >-
         Nagpur has over 1.2 lakh students and young professionals living away from home.
@@ -33,8 +83,101 @@ blocks:
         survey of 410 hostel residents and office workers, 63% said they skip breakfast at
         least three days a week, and 71% of those said they would order a local breakfast
         under ₹120 if it arrived hot.
+      - >-
+        The reasons they gave were simple. Hostel mess breakfasts end early or are not served
+        on weekends; many paying-guest rooms have no kitchen; and office workers who leave home
+        at eight do not have time to cook. Those who do eat breakfast mostly buy it from
+        roadside stalls, which they like for the taste but not for the hygiene or the queue.
+      - >-
+        At the same time, food delivery in Nagpur has grown quickly. The two large apps now
+        deliver to most of the city, and their own figures suggest that orders in the city
+        have roughly doubled in three years. Breakfast, however, is still under 5% of their
+        orders in Nagpur, compared with about 9% in Pune, which tells us the gap is in supply
+        rather than demand.
 
-  - heading: 3. Products and Pricing
+  - heading: 4. The Nagpur Market
+    paragraphs:
+      - >-
+        We estimate the market for delivered breakfast in the areas we plan to serve from the
+        number of likely customers and how often they would order. Our first three kitchens
+        will cover Dharampeth, Ramdaspeth, Civil Lines, Sitabuldi, Shankar Nagar, Manish Nagar,
+        Pratap Nagar and the colleges along Wardha Road.
+    table:
+      header: [Area served, Likely customers, Orders a week each, Orders a month]
+      rows:
+        - [Dharampeth and Ramdaspeth, "14,500", "1.2", "75,400"]
+        - [Civil Lines and Sitabuldi, "18,200", "1.0", "78,900"]
+        - [Shankar Nagar and Pratap Nagar, "11,800", "0.9", "46,000"]
+        - [Manish Nagar and Wardha Road colleges, "21,600", "1.1", "1,03,000"]
+        - [Total, "66,100", "1.1", "3,03,300"]
+  - paragraphs:
+      - >-
+        At an average order of ₹130 this is a market of about ₹3.9 crore a month, or ₹47 crore
+        a year, in our areas alone. We plan to win about 3% of it in year one and 9% by year
+        three. Likely customers are students in hostels and paying-guest rooms, and office
+        workers aged 21 to 35, counted from college enrolment figures and the number of
+        offices in each area.
+
+  - heading: 5. Our Customers
+    paragraphs:
+      - >-
+        Our survey and the six-week trial point to three groups of customers. Hostel and
+        paying-guest students order most often, mostly before 9 a.m., and are sensitive to
+        price; for them the poha and tea combo is the main product. Office workers order a
+        little later, between 8:30 and 10:30 a.m., often for two or three colleagues at once,
+        and spend more per order. Young families order mostly at weekends, when they want a
+        traditional breakfast without cooking it, and favour thalipeeth and sabudana khichdi.
+      - >-
+        All three groups told us the same three things matter most: that the food arrives hot,
+        that it tastes like home, and that the price stays under about ₹120 a person. Clay
+        kulhads were popular in the trial: 38% of customers who wrote a review mentioned them.
+    table:
+      header: [Customer group, Share of trial orders (%), Average order (₹), Orders a month each]
+      rows:
+        - [Hostel and paying-guest students, "48", "104", "6.1"]
+        - [Office workers, "37", "168", "4.3"]
+        - [Young families, "15", "212", "2.2"]
+
+  - heading: 6. Competition
+    paragraphs:
+      - >-
+        No one in Nagpur yet focuses on delivered regional breakfast. Our competitors fall into
+        three groups. National café and sandwich chains are on the apps from 8 a.m. but sell
+        Western food at ₹180 to ₹260 an order. Roadside poha and tea stalls are cheap and
+        loved, but do not deliver and are not on the apps. And general cloud kitchens offer
+        some breakfast items, but open late and treat breakfast as a side line.
+      - >-
+        We expect larger brands to copy us if we succeed. Our defence is speed and local
+        knowledge: by the time a larger brand notices the gap, we plan to have three kitchens,
+        a base of loyal customers ordering directly on WhatsApp, and supply arrangements with
+        local farmers and potters that are hard to copy quickly.
+
+  - heading: 7. Locations
+    paragraphs:
+      - >-
+        A cloud kitchen does not need a shop front, so we can choose sites for rent and for
+        delivery time rather than for passing trade. Each site must be within four kilometres
+        of most of the customers it serves, so that a rider can deliver in under 25 minutes
+        during the morning rush, and must have a three-phase power supply, piped water and a
+        lane wide enough for riders' motorcycles to wait without blocking traffic.
+      - >-
+        Dharampeth is our first site because it sits between the colleges on Amravati Road, the
+        offices of Ramdaspeth and the paying-guest buildings of Shivaji Nagar, and because rents
+        in its inner lanes are about a third lower than on the main roads. We have identified a
+        ground-floor unit of 460 square feet behind the Dharampeth market, and the owner has
+        agreed in principle to a three-year lease.
+      - >-
+        Sitabuldi, our second site, will serve the offices and coaching institutes of the city
+        centre and Civil Lines. Manish Nagar, our third, will serve the new housing societies and
+        the engineering colleges along Wardha Road, where the trial showed strong weekend demand
+        from young families.
+
+  - heading: 8. Products and Pricing
+    paragraphs:
+      - >-
+        The menu has five core items, chosen because they travel well for half an hour and can
+        be cooked in batches without losing quality. Prices were tested during the trial; the
+        combo was the best seller, at 41% of orders.
     table:
       header: [Item, Price (₹), Food cost (%)]
       rows:
@@ -43,9 +186,34 @@ blocks:
         - [Thalipeeth with white butter, 109, 29]
         - [Masala tea in kulhad (200 ml), 39, 22]
         - [Breakfast combo (poha + tea), 109, 26]
+  - paragraphs:
+      - >-
+        From month 6 we will add a short evening menu of tea, kanda bhaji and sabudana vada
+        between 4 and 7 p.m., which uses the same kitchen and staff and should add about 15%
+        to revenue. Seasonal specials, such as puran poli at Holi and Gudi Padwa, will be
+        offered for a few days each year.
+      - >-
+        Food cost is kept between 26% and 31% of the price. Poha, sabudana, groundnuts and
+        flour are bought in bulk every week; milk, curd and vegetables are bought fresh every
+        morning. The packaging is designed for the journey: poha and khichdi go in paper boxes
+        with a lid that lets steam out, so the food does not go soggy, and tea goes in a sealed
+        kulhad inside a paper sleeve.
 
-  - heading: 4. Operations
+  - heading: 9. Kitchen Operations
     cross_page_break: true
+    lead_in:
+      - "Every new item is cooked for the team for a week before it goes on the menu, so that each cook makes it the same way."
+      - "Recipes are written as cards with weights and timings, and each card is pinned above the station where the dish is made."
+      - "Portions are checked with a scale at the packing table, because customers notice quickly when a box is lighter than last time."
+      - "We will review the menu every quarter, drop any item that sells fewer than fifteen portions a day, and try one new dish in its place."
+      - "Prices will be reviewed twice a year, after the wheat and groundnut harvests, when our main costs usually change."
+      - "Combo prices will always be lower than the items bought separately, because combos are what bring customers back."
+      - "During festivals we will add a sweet to the combo at no extra charge for one day, which costs little and is remembered."
+      - "Customers who order through WhatsApp will see the same prices as on the apps, so that no one feels cheated by either channel."
+      - "Feedback from every order is read the same day, and any complaint about taste or temperature goes straight to the head cook."
+      - "We expect the menu to change slowly, because regular customers want the dishes they know, cooked the same way every time."
+      - "Tea will be brewed in small batches every ten minutes during the rush, since tea left standing turns bitter within half an hour."
+      - "Sev, chutneys and lemon wedges are packed separately and added by the customer, so the poha stays crisp until it is eaten."
     paragraphs:
       - >-
         Each kitchen will be about 450 square feet, rented in a lane behind a main road to
@@ -58,16 +226,130 @@ blocks:
         Kulhads are bought from potters in Bhandara district at ₹3.20 each, and we will
         offer a ₹5 discount to customers who return clean kulhads for recycling as garden
         pots.
+      - >-
+        Cooking starts at 5:30 a.m. Poha and sabudana are soaked the night before, and the tarri
+        (the spicy gravy poured over the poha) is cooked fresh every morning in two batches. A
+        kitchen can make about 420 breakfasts between 6:30 and 11 a.m., the busiest hours, and
+        another 150 by the time it closes. Each order is packed within four minutes of being
+        received, and the dispatch supervisor checks every bag against the order before it is
+        handed to the rider.
 
-  - heading: 5. Marketing
+  - heading: 10. Suppliers and Food Safety
+    paragraphs:
+      - >-
+        Poha comes from two mills in Gondia, which we visited before choosing; groundnuts and
+        sabudana from wholesalers in the Itwari market; and milk from a dairy co-operative that
+        delivers to the kitchen at 5 a.m. Vegetables are bought every morning from the Kalamna
+        market by the head cook. Kulhads come from three potter families in Bhandara district,
+        who supply about 9,000 a week between them.
+      - >-
+        Every kitchen will be registered with the food safety authority before it opens. Staff
+        wear caps, gloves and aprons; raw and cooked food are stored separately; and fridge
+        temperatures are logged twice a day. An outside agency will audit each kitchen's
+        hygiene every month, and the score will be shown to customers on our WhatsApp line.
+        Water for cooking and tea is filtered, and the filters are changed on a fixed schedule.
+
+  - heading: 11. Sustainability
+    paragraphs:
+      - >-
+        Clay kulhads are part of our brand and also our main way to cut plastic. A kulhad is made
+        from local clay, fired by potters in Bhandara district, and breaks down into soil if
+        thrown away. Customers who return clean kulhads get ₹5 off their next order, and the
+        returned kulhads are sold to plant nurseries as small pots, which covers the cost of
+        collecting them.
+      - >-
+        Food boxes are made of paper board with a thin plant-based lining, and spoons are made of
+        wood. Kitchen waste is collected every afternoon by a composting company that supplies
+        farms near Nagpur, and unsold food that is still safe is given each day at 2 p.m. to a
+        night shelter near the railway station.
+
+  - heading: 12. Staffing and Training
+    paragraphs:
+      - >-
+        We will hire cooks who already know these dishes, mostly from small restaurants and
+        catering businesses in Nagpur, and pay them about 15% above the local rate, with a
+        monthly bonus linked to customer ratings and on-time dispatch. Every new staff member
+        spends two weeks training in the Dharampeth kitchen before working on their own.
+      - >-
+        Staff work six days a week in two shifts, from 5:30 a.m. to 1:30 p.m. and from 9 a.m.
+        to 5 p.m., so that the busy morning hours have the most people. All staff receive a
+        free breakfast and lunch, health insurance from month 4, and paid leave of 15 days a
+        year. Aditi will run a short cooking workshop for all cooks every month.
+
+  - heading: 13. Technology and Ordering
+    paragraphs:
+      - >-
+        Orders arrive from two delivery apps and from our WhatsApp ordering line, which uses a
+        simple catalogue and accepts UPI payments. All three feed a single order screen in the
+        kitchen, so cooks see one queue. We use a low-cost point-of-sale system that also keeps
+        stock, and a spreadsheet model, updated every evening, that compares each day's orders,
+        food cost and ratings with the plan.
+      - >-
+        Direct orders matter to us because they carry no commission. Customers who order on
+        WhatsApp get a free tea with every fifth order, and office groups can set up a standing
+        order for the week. We aim for direct orders to reach 30% of sales by year two.
+
+  - heading: 14. Customer Service
+    paragraphs:
+      - >-
+        Every order carries a card with our WhatsApp number, and a customer support executive
+        answers messages from 6:30 a.m. to 3:00 p.m. If an order arrives cold, late or wrong, we
+        refund or replace it without argument, and the head cook is told the same morning. We
+        will aim to keep our rating on both apps at 4.4 or higher, and will read every review.
+      - >-
+        Regular customers will be invited to a tasting morning every quarter, where they can try
+        new dishes before they go on the menu and tell us what they think. In the trial, these
+        mornings produced our best ideas, including the sev and lemon packed separately.
+
+  - heading: 15. Marketing and Launch Plan
     paragraphs:
       - >-
         We will launch with free tea for the first 1,000 orders, sampling stalls outside six
         colleges, and partnerships with three co-working spaces. Our target customer
         acquisition cost is ₹140, and we expect a customer to order 9 times in the first
         year.
+      - >-
+        In the four weeks before launch we will build a list of interested customers through
+        a pre-launch WhatsApp group, posts by Nagpur food bloggers, and posters in hostels and
+        paying-guest buildings. On the apps, we will pay for top placement in the breakfast
+        category for the first three months, which the trial showed brings about 60% of new
+        customers.
+      - >-
+        After launch, the main tools will be word of mouth, ratings on the apps, and offers to
+        bring customers back: a free tea on the fifth order, a referral discount of ₹50 for
+        both the customer and the friend they refer, and festival specials. We will spend
+        about 13% of revenue on marketing in year one, falling to 6% by year two.
 
-  - heading: 6. Financial Projections
+  - heading: 16. Unit Economics
+    paragraphs:
+      - >-
+        The table below shows what happens to an average order of ₹136 in the first year, when
+        most orders still come through the apps. As direct orders grow and the kitchen gets
+        busier, commission and fixed costs per order fall.
+    table:
+      header: [Per average order, ₹, Share of the order (%)]
+      rows:
+        - [Order value, "136.0", "100.0"]
+        - [Food and packaging, "39.5", "29.0"]
+        - [Delivery app commission, "29.9", "22.0"]
+        - [Staff, "27.4", "20.1"]
+        - [Rent and utilities, "9.4", "6.9"]
+        - [Marketing, "17.2", "12.6"]
+        - [Technology, admin and other overheads, "19.7", "14.5"]
+        - [Operating profit (loss), "(-) 7.1", "(-) 5.2"]
+  - paragraphs:
+      - >-
+        A kitchen breaks even at about 330 orders a day. The Dharampeth kitchen reached 280
+        orders a day in the last week of the trial, which is why we expect the company as a
+        whole to reach break-even early in year two, once the second kitchen has built up its
+        orders.
+
+  - heading: 17. Financial Projections
+    paragraphs:
+      - >-
+        The projections assume one kitchen from month 1, a second from month 10 and a third
+        from month 18; an average order of ₹136 rising to ₹148 by year three; and app
+        commission of 22% to 25% on app orders.
     table:
       header: [₹ lakh, Year 1, Year 2, Year 3]
       rows:
@@ -77,23 +359,219 @@ blocks:
         - [Staff, "28.6", "52.0", "78.0"]
         - [Rent and utilities, "9.8", "21.5", "32.0"]
         - [Marketing, "18.0", "16.0", "20.5"]
+        - [Technology, admin and other overheads, "20.6", "18.0", "21.0"]
         - [Operating profit (loss), "(-) 7.4", "29.2", "65.8"]
+  - paragraphs:
+      - >-
+        Month by month, the first year looks as follows. Food and packaging and app commission
+        are shown together, as the cost of each order. Overheads rise during the year because
+        the founders draw a salary only from month 6, and because the customer support and
+        technology costs grow with the number of orders.
+    table:
+      header: [₹ lakh, Revenue, Food, packaging and commission, Staff, Rent, Marketing, Overheads, Operating profit (loss)]
+      rows:
+        - [Month 1, "4.6", "2.3", "1.7", "0.6", "2.0", "0.6", "-2.6"]
+        - [Month 2, "6.2", "3.2", "1.7", "0.6", "1.8", "0.5", "-1.6"]
+        - [Month 3, "7.6", "3.9", "1.8", "0.6", "1.6", "0.7", "-1.0"]
+        - [Month 4, "8.9", "4.6", "1.9", "0.6", "1.5", "0.9", "-0.6"]
+        - [Month 5, "10.0", "5.1", "2.0", "0.6", "1.4", "1.3", "-0.4"]
+        - [Month 6, "11.1", "5.6", "2.1", "0.6", "1.3", "1.7", "-0.2"]
+        - [Month 7, "12.2", "6.2", "2.2", "0.6", "1.3", "2.0", "-0.1"]
+        - [Month 8, "13.3", "6.8", "2.3", "0.6", "1.3", "2.4", "-0.1"]
+        - [Month 9, "14.4", "7.4", "2.5", "0.6", "1.3", "2.7", "-0.1"]
+        - [Month 10, "15.6", "7.9", "3.3", "1.3", "1.6", "1.9", "-0.4"]
+        - [Month 11, "17.3", "8.8", "3.5", "1.4", "1.5", "2.3", "-0.2"]
+        - [Month 12, "20.8", "10.6", "3.6", "1.7", "1.4", "3.6", "-0.1"]
+        - [Year 1, "142.0", "72.4", "28.6", "9.8", "18.0", "20.6", "-7.4"]
+  - paragraphs:
+      - >-
+        Cash. The company will need about ₹22 lakh of cash to cover losses and working capital
+        before it breaks even, besides ₹24 lakh for the first two kitchens. With the ₹60 lakh
+        we are raising and the founders' ₹18 lakh, we expect to keep at least ₹15 lakh in the
+        bank at all times, as a cushion against slower growth.
+      - >-
+        If orders grow 25% more slowly than planned, break-even moves to month 19 and the
+        lowest cash balance falls to about ₹6 lakh, so we would delay the third kitchen rather
+        than raise more money.
 
-  - heading: 7. Funding and Use of Funds
+  - heading: 18. Legal and Compliance
+    paragraphs:
+      - >-
+        Kulhad Kitchen Foods Private Limited was incorporated in Nagpur in February 2026, with the
+        two founders as directors and equal shareholders. The company has a PAN and a GST
+        registration, and will charge GST at 5% on food, as restaurants and cloud kitchens do.
+      - >-
+        Before each kitchen opens it will need a food safety registration or licence, a trade
+        licence from the municipal corporation, registration under the Maharashtra Shops and
+        Establishments Act, a fire safety certificate, and a no-objection letter from the
+        landlord. Staff will be registered for provident fund and state insurance once the
+        company has twenty employees. Our accountant will file all returns and keep a compliance
+        calendar that the founders review every month.
+
+  - heading: 19. Funding and Use of Funds
     paragraphs:
       - >-
         We seek ₹60 lakh for 12% equity. The money will be used as follows: kitchen fit-out
         and equipment for two kitchens ₹24 lakh, brand launch and marketing ₹14 lakh,
         working capital and operating losses ₹16 lakh, and technology and contingency ₹6
         lakh. The founders have already invested ₹18 lakh of their own savings.
+      - >-
+        The founders will together hold 88% of the company after this round. We plan to raise a
+        second round in year three to open kitchens in Amravati and Chhindwara, once the
+        Nagpur kitchens are profitable.
 
-  - heading: 8. Risks
+  - heading: 20. Milestones
+    paragraphs:
+      - >-
+        Month 1: Dharampeth kitchen opens. Month 3: 250 orders a day. Month 6: evening menu
+        launched; direct orders reach 15% of sales. Month 10: Sitabuldi kitchen opens. Month 14:
+        company reaches monthly operating break-even. Month 18: Manish Nagar kitchen opens.
+        Month 24: direct orders reach 30% of sales. Month 30: plan for the second round of
+        funding and the first kitchens outside Nagpur.
+
+  - heading: 21. Expansion Plan
+    paragraphs:
+      - >-
+        Once the three Nagpur kitchens are profitable, we plan to open in other cities of
+        Vidarbha where the same breakfast dishes are eaten and the same gap exists on the apps.
+        Amravati and Chhindwara are the first candidates: both have large student populations
+        and growing app delivery, and both are within a day's drive of our suppliers.
+      - >-
+        Each new city will start with one kitchen run by a head cook trained in Nagpur for two
+        months. Recipes, supplier lists and daily checklists are written down from the start, so
+        that a new kitchen can be opened in about eight weeks from signing the lease.
+
+  - heading: 22. Ownership and Governance
+    paragraphs:
+      - >-
+        After this round the founders will hold 88% of the company and the new investors 12%.
+        The board will have three members: the two founders and one director nominated by the
+        investors. The board will meet every quarter to review the accounts, the progress
+        against the milestones in this plan, and any decision to open a new kitchen or city.
+      - >-
+        The investors will receive the monthly management accounts within fifteen days of the
+        end of each month, including orders, revenue, food cost, ratings and cash for each
+        kitchen. Any borrowing above ₹10 lakh, any new round of funding and any change to the
+        founders' salaries will need the investors' approval.
+      - >-
+        Both founders have agreed to work full-time for the company and not to start or join a
+        competing business while they are shareholders. Their shares will vest over four years,
+        so that a founder who leaves early keeps only part of their shares.
+
+  - heading: 23. How Investors Can Exit
+    paragraphs:
+      - >-
+        We expect investors to be able to sell their shares in one of three ways. A larger food
+        company or delivery business may buy Kulhad Kitchen to add regional breakfast to its
+        offer; several such purchases of cloud kitchen brands have taken place in India in the
+        last three years. Investors in a later round may buy shares from earlier investors. Or,
+        if the company grows across Vidarbha and beyond, the founders may buy back shares from
+        profits after year five.
+      - >-
+        We do not promise any particular return. Our aim is to build a profitable business with
+        loyal customers first, because a profitable kitchen brand is far easier to sell or to
+        fund than one that still depends on new money to survive.
+
+  - heading: 24. Risks
     paragraphs:
       - >-
         The main risks are dependence on delivery apps, whose commissions of 22% to 25% can
         rise; food safety incidents; and copying by larger brands. We will reduce app
         dependence by growing direct WhatsApp orders to 30% of sales by year two, and keep
         FSSAI registration and monthly third-party hygiene audits.
+      - >-
+        Other risks are the supply of kulhads, which can be interrupted during the monsoon, when
+        potters cannot fire their kilns; we will keep three weeks of stock before June and have
+        paper cups as a fallback. Staff turnover in kitchens is high, and losing a head cook
+        would hurt quality, so head cooks will receive a retention bonus after each full year.
+        Finally, a rise in the price of poha or groundnuts would raise our food cost; we will
+        review prices twice a year.
+
+  - heading: "Appendix A: Survey Results"
+    paragraphs:
+      - >-
+        The survey was carried out in December 2025 by the founders and four student
+        volunteers, outside hostels, colleges and three office complexes. 410 people answered,
+        of whom 246 were students and 164 office workers. The main results were as follows.
+    table:
+      header: [Question, Students (%), Office workers (%), All (%)]
+      rows:
+        - [Skip breakfast at least three days a week, "68", "56", "63"]
+        - [Would order a local breakfast under ₹120 if it arrived hot, "74", "67", "71"]
+        - [Already order food on delivery apps every week, "81", "72", "77"]
+        - [Prefer tea to coffee in the morning, "79", "64", "73"]
+        - [Would pay ₹5 more for tea in a clay kulhad, "52", "61", "56"]
+
+  - heading: "Appendix B: Kitchen Equipment"
+    paragraphs:
+      - >-
+        Each kitchen needs two commercial burners with four rings each, a large tilting pan for
+        poha and khichdi, a tawa station for thalipeeth, a tea boiler with a 30-litre capacity,
+        a vertical fridge and a chest freezer, a water filter, stainless steel work tables, a
+        packing table with weighing scales, and an exhaust hood with a grease filter. The cost
+        of the equipment is about ₹7.5 lakh a kitchen, and the fit-out about ₹4.5 lakh.
+
+  - heading: "Appendix C: Trial Results"
+    paragraphs:
+      - >-
+        The six-week trial ran from 12 January to 22 February 2026 from a rented catering
+        kitchen in Dharampeth, with the full menu, on one delivery app and WhatsApp. Orders grew
+        every week as ratings built up.
+    table:
+      header: [Week, Orders, Average order (₹), Repeat customers (%), App rating]
+      rows:
+        - [Week 1, "238", "128", "21", "4.1"]
+        - [Week 2, "352", "131", "33", "4.3"]
+        - [Week 3, "468", "134", "41", "4.4"]
+        - [Week 4, "571", "137", "48", "4.5"]
+        - [Week 5, "689", "139", "53", "4.5"]
+        - [Week 6, "862", "140", "57", "4.6"]
+        - [All six weeks, "3,180", "136", "46", "4.5"]
+
+  - heading: "Appendix D: Key Assumptions"
+    paragraphs:
+      - >-
+        Average order value of ₹136 in year one, ₹142 in year two and ₹148 in year three.
+        Orders a day per kitchen of 180 in month 1, rising to 330 by month 12 for the first
+        kitchen and taking about nine months to reach the same level in each later kitchen.
+        Delivery app commission of 22% to 25% on app orders, and none on direct orders.
+      - >-
+        Food and packaging cost of 29% of revenue in year one, falling to 27% as volumes allow
+        better prices from suppliers. Staff salaries rising 8% a year. Rent rising 5% a year
+        under the lease. No interest income on cash balances, and no borrowing.
+
+  - heading: "Appendix E: Hiring Plan for Year One"
+    paragraphs:
+      - >-
+        The table shows the number of people on the payroll at the end of each quarter of year
+        one. Cooks, packers and dispatch supervisors work in the kitchens; the marketing,
+        support and operations staff work for the company as a whole.
+    table:
+      header: [Role, Quarter 1, Quarter 2, Quarter 3, Quarter 4]
+      rows:
+        - [Head cooks, "1", "1", "1", "2"]
+        - [Cooks, "3", "3", "3", "6"]
+        - [Packers, "2", "2", "2", "4"]
+        - [Dispatch supervisors, "1", "1", "1", "2"]
+        - [Marketing executive, "1", "1", "1", "1"]
+        - [Customer support executive, "1", "1", "1", "1"]
+        - [Kitchen operations manager, "0", "0", "0", "1"]
+        - [Total, "9", "9", "9", "17"]
+
+  - heading: "Appendix F: Sample Day in the Dharampeth Kitchen"
+    paragraphs:
+      - >-
+        5:00 a.m. Milk, curd and vegetables arrive; the head cook checks quality and weighs
+        them in. 5:30 a.m. Cooks start the tarri and the first batch of poha; the tea boiler is
+        switched on. 6:15 a.m. Packing table set up; the dispatch supervisor opens the order
+        screen and the apps. 6:30 a.m. First orders. 7:30 to 10:00 a.m. Busiest hours, with one
+        order packed about every forty seconds.
+      - >-
+        10:30 a.m. Second batch of tarri; thalipeeth dough made for the late-morning orders.
+        12:00 noon. Stock check and orders for the next day placed with suppliers. 1:30 p.m.
+        Morning shift ends; kitchen deep-cleaned in two halves so that orders can continue.
+        2:00 p.m. Safe unsold food handed to the night shelter. 3:00 p.m. Kitchen closes; the
+        day's figures are entered in the model and shared with the founders.
 
 facts:
   raise: raising ₹60 lakh for 12% of the company
@@ -107,9 +585,9 @@ questions:
   - question: How much money is the company raising, and for what stake?
     answer: ₹60 lakh for 12% equity.
     facts: [raise]
-  - question: When does the plan expect to break even?
-    answer: Monthly operating break-even in month 14.
-    facts: [breakeven]
+  - question: Where will the kitchens buy their kulhads, and at what price?
+    answer: From potters in Bhandara district, at ₹3.20 each.
+    facts: [kulhad_cost]
   - question: What is the price of the breakfast combo?
     answer: ₹109 (poha and tea).
     facts: [combo]
