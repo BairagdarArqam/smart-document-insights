@@ -1,0 +1,211 @@
+"""Overview evaluation: how many known facts does the Overview find, and are its quotes real?
+
+Usage:
+  python eval/overview.py --map-model openai/gpt-oss-20b --map-only
+      map step only, with the section from the fact sheet: compares map models fairly
+  python eval/overview.py
+      the app's full path (section detection, map with MAP_MODEL, reduce with GROQ_MODEL)
+      for every test document: the Phase 2 "done when" check
+
+Needs the "ml" extra (real embedding model, for ranking) and GROQ_API_KEY. Replies are
+cached in eval/results/llm_cache_overview.json, so a run stopped by Groq's daily limit
+continues where it stopped when run again.
+
+Fact recall: each fact sheet lists the facts its document contains (eval/factsheets).
+A fact counts as found when one Overview item (a fact, warning or Act, with its quotes)
+shares a distinctive number with it (a decimal, a percentage, an amount, anything of 3+
+digits except a year), or, if the fact has no such number, at least half of its words.
+"""
+
+import argparse
+import json
+import sys
+import tempfile
+import uuid
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+EVAL_DIR = Path(__file__).resolve().parent
+RESULTS = EVAL_DIR / "results"
+sys.path.insert(0, str(EVAL_DIR.parent))
+
+import yaml  # noqa: E402
+
+from app import config  # noqa: E402
+from app.errors import AppError, LLMUnavailableError  # noqa: E402
+from app.schemas import Extraction  # noqa: E402
+from app.sections import get_pack  # noqa: E402
+from app.services.embed import E5Embedder  # noqa: E402
+from app.services.ingest import ingest_file  # noqa: E402
+from app.services.overview import extract_document, get_overview, make_parts  # noqa: E402
+from app.services.rank import rank_sections  # noqa: E402
+from app.services.retrieve import tokenize  # noqa: E402
+from app.storage.chroma_store import ChromaVectorStore  # noqa: E402
+from app.storage.sqlite_store import SqliteMetaStore  # noqa: E402
+from eval.llm_cache import CachingLLM  # noqa: E402
+
+CACHE = RESULTS / "llm_cache_overview.json"
+STOP_AFTER_FAILURES = 3  # in a row: usually the daily limit, so stop and rerun later
+
+
+def item_texts(extraction: Extraction) -> list[str]:
+    texts = [" ".join([f.value] + [e.quote for e in f.evidence]) for f in extraction.facts]
+    texts += [" ".join([w.title, w.explanation] + [e.quote for e in w.evidence])
+              for w in extraction.warnings]
+    texts += [" ".join(e.quote for e in law.evidence) for law in extraction.laws]
+    return texts
+
+
+def distinctive_numbers(tokens: list[str]) -> set[str]:
+    """Numbers that identify a fact: 94.6, 1200000, 7140. Years and small counts don't."""
+    def distinctive(token: str) -> bool:
+        if "." in token:
+            return True
+        return len(token) >= 3 and not (len(token) == 4 and token[:2] in ("19", "20"))
+    return {t for t in tokens if t[0].isdigit() and distinctive(t)}
+
+
+def fact_found(fact: str, texts: list[str]) -> bool:
+    wanted = tokenize(fact)
+    numbers = distinctive_numbers(wanted)
+    words = {t for t in wanted if not t[0].isdigit() and len(t) > 2}
+    for text in texts:
+        have = set(tokenize(text))
+        if numbers and numbers & have:
+            return True
+        if not numbers and words and len(words & have) >= len(words) / 2:
+            return True
+    return False
+
+
+def load_factsheets() -> list[dict]:
+    sheets = []
+    for path in sorted((EVAL_DIR / "factsheets").glob("*.yaml")):
+        sheet = yaml.safe_load(path.read_text(encoding="utf-8"))
+        # Shared sheets (the company behind the quarterly reports) have no document.
+        if "filename" in sheet and (EVAL_DIR / "docs" / sheet["filename"]).exists() \
+                and sheet.get("facts"):
+            sheets.append(sheet)
+    return sheets
+
+
+def run(map_model: str, map_only: bool) -> list[dict]:
+    map_llm = CachingLLM(CACHE, map_model)
+    llm = CachingLLM(CACHE)
+    embedder = E5Embedder()
+    rows = []
+    failures_in_a_row = 0
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+        vector_store = ChromaVectorStore(path=str(Path(temp) / "chroma"))
+        meta_store = SqliteMetaStore(path=":memory:")
+        for sheet in load_factsheets():
+            if failures_in_a_row >= STOP_AFTER_FAILURES:
+                print("Stopping: Groq keeps failing (daily limit?). Rerun later to continue.")
+                break
+            name = sheet["filename"]
+            workspace = str(uuid.uuid5(uuid.NAMESPACE_URL, "overview:" + name))
+            data = (EVAL_DIR / "docs" / name).read_bytes()
+            try:
+                document = ingest_file(data, name, workspace, embedder, vector_store, meta_store)
+            except AppError as error:
+                print(f"skipped {name}: {error.message}")
+                continue
+            chunks = vector_store.list_chunks(workspace, [document.id])
+            row = {"doc": name, "expected_section": sheet["section"],
+                   "facts_total": len(sheet["facts"]), "parts_total": len(make_parts(chunks))}
+            calls_before = map_llm.calls + llm.calls
+            try:
+                if map_only:
+                    pack = get_pack(sheet["section"])
+                    embeddings = vector_store.get_embeddings(workspace, [c.id for c in chunks])
+                    ranked = rank_sections(chunks, embeddings, pack.keywords, {})
+                    extraction = extract_document(document, chunks, ranked, pack, map_llm)
+                else:
+                    overview = get_overview(workspace, document.id, "auto", vector_store,
+                                            meta_store, llm, map_llm)
+                    extraction = meta_store.get_extraction(workspace, document.id)
+                    row["detected_section"] = overview.section
+                    row["overview_built"] = True
+                failures_in_a_row = 0
+            except LLMUnavailableError as error:
+                failures_in_a_row += 1
+                row.update(error=error.message, overview_built=False)
+                rows.append(row)
+                print(f"{name}: {error.message}")
+                continue
+            texts = item_texts(extraction)
+            found = [key for key, fact in sheet["facts"].items() if fact_found(str(fact), texts)]
+            row.update(
+                facts_found=len(found),
+                missed=[key for key in sheet["facts"] if key not in found],
+                evidence_kept=extraction.kept_evidence,
+                evidence_relabelled=extraction.relabelled_evidence,
+                evidence_dropped=extraction.dropped_evidence,
+                parts_read=extraction.coverage.parts_read,
+                coverage=extraction.coverage.label,
+                llm_calls=map_llm.calls + llm.calls - calls_before,
+            )
+            rows.append(row)
+            print(f"{name}: {len(found)}/{row['facts_total']} facts, "
+                  f"{row['evidence_kept']} quotes kept, {row['evidence_dropped']} dropped")
+    return rows
+
+
+def slug(model: str, map_only: bool) -> str:
+    return model.replace("/", "_") + ("_map_only" if map_only else "_full")
+
+
+def summary() -> str:
+    lines = [f"# Overview evaluation ({date.today().isoformat()})", "",
+             f"Map parts of up to {config.MAP_PART_TOKENS} tokens, at most "
+             f"{config.OVERVIEW_MAX_MAP_CALLS} map calls per document. Fact recall = known "
+             "facts from eval/factsheets found in the Overview's facts, warnings or Acts. "
+             "Quotes kept = evidence quotes that passed the check against their chunk.", "",
+             "| Run | Documents | Fact recall | Quotes kept | of which relabelled | Parts read "
+             "| Sections detected | Overviews built | Groq calls |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    details = []
+    for path in sorted(RESULTS.glob("overview_*.jsonl")):
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        done = [r for r in rows if "facts_found" in r]
+        found = sum(r["facts_found"] for r in done)
+        total = sum(r["facts_total"] for r in done)
+        kept = sum(r["evidence_kept"] for r in done)
+        relabelled = sum(r.get("evidence_relabelled", 0) for r in done)
+        quotes = kept + sum(r["evidence_dropped"] for r in done)
+        read = sum(r["parts_read"] for r in done)
+        parts = sum(r["parts_total"] for r in done)
+        detected = [r for r in done if "detected_section" in r]
+        detection = (f"{sum(r['detected_section'] == r['expected_section'] for r in detected)}"
+                     f"/{len(detected)}" if detected else "-")
+        built = (f"{sum(r.get('overview_built', False) for r in rows)}/{len(rows)}"
+                 if detected else "-")
+        name = path.stem.removeprefix("overview_")
+        incomplete = " (incomplete)" if len(done) < len(rows) else ""
+        lines.append(
+            f"| `{name}`{incomplete} | {len(done)} | {found}/{total} ({100 * found / max(total, 1):.0f}%) "
+            f"| {kept}/{quotes} ({100 * kept / max(quotes, 1):.0f}%) | {relabelled} | {read}/{parts} "
+            f"| {detection} | {built} | {sum(r.get('llm_calls', 0) for r in done)} |")
+        details += [f"", f"## `{name}`: missed facts", ""]
+        details += [f"- {r['doc']}: {', '.join(r['missed'])}" for r in done if r["missed"]] or ["None."]
+    return "\n".join(lines + details) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--map-model", default=config.MAP_MODEL)
+    parser.add_argument("--map-only", action="store_true")
+    args = parser.parse_args()
+    rows = run(args.map_model, args.map_only)
+    RESULTS.mkdir(exist_ok=True)
+    out = RESULTS / f"overview_{slug(args.map_model, args.map_only)}.jsonl"
+    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                   encoding="utf-8")
+    report = summary()
+    (RESULTS / "overview.md").write_text(report, encoding="utf-8")
+    print(report)
+
+
+if __name__ == "__main__":
+    main()

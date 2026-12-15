@@ -24,3 +24,6 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# LLM reply caches of the eval scripts (working files, rebuilt by a rerun)
+eval/results/llm_cache*.json

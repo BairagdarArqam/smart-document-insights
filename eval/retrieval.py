@@ -18,7 +18,6 @@ vector similarity, which also gives the threshold table. Results are written to
 eval/results/retrieval.md (summary, for the README) and retrieval.jsonl (per question).
 """
 
-import hashlib
 import json
 import sys
 import tempfile
@@ -36,9 +35,9 @@ from app.errors import AppError  # noqa: E402
 from app.services.answer import find_sources  # noqa: E402
 from app.services.embed import E5Embedder  # noqa: E402
 from app.services.ingest import ingest_file  # noqa: E402
-from app.services.llm import GroqLLM  # noqa: E402
 from app.storage.chroma_store import ChromaVectorStore  # noqa: E402
 from app.storage.sqlite_store import SqliteMetaStore  # noqa: E402
+from eval.llm_cache import CachingLLM  # noqa: E402
 from eval.readback import normalise  # noqa: E402
 
 LIBRARY = "00000000-0000-0000-0000-00000000aaaa"
@@ -46,34 +45,6 @@ DEEP = 300  # how far down plain search looks for the evidence when it misses th
 
 
 CACHE = RESULTS / "llm_cache.json"
-
-
-class CachingLLM:
-    """Groq with a cache on disk, so a rerun doesn't spend the daily quota again.
-
-    The free Groq tier allows only about 100 requests a day for the big model, and one
-    run needs about one translation per question. Failed calls are counted, so the
-    report can say when its "after" numbers are incomplete.
-    """
-
-    def __init__(self) -> None:
-        self._llm = GroqLLM()
-        self._cache: dict[str, str] = (json.loads(CACHE.read_text(encoding="utf-8"))
-                                       if CACHE.exists() else {})
-        self.failures = 0
-
-    def complete(self, system: str, user: str, json_mode: bool = False) -> str:
-        key = hashlib.sha256(f"{system}\n{user}\n{json_mode}".encode()).hexdigest()
-        if key not in self._cache:
-            try:
-                self._cache[key] = self._llm.complete(system, user, json_mode)
-            except Exception:
-                self.failures += 1
-                raise
-            RESULTS.mkdir(exist_ok=True)
-            CACHE.write_text(json.dumps(self._cache, ensure_ascii=False, indent=0),
-                             encoding="utf-8")
-        return self._cache[key]
 
 
 def evidence_rank(hits, evidence: list[str] | None) -> int | None:
@@ -218,7 +189,7 @@ def summary(rows: list[dict], failed_calls: int = 0) -> str:
 def main() -> None:
     questions = [json.loads(line) for line in
                  (EVAL_DIR / "questions.jsonl").read_text(encoding="utf-8").splitlines()]
-    embedder, llm = E5Embedder(), CachingLLM()
+    embedder, llm = E5Embedder(), CachingLLM(CACHE)
     # Chroma keeps its files open on Windows, so leftovers are left for the OS to clean.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         vector_store = ChromaVectorStore(path=str(Path(temp) / "chroma"))
