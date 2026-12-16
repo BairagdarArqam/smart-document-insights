@@ -9,6 +9,8 @@ export const state = {
   sections: [],           // from GET /sections: key, name, starter_questions
   askDocIds: new Set(),   // empty = search every document
   askDraft: "",           // a question another view wants Ask to start with
+  reportDocIds: new Set(),  // documents ticked in Reports
+  compareIds: [],         // [A, B] picked in the Library for Compare
 };
 
 const POLL_MS = 3000;
@@ -24,6 +26,7 @@ export async function refreshDocuments() {
   // Forget picks for documents that are gone.
   const ids = new Set(state.documents.map((d) => d.id));
   for (const id of state.askDocIds) if (!ids.has(id)) state.askDocIds.delete(id);
+  for (const id of state.reportDocIds) if (!ids.has(id)) state.reportDocIds.delete(id);
   document.dispatchEvent(new CustomEvent("documents-changed"));
 
   // Upload runs synchronously today, so "processing" is rare; if a document ever is,

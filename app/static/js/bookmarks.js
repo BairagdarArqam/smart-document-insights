@@ -2,8 +2,10 @@
 // Each one keeps its own text, file name and page, so it still reads fine after the
 // session's documents are gone from the server.
 //
-// Shape: { id, kind: "answer" | "passage" | "overview", doc_id, chunk_id?, text,
-//          saved_at, filename?, page_label?, question?, citations? }
+// Shape: { id, kind: "answer" | "passage" | "overview" | "report", doc_id, chunk_id?,
+//          text, saved_at, filename?, page_label?, question?, citations?,
+//          report? (the whole Report from the server), documents? (its file names) }
+// For a report, text is the server's Markdown.
 
 import { newId } from "./api.js";
 
@@ -45,7 +47,7 @@ export function clearBookmarks() {
   store([]);
 }
 
-const KIND_TITLES = { answer: "Answer", passage: "Passage", overview: "Overview note" };
+const KIND_TITLES = { answer: "Answer", passage: "Passage", overview: "Overview note", report: "Report" };
 
 export function bookmarksToMarkdown(items) {
   const lines = ["# Saved from Smart Document Insights", ""];
@@ -53,6 +55,12 @@ export function bookmarksToMarkdown(items) {
     const where = [b.filename, b.page_label].filter(Boolean).join(", ");
     lines.push(`## ${KIND_TITLES[b.kind] || b.kind}${where ? `: ${where}` : ""}`, "");
     if (b.question) lines.push(`**Question:** ${b.question}`, "");
+    if (b.kind === "report") {
+      // The report has its own headings; push them two levels down, under this one.
+      lines.push(b.text.replace(/^(#+) /gm, "$1## ").trim(), "");
+      lines.push(`_Saved ${new Date(b.saved_at).toLocaleString()}_`, "");
+      continue;
+    }
     lines.push(b.kind === "passage" ? b.text.split("\n").map((l) => `> ${l}`).join("\n") : b.text, "");
     for (const c of b.citations || []) lines.push(`- [${c.label}] ${c.filename}, ${c.page_label}`);
     if (b.citations && b.citations.length) lines.push("");

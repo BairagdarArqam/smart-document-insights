@@ -173,6 +173,7 @@ function renderSelectionBar() {
   document.getElementById("selection-bar").hidden = picked.size === 0;
   document.getElementById("selection-count").textContent =
     picked.size === 1 ? "1 document selected" : `${picked.size} documents selected`;
+  document.getElementById("compare-selected").hidden = picked.size !== 2;
 }
 
 function render() {
@@ -233,6 +234,14 @@ export function setUp() {
   document.getElementById("ask-selected").addEventListener("click", () => {
     state.askDocIds = new Set(picked);
     location.hash = "#/ask";
+  });
+  document.getElementById("report-selected").addEventListener("click", () => {
+    state.reportDocIds = new Set([...picked].slice(0, 5));  // a report takes at most 5
+    location.hash = "#/reports";
+  });
+  document.getElementById("compare-selected").addEventListener("click", () => {
+    state.compareIds = [...picked];  // in the order they were ticked: A, then B
+    location.hash = "#/compare";
   });
   document.getElementById("clear-selection").addEventListener("click", () => {
     picked.clear();

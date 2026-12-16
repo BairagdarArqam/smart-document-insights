@@ -75,3 +75,13 @@ const LEVEL_CLASSES = { High: "badge level-high", Medium: "badge level-medium", 
 export function levelBadge(level) {
   return el("span", LEVEL_CLASSES[level] || "badge", level);
 }
+
+// Hand text to the user as a file download, built in the browser.
+export function downloadText(text, filename) {
+  const blob = new Blob([text], { type: "text/markdown" });
+  const link = el("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}

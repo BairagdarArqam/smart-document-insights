@@ -10,13 +10,14 @@ import { toast } from "./dom.js";
 import { closePassage, setUpPassageDrawer } from "./passage.js";
 import { loadSections } from "./state.js";
 import * as ask from "./views/ask.js";
+import * as compare from "./views/compare.js";
 import * as library from "./views/library.js";
 import * as overview from "./views/overview.js";
+import * as reports from "./views/reports.js";
 import * as saved from "./views/saved.js";
 
-// Views with a module get show(param) each time they open; Reports and Compare are
-// static placeholders until Phase 4.
-const VIEWS = { library, overview, ask, saved, reports: null, compare: null };
+// Each view module gets show(param) each time it opens.
+const VIEWS = { library, overview, ask, reports, compare, saved };
 
 function route() {
   const [, name, param] = location.hash.split("/");
@@ -34,7 +35,7 @@ function route() {
     if (active) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
-  if (VIEWS[name]) VIEWS[name].show(param ? decodeURIComponent(param) : null);
+  VIEWS[name].show(param ? decodeURIComponent(param) : null);
 }
 
 function setUpWorkspaceMenu() {
@@ -76,7 +77,9 @@ function setUpWorkspaceMenu() {
       return;
     }
     // A new ID as well, so anyone who was given the old ID can't see what comes next.
-    sessionStorage.removeItem(`sdi.chat.${api.workspaceId()}`);
+    for (const kind of ["chat", "report", "compare"]) {
+      sessionStorage.removeItem(`sdi.${kind}.${api.workspaceId()}`);
+    }
     api.startNewWorkspace();
     location.hash = "#/library";
     location.reload();
@@ -92,7 +95,7 @@ function updateSavedCount() {
 
 setUpWorkspaceMenu();
 setUpPassageDrawer();
-for (const view of [library, overview, ask, saved]) view.setUp();
+for (const view of Object.values(VIEWS)) view.setUp();
 document.addEventListener("bookmarks-changed", updateSavedCount);
 updateSavedCount();
 window.addEventListener("hashchange", route);

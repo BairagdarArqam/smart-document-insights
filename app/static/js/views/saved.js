@@ -3,10 +3,11 @@
 // only "Open passage" needs the document to still be there.
 
 import { bookmarksToMarkdown, clearBookmarks, listBookmarks, removeBookmark } from "../bookmarks.js";
-import { button, el, formatDate } from "../dom.js";
+import { button, downloadText, el, formatDate } from "../dom.js";
 import { answerText, openPassage } from "../passage.js";
+import { reportBody, reportFilename, reportSummary } from "./reports.js";
 
-const KIND_LABELS = { answer: "Answer", passage: "Passage", overview: "Overview note" };
+const KIND_LABELS = { answer: "Answer", passage: "Passage", overview: "Overview note", report: "Report" };
 
 function shown() {
   const kind = document.getElementById("saved-kind").value;
@@ -18,12 +19,17 @@ function savedCard(b) {
   const top = el("div", "flex flex-wrap items-center gap-2 text-xs text-slate-500");
   top.append(el("span", "badge badge-info", KIND_LABELS[b.kind] || b.kind));
   const where = [b.filename, b.page_label].filter(Boolean).join(", ");
-  if (where) top.append(el("span", "font-medium text-slate-700", where));
+  if (where && b.kind !== "report") top.append(el("span", "font-medium text-slate-700", where));
   top.append(el("span", "ml-auto", `Saved ${formatDate(b.saved_at)}`));
   card.append(top);
 
   if (b.question) card.append(el("p", "text-sm font-medium text-slate-900", b.question));
-  if (b.kind === "answer") {
+  if (b.kind === "report") {
+    // The whole report is kept, so it reads (and exports) the same after the documents
+    // are gone; only the citation chips need the server.
+    card.append(el("h3", "text-base font-semibold text-slate-900", b.report.template_name),
+      reportSummary(b.report, b.documents), reportBody(b.report));
+  } else if (b.kind === "answer") {
     card.append(answerText({ answer: b.text, citations: b.citations || [] }));
   } else {
     card.append(el("p", b.kind === "passage"
@@ -31,7 +37,7 @@ function savedCard(b) {
       : "whitespace-pre-wrap text-sm text-slate-800", b.text));
   }
 
-  if (b.citations && b.citations.length) {
+  if (b.kind !== "report" && b.citations && b.citations.length) {
     const sources = el("div", "flex flex-wrap gap-1.5");
     for (const c of b.citations) {
       sources.append(button(`[${c.label}] ${c.filename}, ${c.page_label}`, "chip text-xs",
@@ -42,6 +48,9 @@ function savedCard(b) {
 
   const actions = el("div", "flex gap-2");
   if (b.chunk_id) actions.append(button("Open passage", "btn btn-small", () => openPassage(b.chunk_id)));
+  if (b.kind === "report") {
+    actions.append(button("Export .md", "btn btn-small", () => downloadText(b.text, reportFilename(b.report))));
+  }
   actions.append(button("Delete", "btn btn-small btn-danger", () => removeBookmark(b.id)));
   card.append(actions);
   return card;
@@ -56,20 +65,14 @@ function render() {
   if (!items.length) {
     list.replaceChildren(el("p", "note-box", total
       ? "Nothing of this kind saved yet."
-      : "Nothing saved yet. Use “Save” on an answer in Ask, a passage, or an Overview card."));
+      : "Nothing saved yet. Use “Save” on an answer in Ask, a passage, an Overview card or a report."));
     return;
   }
   list.replaceChildren(...items.map(savedCard));
 }
 
-// Build the Markdown file in the browser and hand it to the user as a download.
 function exportMarkdown() {
-  const blob = new Blob([bookmarksToMarkdown(shown())], { type: "text/markdown" });
-  const link = el("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "saved-insights.md";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  downloadText(bookmarksToMarkdown(shown()), "saved-insights.md");
 }
 
 export function setUp() {
