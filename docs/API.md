@@ -1,10 +1,20 @@
 # API reference
 
-What the server does today (FastAPI, `app/routes/`). The planned endpoints that are not
-built yet are listed at the end. FastAPI also serves interactive docs at `/docs` while
-the server runs.
+What the server does today (FastAPI, `app/routes/`): every endpoint is built, Reports
+and Compare included. FastAPI also serves interactive docs at `/docs` while the server
+runs.
 
 Base URL locally: `http://127.0.0.1:8000`
+
+**Without Groq**: `python scripts/dev_frontend.py` runs the same API on
+`http://127.0.0.1:8001` with a stand-in AI (real embedding model, empty temporary data).
+Every endpoint works, with placeholder text whose citations pass the server's checks:
+- Ask: a question containing `unverified` gets an uncited reply, one containing
+  `notfound` gets `not_found`.
+- Overview: facts and warnings quoted word for word from the document.
+- Reports: each heading quotes its first source; the last heading is always `not_found`.
+- Compare: one difference per changed part, citing its `A` and `B` labels.
+- `--fail` makes every AI call fail (503), `--delay 5` makes each one take 5 seconds.
 
 ## Common rules
 

@@ -9,7 +9,9 @@ Data goes to a fresh temporary folder, so each run starts with an empty library.
     python scripts/dev_frontend.py --delay 5    # slow LLM: see the loading states
 
 In Ask, a question containing "unverified" gets a reply with no citations (Unverified
-badge), and one containing "notfound" gets NOT_FOUND.
+badge), and one containing "notfound" gets NOT_FOUND. In Reports, the last heading sent
+always gets NOT_FOUND, so the "not covered" state shows up too. In Compare, every part
+sent becomes one difference that cites its A and B labels.
 
 The stub builds its replies from the text of the prompt it receives, copying quotes
 word for word from the sources, so the server's quote and citation checks accept them
@@ -77,6 +79,10 @@ class StubLLM:
             return self.reduce(user)
         if system.startswith("You answer questions"):
             return self.answer(user)
+        if system.startswith("You write a report"):
+            return self.report(user)
+        if system.startswith("You compare two documents"):
+            return self.compare(user)
         return "{}"
 
     def detect(self, user: str) -> str:
@@ -143,6 +149,33 @@ class StubLLM:
         if len(texts) > 1:
             reply += " The next closest passage is here [S2]."
         return reply
+
+
+    def report(self, user: str) -> str:
+        source_text, _, heading_text = user.partition("\n\nHeadings:\n")
+        # Each source's first line is "file, page"; the text starts on the next line.
+        texts = {label: text.partition("\n")[2] for label, text in split_sources(source_text).items()}
+        headings = re.findall(r"(?m)^(\d+)\. .*\(most relevant sources: ([^)]*)\)$", heading_text)
+        parts = {}
+        for index, (number, suggested) in enumerate(headings):
+            if index == len(headings) - 1 and len(headings) > 1:
+                parts[number] = "NOT_FOUND"
+                continue
+            label = suggested.split(",")[0].strip()
+            words = " ".join(texts.get(label, "").split()[:20])
+            parts[number] = f"Dev stub, no AI was called. The closest passage says: “{words}…” [{label}]."
+        return json.dumps({"parts": parts})
+
+    def compare(self, user: str) -> str:
+        differences = []
+        for number, block in re.findall(r"(?m)^Part (\d+) \([^)]*\):\n(.*?)(?=^Part \d+ |\Z)", user, re.S):
+            sides = []
+            for label, text in re.findall(r"(?m)^\[([AB]\d+)\] \([^)]*\)\n(.*?)(?=^\[[AB]\d+\] |\Z)", block, re.S):
+                document = "A" if label.startswith("A") else "B"
+                sides.append(f"{document} says “{' '.join(text.split()[:12])}…” [{label}]")
+            differences.append({"title": f"Part {number} differs (dev stub)",
+                                "detail": "Dev stub, no AI was called. " + "; ".join(sides) + "."})
+        return json.dumps({"differences": differences})
 
 
 def main() -> None:
