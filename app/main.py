@@ -1,10 +1,11 @@
 """The FastAPI app: error handlers, shared dependencies and static files."""
 
 import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from app import config
 # Re-exported so tests can write `from app.main import get_meta_store`.
 from app.deps import (  # noqa: F401
+    cleanup_if_due,
     get_embedder,
     get_llm,
     get_map_llm,
@@ -44,13 +46,18 @@ async def lifespan(app: FastAPI):
     app.state.vector_store = ChromaVectorStore(path=config.CHROMA_DIR)
     app.state.meta_store = SqliteMetaStore(path=config.SQLITE_PATH)
     logger.info("Loading embedding model %s", config.EMBED_MODEL)
+    started = time.perf_counter()
     app.state.embedder = E5Embedder()
+    # Worth seeing in the Cloud Run logs: most of a cold start is this line.
+    logger.info("Embedding model loaded in %.1f s", time.perf_counter() - started)
     app.state.llm = GroqLLM()
     app.state.map_llm = GroqLLM(model=config.MAP_MODEL)
     yield
 
 
-app = FastAPI(title="Smart Document Insights", lifespan=lifespan)
+# Every API request first gives the cleanup a chance to run (at most once an hour).
+app = FastAPI(title="Smart Document Insights", lifespan=lifespan,
+              dependencies=[Depends(cleanup_if_due)])
 
 
 # --- Error handlers: the user always gets a short plain-text message. ---

@@ -82,6 +82,9 @@ MAX_QUESTION_CHARS: int = _int("MAX_QUESTION_CHARS", 1000)
 # --- Uploads ---
 MAX_FILE_MB: int = _int("MAX_FILE_MB", 20)
 MAX_FILES_PER_UPLOAD: int = _int("MAX_FILES_PER_UPLOAD", 5)
+# All files of one upload together. Cloud Run refuses any request over 32 MiB before it
+# reaches the app (with its own error page), so stay under that with a friendly message.
+MAX_UPLOAD_MB: int = _int("MAX_UPLOAD_MB", 30)
 # A PDF page with less text than this is treated as a scanned image (OCR in Phase 5).
 MIN_PAGE_CHARS: int = _int("MIN_PAGE_CHARS", 20)
 # Find tables in PDFs and write them as rows with their header. It costs about half a
@@ -144,3 +147,6 @@ SQLITE_PATH: str = os.getenv("SQLITE_PATH", "data.sqlite")
 
 # Workspaces idle for this many days are deleted by the cleanup job.
 WORKSPACE_TTL_DAYS: int = _int("WORKSPACE_TTL_DAYS", 7)
+# The cleanup runs inside ordinary requests, at most this often. There is no scheduler:
+# on Cloud Run the CPU only runs during requests, so a request is the place to do it.
+CLEANUP_EVERY_MINUTES: int = _int("CLEANUP_EVERY_MINUTES", 60)

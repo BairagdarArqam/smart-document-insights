@@ -133,6 +133,9 @@ class InMemoryMetaStore(MetaStore):
     def touch_workspace(self, workspace_id: str) -> None:
         self.workspaces[workspace_id] = datetime.now(timezone.utc)
 
+    def idle_workspaces(self, before: datetime) -> list[str]:
+        return [ws for ws, last_active in self.workspaces.items() if last_active < before]
+
     def save_document(self, doc: Document) -> None:
         self._documents[doc.id] = doc
 

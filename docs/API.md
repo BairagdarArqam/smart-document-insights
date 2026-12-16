@@ -46,6 +46,7 @@ Details go to the server log only.
 | 400 | Bad input that we check ourselves (empty question, wrong language, bad header) | `Please type a question.` |
 | 404 | Document or passage not in this workspace | `That document no longer exists.` |
 | 413 | Upload file too large (shown per file, see `POST /documents`) | `This file is larger than 20 MB.` |
+| 413 | Upload over 30 MB in total (the whole request is refused) | `One upload can be at most 30 MB in total. Please upload fewer files at a time.` |
 | 415 | Not a PDF, DOCX or TXT (shown per file) | `Please upload a PDF, DOCX or TXT file.` |
 | 422 | Body or query does not match the schema (missing field, wrong type) | `The request was not in the expected format.` |
 | 429 | Rate limit reached | `Too many requests. Please wait a while and try again.` |
@@ -167,6 +168,7 @@ Messages that can appear in `errors`:
 | Status | Body |
 | --- | --- |
 | 400 | `Please upload at most 5 files at a time.` (`MAX_FILES_PER_UPLOAD`) |
+| 413 | `One upload can be at most 30 MB in total. Please upload fewer files at a time.` (`MAX_UPLOAD_MB`; nothing is stored). On Cloud Run, a request over 32 MiB is refused by Cloud Run itself before it reaches the app, with its own error page, so the page should check sizes before sending: one file per request is safest |
 | 400 | missing or invalid `X-Workspace-Id` |
 | 422 | no `files` part in the form |
 | 429 | upload rate limit |

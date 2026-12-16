@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, File, Response, UploadFile
 
 from app import config
 from app.deps import get_embedder, get_meta_store, get_vector_store, get_workspace_id
-from app.errors import AppError, NotFoundError
+from app.errors import AppError, FileTooLargeError, NotFoundError
 from app.rate_limit import limit
 from app.schemas import Document, DocumentUpdate, Passage, UploadResult
 from app.sections import SECTIONS
@@ -34,6 +34,9 @@ def upload_documents(
         raise AppError(f"Please upload at most {config.MAX_FILES_PER_UPLOAD} files at a time.")
     meta_store.touch_workspace(workspace_id)
     received = [(file.filename or "unnamed file", file.file.read()) for file in files]
+    if sum(len(data) for _, data in received) > config.MAX_UPLOAD_MB * 1024 * 1024:
+        raise FileTooLargeError(f"One upload can be at most {config.MAX_UPLOAD_MB} MB in "
+                                "total. Please upload fewer files at a time.")
     return ingest_files(received, workspace_id, embedder, vector_store, meta_store)
 
 

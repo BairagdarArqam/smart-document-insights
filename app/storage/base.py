@@ -10,6 +10,7 @@ workspace's data.
 """
 
 from abc import ABC, abstractmethod
+from datetime import datetime
 
 from pydantic import BaseModel
 
@@ -73,6 +74,10 @@ class MetaStore(ABC):
 
         The cleanup job uses this time to delete idle workspaces.
         """
+
+    @abstractmethod
+    def idle_workspaces(self, before: datetime) -> list[str]:
+        """Ids of the workspaces last used before this time (for the cleanup job)."""
 
     @abstractmethod
     def save_document(self, doc: Document) -> None:

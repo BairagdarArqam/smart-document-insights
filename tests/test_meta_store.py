@@ -1,6 +1,6 @@
 """Contract tests run against both InMemoryMetaStore and SqliteMetaStore."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from app.schemas import Coverage, Extraction, PageRange
 from tests.conftest import make_document, make_overview
@@ -146,3 +146,10 @@ def test_reports_and_comparisons_round_trip_and_go_with_their_documents(meta_sto
 
     meta_store.delete_workspace("ws-1")
     assert meta_store.get_generated("ws-1", "report", "r2") is None
+
+
+def test_idle_workspaces_are_those_last_used_before_the_time(meta_store):
+    meta_store.touch_workspace("ws1")
+    now = datetime.now(timezone.utc)
+    assert meta_store.idle_workspaces(now + timedelta(minutes=1)) == ["ws1"]
+    assert meta_store.idle_workspaces(now - timedelta(minutes=1)) == []

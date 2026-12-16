@@ -84,6 +84,12 @@ class SqliteMetaStore(MetaStore):
             (workspace_id, now, now),
         )
 
+    def idle_workspaces(self, before: datetime) -> list[str]:
+        # Times are stored as UTC ISO strings, which sort the same way as the times.
+        rows = self._run("SELECT id FROM workspaces WHERE last_active_at < ?",
+                         (before.astimezone(timezone.utc).isoformat(),))
+        return [row[0] for row in rows]
+
     def save_document(self, doc: Document) -> None:
         self._run(
             "INSERT OR REPLACE INTO documents (id, workspace_id, uploaded_at, data) "

@@ -6,9 +6,10 @@ kept on `app.state`; these functions hand them to each request.
 
 import uuid
 
-from fastapi import Header, Request
+from fastapi import Depends, Header, Request
 
 from app.errors import BadWorkspaceError
+from app.services import cleanup
 from app.services.embed import Embedder
 from app.storage.base import MetaStore, VectorStore
 
@@ -23,6 +24,15 @@ def get_meta_store(request: Request) -> MetaStore:
 
 def get_embedder(request: Request) -> Embedder:
     return request.app.state.embedder
+
+
+def cleanup_if_due(
+    vector_store: VectorStore = Depends(get_vector_store),
+    meta_store: MetaStore = Depends(get_meta_store),
+) -> None:
+    """Runs before every API request (see main.py): deletes idle workspaces, at most once
+    an hour. Through Depends, so tests' fake stores are used here too."""
+    cleanup.timer.run_if_due(vector_store, meta_store)
 
 
 def get_llm(request: Request):
