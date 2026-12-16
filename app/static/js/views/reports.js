@@ -6,6 +6,10 @@
 // We draw the report from its `sections` rather than its Markdown: the page never turns
 // server text into HTML, and the sections already say which parts are not found or
 // unverified. The Markdown is only used for the export.
+//
+// Each time the choice changes we "peek" (cached_only=true): if this exact report was
+// written before, it is shown at once and costs nothing; if not, a note says writing it
+// uses one AI request.
 
 import * as api from "../api.js";
 import { addBookmark } from "../bookmarks.js";
@@ -19,6 +23,8 @@ const sessionKey = () => `sdi.report.${api.workspaceId()}`;
 let current = null;          // { report, documents: [file names] }, the report on screen
 let templateChosen = false;  // once the user picks a template, we stop suggesting one
 let writing = false;
+let peekNumber = 0;          // so a slow, older peek never replaces a newer result
+const QUOTA_NOTE = "A new report uses one AI request from today's limit. The same report again is free.";
 
 // --- Templates (from GET /sections) ---
 
@@ -75,6 +81,7 @@ function renderPicker() {
         if (box.checked) state.reportDocIds.add(d.id); else state.reportDocIds.delete(d.id);
         document.getElementById("report-problem").hidden = true;
         renderPicker();
+        peek();
       });
       label.append(box, el("span", "break-all", d.filename));
       return label;
@@ -91,26 +98,63 @@ function setProblem(text) {
   problem.hidden = false;
 }
 
+function chosen() {
+  return {
+    docs: pickedDocuments(),
+    template: document.getElementById("report-template").value,
+    language: document.getElementById("report-language").value,
+  };
+}
+
+function showResult(report, docs) {
+  current = { report, documents: docs.map((d) => d.filename) };
+  sessionStorage.setItem(sessionKey(), JSON.stringify(current));
+  renderReport();
+}
+
+// Is this report written already? Free: the server never calls the AI for a peek.
+async function peek() {
+  const mine = ++peekNumber;
+  const note = document.getElementById("report-quota");
+  const { docs, template, language } = chosen();
+  if (!docs.length || !template) {
+    note.hidden = true;
+    return;
+  }
+  note.textContent = "Checking whether this report was written before…";
+  note.hidden = false;
+  try {
+    const report = await api.createReport(docs.map((d) => d.id), template, language, true);
+    if (mine !== peekNumber) return;
+    if (report) {
+      note.hidden = true;  // shown below at no cost, so no quota note
+      showResult(report, docs);
+    } else {
+      note.textContent = QUOTA_NOTE;
+    }
+  } catch {
+    // The peek is only a convenience; "Write the report" shows any real error.
+    if (mine === peekNumber) note.textContent = QUOTA_NOTE;
+  }
+}
+
 async function generate() {
   if (writing) return;
-  const docs = pickedDocuments();
-  const template = document.getElementById("report-template").value;
+  const { docs, template, language } = chosen();
   if (!docs.length) return setProblem("Tick at least one document.");
   if (!template) return setProblem("Choose a template.");
   document.getElementById("report-problem").hidden = true;
 
   writing = true;
+  peekNumber++;  // a peek still on its way must not replace what this writes
   const submit = document.getElementById("report-generate");
   submit.disabled = true;
   submit.textContent = "Writing…";
   const area = document.getElementById("report");
   area.replaceChildren(loading("Writing the report. A new one can take up to a minute…"));
   try {
-    const report = await api.createReport(docs.map((d) => d.id), template,
-      document.getElementById("report-language").value);
-    current = { report, documents: docs.map((d) => d.filename) };
-    sessionStorage.setItem(sessionKey(), JSON.stringify(current));
-    renderReport();
+    showResult(await api.createReport(docs.map((d) => d.id), template, language), docs);
+    document.getElementById("report-quota").hidden = true;  // it is cached now
   } catch (error) {
     // 400 and 404 won't change by trying again; 404 means a document was deleted.
     const final = error.status === 400 || error.status === 404;
@@ -267,7 +311,9 @@ export function setUp() {
   document.getElementById("report-template").addEventListener("change", () => {
     templateChosen = true;
     renderTemplates();
+    peek();
   });
+  document.getElementById("report-language").addEventListener("change", peek);
   document.addEventListener("documents-changed", () => {
     if (!document.getElementById("view-reports").hidden) renderPicker();
   });
@@ -277,5 +323,6 @@ export function setUp() {
 export function show() {
   renderPicker();
   renderReport();
+  peek();
   refreshDocuments();
 }
