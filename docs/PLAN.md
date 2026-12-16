@@ -62,7 +62,7 @@ The Overview and Reports are generated **lazily** the first time someone opens t
 
 Long documents don't fit one prompt, so: **map**, i.e. run the section's extraction schema over parts of about 3,000 estimated tokens (Groq's free tier allows, per model, 8,000 tokens a minute, 200,000 tokens and 100 requests a day; Devanagari counts double), where every extracted item carries a source label and an exact quote; **check** each quote against its chunk, normalised like extraction (whitespace, line-end hyphens, Devanagari digits), and drop items without valid evidence; **merge** the lists in code (dedupe facts, warnings, Acts); **reduce**, i.e. one final call writes the key takeaway and the summaries of the top 5 ranked sections in the requested language. Legal keeps its checked list of Acts: the LLM picks law IDs, and name and India Code link come from our list.
 
-**Budget**: at most `OVERVIEW_MAX_MAP_CALLS` (4) map calls per document. Short documents are read completely; long ones read the first part plus the best-ranked parts, and the Overview shows its coverage ("Based on 4 of 22 parts (pp. 1–18, 40–52)"). The map step uses `MAP_MODEL` (Groq counts the daily limit per model, so a second model gives it its own quota). Map results are cached once per document; the reduce step runs and is cached per language (`?language=auto|en|hi|mr`, auto = the document's language).
+**Budget**: at most `OVERVIEW_MAX_MAP_CALLS` (4) map calls per document. Short documents are read completely; long ones read the first part plus the best-ranked parts, and the Overview shows its coverage ("Based on 4 of 22 parts (pp. 1–18, 40–52)"). The map step uses `MAP_MODEL` (Groq counts the daily limit per model, so a second model gives it its own quota). Map results are cached once per document; the reduce step runs and is cached per language (`?language=auto|en|hi|mr`, auto = the document's language). **Overview vs Ask:** an Overview reads only the top-ranked parts that fit the quota, and says so with its coverage label; Ask (and Reports and Compare) search the whole document, so a fact outside the Overview's parts (e.g. the annual report's GST demand, pp. 75–85) is still found by asking.
 
 ### Stack choices
 
@@ -381,7 +381,7 @@ The project starts in a new, empty repository.
 
 - [ ] Dockerfile (CPU-only torch, model downloaded at build time so cold starts don't fetch it). Written and checked by tests/test_docker.py on 17 Dec 2026; tick after the first real build
 - [ ] Cloud Run deploy with Chroma and SQLite inside the container (max instances = 1, see Hosting notes); cleanup of idle workspaces (built: inside requests, at most hourly, `services/cleanup.py`, no scheduler); uvicorn `--proxy-headers` so rate limits see the real client IP; at most 30 MB per upload (Cloud Run refuses requests over 32 MiB)
-- [ ] Run the evaluation below and put the numbers in the README
+- [ ] Run the evaluation below and put the numbers in the README. The README also says that Overviews read the top-ranked parts within the quota (coverage shown to the user), while Ask searches the whole document
 
 **Done when:** the public URL works from a phone, and the README shows the evaluation table.
 
