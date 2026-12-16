@@ -4,58 +4,127 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Smart Document Insights</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="js/main.js"></script>
 </head>
-<body>
-  <header>
-    <h1>Smart Document Insights</h1>
-    <p class="muted">Upload documents, open an Overview, ask questions. Every answer and fact cites the document and page.</p>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+  <!-- Header: name, view tabs, workspace menu. -->
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+      <a href="#/library" class="text-lg font-semibold text-slate-900">Smart Document Insights</a>
+      <nav id="tabs" class="flex flex-wrap gap-1" aria-label="Views">
+        <a class="tab" href="#/library" data-view="library">Library</a>
+        <a class="tab" href="#/overview" data-view="overview">Overview</a>
+        <a class="tab" href="#/ask" data-view="ask">Ask</a>
+        <a class="tab" href="#/saved" data-view="saved">Saved <span id="saved-count" class="badge ml-1" hidden></span></a>
+        <a class="tab" href="#/reports" data-view="reports">Reports</a>
+        <a class="tab" href="#/compare" data-view="compare">Compare</a>
+      </nav>
+      <details id="workspace-menu" class="relative ml-auto">
+        <summary class="btn btn-small cursor-pointer list-none">Workspace</summary>
+        <div class="absolute right-0 z-30 mt-2 w-80 space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-lg">
+          <div>
+            <p class="font-medium text-slate-900">Your workspace ID</p>
+            <div class="mt-1 flex items-center gap-2">
+              <code id="workspace-id" class="flex-1 truncate rounded bg-slate-100 px-2 py-1 text-xs"></code>
+              <button id="workspace-copy" type="button" class="btn btn-small">Copy</button>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">This ID is not a password: anyone who has it can read this workspace.</p>
+          </div>
+          <form id="workspace-switch" class="space-y-1">
+            <label for="workspace-input" class="font-medium text-slate-900">Open another workspace</label>
+            <div class="flex gap-2">
+              <input id="workspace-input" class="field min-w-0 flex-1 text-xs" placeholder="Paste a workspace ID" autocomplete="off">
+              <button type="submit" class="btn btn-small">Open</button>
+            </div>
+            <p id="workspace-error" class="text-xs text-red-700" hidden></p>
+          </form>
+          <div class="border-t border-slate-200 pt-3">
+            <button id="workspace-new" type="button" class="btn btn-small">Start a new workspace</button>
+            <p class="mt-1 text-xs text-slate-500">Copy the ID above first if you want to come back to these documents.</p>
+          </div>
+        </div>
+      </details>
+    </div>
   </header>
 
-  <main>
-    <section class="panel">
-      <h2>1. Upload</h2>
-      <form id="upload-form">
-        <input id="file-input" type="file" multiple accept=".pdf,.docx,.txt">
-        <button type="submit">Upload</button>
-      </form>
-      <p class="muted small">PDF, DOCX or TXT · up to 5 files · 20 MB each. Original files are not kept, only their text.</p>
-      <div id="upload-status" class="status"></div>
+  <!-- Always visible: what happens to uploads. -->
+  <div class="border-b border-amber-200 bg-amber-50">
+    <p id="session-note" class="mx-auto max-w-6xl px-4 py-2 text-xs text-amber-900">
+      Uploads are kept only for this session: the server forgets them when it restarts or sits idle.
+      Original files are never stored, only their text. Every answer cites the document and page.
+    </p>
+  </div>
 
-      <h2>Your documents</h2>
-      <p class="muted small">Tick documents to ask only about them. Nothing ticked = all documents.</p>
-      <ul id="doc-list" class="doc-list"></ul>
-    </section>
+  <main class="mx-auto max-w-6xl px-4 py-6">
 
-    <section class="panel">
-      <h2>2. Ask</h2>
-      <form id="ask-form">
-        <textarea id="question" rows="3" placeholder="e.g. What is the security deposit and when is it refunded?"></textarea>
-        <div class="ask-row">
-          <button type="submit">Ask</button>
-          <label class="small">Answer in
-            <select id="answer-language">
-              <option value="auto">Same as question</option>
-              <option value="en">English</option>
-              <option value="hi">हिंदी (Hindi)</option>
-              <option value="mr">मराठी (Marathi)</option>
-            </select>
-          </label>
-        </div>
-      </form>
-      <div id="starter-questions" class="starters"></div>
-      <div id="answer" class="answer" hidden></div>
-      <div id="passage" class="passage" hidden></div>
-    </section>
+    <!-- ============ Library ============ -->
+    <section id="view-library" data-view-panel="library" hidden>
+      <h1 class="text-xl font-semibold text-slate-900">Library</h1>
+      <p class="mt-1 text-sm text-slate-600">Upload documents, then open an Overview or ask questions about them.</p>
 
-    <section class="panel wide" id="overview-panel" hidden>
-      <div class="overview-head">
-        <h2 id="overview-title">Overview</h2>
-        <label class="small">Section
-          <select id="overview-section"></select>
+      <label id="dropzone" for="file-input"
+             class="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-white px-4 py-8 text-center hover:border-indigo-400 hover:bg-indigo-50/40">
+        <span class="text-sm font-medium text-slate-800">Drop files here, or click to choose</span>
+        <span class="mt-1 text-xs text-slate-500">PDF, DOCX or TXT · up to 5 files · 20 MB each · scanned pages aren't read yet</span>
+        <input id="file-input" type="file" multiple accept=".pdf,.docx,.txt" class="sr-only">
+      </label>
+      <div id="upload-status" class="mt-3 space-y-1" aria-live="polite"></div>
+
+      <div class="mt-6 flex flex-wrap items-end gap-3">
+        <label class="flex min-w-48 flex-1 flex-col gap-1 text-xs font-medium text-slate-600">Search by file name
+          <input id="library-search" type="search" class="field" placeholder="e.g. agreement">
         </label>
-        <label class="small">Write in
-          <select id="overview-language">
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Section
+          <select id="library-section" class="field"><option value="">All sections</option></select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Language
+          <select id="library-language" class="field">
+            <option value="">All languages</option>
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="mr">Marathi</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Status
+          <select id="library-status" class="field">
+            <option value="">Any status</option>
+            <option value="ready">Ready</option>
+            <option value="processing">Processing</option>
+            <option value="failed">Failed</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Sort
+          <select id="library-sort" class="field">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="pages">Most pages</option>
+            <option value="name">Name (A–Z)</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="selection-bar" class="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-900" hidden>
+        <span id="selection-count"></span>
+        <button id="ask-selected" type="button" class="btn btn-small btn-primary">Ask about selected</button>
+        <button id="clear-selection" type="button" class="btn-link">Clear</button>
+      </div>
+
+      <div id="doc-list" class="mt-3 space-y-2" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ Overview ============ -->
+    <section id="view-overview" data-view-panel="overview" hidden>
+      <div class="flex flex-wrap items-end gap-3">
+        <h1 class="mr-auto text-xl font-semibold text-slate-900">Overview</h1>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Document
+          <select id="overview-doc" class="field max-w-72"></select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Section
+          <select id="overview-section" class="field"></select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Write in
+          <select id="overview-language" class="field">
             <option value="auto">Document's language</option>
             <option value="en">English</option>
             <option value="hi">हिंदी (Hindi)</option>
@@ -63,15 +132,127 @@
           </select>
         </label>
       </div>
-      <div id="overview" class="overview"></div>
+      <div id="overview" class="mt-4" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ Ask ============ -->
+    <section id="view-ask" data-view-panel="ask" hidden>
+      <div class="grid gap-6 lg:grid-cols-[16rem_1fr]">
+        <aside class="space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Search in</h2>
+            <label class="mt-2 flex items-center gap-2 text-sm">
+              <input id="ask-all" type="checkbox" class="size-4 accent-indigo-600" checked> All documents
+            </label>
+            <div id="ask-docs" class="mt-2 max-h-72 space-y-1 overflow-y-auto"></div>
+          </div>
+          <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Answer in
+            <select id="answer-language" class="field">
+              <option value="auto">Same as question</option>
+              <option value="en">English</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="mr">मराठी (Marathi)</option>
+            </select>
+          </label>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Try asking</h2>
+            <div id="starter-questions" class="mt-2 flex flex-col items-start gap-1.5"></div>
+          </div>
+        </aside>
+
+        <div class="flex min-h-[60vh] flex-col rounded-lg border border-slate-200 bg-white">
+          <div class="flex items-center justify-between border-b border-slate-200 px-4 py-2">
+            <p id="ask-scope" class="text-sm text-slate-600"></p>
+            <button id="chat-clear" type="button" class="btn-link">Clear chat</button>
+          </div>
+          <div id="chat" class="flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite"></div>
+          <form id="ask-form" class="border-t border-slate-200 p-3">
+            <div class="flex items-end gap-2">
+              <textarea id="question" rows="2" maxlength="1000" class="field flex-1 resize-y"
+                        placeholder="Ask about your documents… (Enter to send, Shift+Enter for a new line)"></textarea>
+              <button id="ask-send" type="submit" class="btn btn-primary">Ask</button>
+            </div>
+            <p class="mt-1 text-right text-xs text-slate-400"><span id="question-count">0</span> / 1000</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Saved ============ -->
+    <section id="view-saved" data-view-panel="saved" hidden>
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="mr-auto">
+          <h1 class="text-xl font-semibold text-slate-900">Saved</h1>
+          <p class="mt-1 text-sm text-slate-600">Answers, passages and Overview notes you saved. Kept only in this browser.</p>
+        </div>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Show
+          <select id="saved-kind" class="field">
+            <option value="">Everything</option>
+            <option value="answer">Answers</option>
+            <option value="passage">Passages</option>
+            <option value="overview">Overview notes</option>
+          </select>
+        </label>
+        <button id="saved-export" type="button" class="btn">Export as Markdown</button>
+        <button id="saved-clear" type="button" class="btn btn-danger">Delete all</button>
+      </div>
+      <div id="saved-list" class="mt-4 space-y-3"></div>
+    </section>
+
+    <!-- ============ Reports (Phase 4) ============ -->
+    <section id="view-reports" data-view-panel="reports" hidden>
+      <h1 class="text-xl font-semibold text-slate-900">Reports <span class="badge badge-info ml-2 align-middle">Coming in Phase 4</span></h1>
+      <p class="mt-1 max-w-2xl text-sm text-slate-600">
+        A long report written from the document's section template, with every point cited to a page,
+        exported as Markdown. For example Legal: obligations, risks, termination and related laws;
+        Research: problem, method, results, limitations; Financial: revenue, margins, debt, red flags.
+      </p>
+      <div class="card mt-4 max-w-2xl space-y-3 opacity-60" aria-disabled="true">
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Document
+          <select class="field" disabled><option>Choose a document</option></select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Template
+          <select class="field" disabled><option>Templates come from the document's section</option></select>
+        </label>
+        <button type="button" class="btn btn-primary" disabled>Write report</button>
+      </div>
+    </section>
+
+    <!-- ============ Compare (Phase 4) ============ -->
+    <section id="view-compare" data-view-panel="compare" hidden>
+      <h1 class="text-xl font-semibold text-slate-900">Compare <span class="badge badge-info ml-2 align-middle">Coming in Phase 4</span></h1>
+      <p class="mt-1 max-w-2xl text-sm text-slate-600">
+        Two documents side by side, such as two versions of a contract. Matching sections are paired,
+        and each difference is described with citations to both files.
+      </p>
+      <div class="card mt-4 grid max-w-2xl gap-3 opacity-60 sm:grid-cols-2" aria-disabled="true">
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">First document
+          <select class="field" disabled><option>Choose a document</option></select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Second document
+          <select class="field" disabled><option>Choose a document</option></select>
+        </label>
+        <button type="button" class="btn btn-primary sm:col-span-2" disabled>Compare</button>
+      </div>
     </section>
   </main>
 
-  <footer class="muted small">
-    Workspace <code id="workspace-id"></code>. This ID is not a password: anyone who has it
-    can read this workspace. Workspaces unused for 7 days are deleted.
-  </footer>
+  <!-- Passage drawer: opens when a citation, fact or quote is clicked. -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-slate-900/30" hidden></div>
+  <aside id="passage" role="dialog" aria-modal="true" aria-labelledby="passage-title" tabindex="-1"
+         class="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col bg-white shadow-xl outline-none" hidden>
+    <div class="flex items-start gap-3 border-b border-slate-200 px-5 py-4">
+      <div class="mr-auto min-w-0">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Source passage</p>
+        <h2 id="passage-title" class="truncate text-base font-semibold text-slate-900"></h2>
+      </div>
+      <button id="passage-save" type="button" class="btn btn-small" hidden>Save passage</button>
+      <button id="passage-close" type="button" class="btn btn-small" aria-label="Close">Close</button>
+    </div>
+    <div id="passage-body" class="flex-1 space-y-3 overflow-y-auto px-5 py-4 text-sm leading-relaxed"></div>
+  </aside>
 
-  <script src="app.js"></script>
+  <!-- Short messages such as "Saved" or "Copied". -->
+  <div id="toasts" class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2" aria-live="polite"></div>
 </body>
 </html>
