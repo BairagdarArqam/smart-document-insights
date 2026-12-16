@@ -27,10 +27,10 @@ const languageChoice = () => document.getElementById("overview-language").value;
 
 // --- Small pieces ---
 
-function heading(text, hint) {
+function heading(text, ...hints) {
   const wrap = el("div", "mb-2 mt-8");
   wrap.append(el("h2", "text-base font-semibold text-slate-900", text));
-  if (hint) wrap.append(el("p", "text-xs text-slate-500", hint));
+  for (const hint of hints) wrap.append(el("p", "text-xs text-slate-500", hint));
   return wrap;
 }
 
@@ -92,6 +92,16 @@ function cards(o, doc) {
   return grid;
 }
 
+// "Licence fee: ₹26,000 per month" when the fact has a label or unit, else just the value.
+// Today's API sends only kind and value; label and unit are read if the server adds them.
+function factChip(f) {
+  let value = f.value;
+  if (f.unit && !value.endsWith(f.unit)) value = `${value} ${f.unit}`;
+  const chip = evidenceChip(f.label ? `${f.label}: ${value}` : value, f.evidence, "chip fact-chip");
+  if (f.label) chip.replaceChildren(el("span", "font-medium", `${f.label}:`), document.createTextNode(` ${value}`));
+  return chip;
+}
+
 function facts(o) {
   const wrap = el("div");
   wrap.append(heading("Key facts", "Hover a fact to see its quote; click it to open the passage."));
@@ -104,7 +114,7 @@ function facts(o) {
   for (const [kind, items] of byKind) {
     const row = el("div", "grid gap-1 sm:grid-cols-[10rem_1fr]");
     const chips = el("dd", "flex flex-wrap gap-1.5");
-    for (const f of items) chips.append(evidenceChip(f.value, f.evidence));
+    for (const f of items) chips.append(factChip(f));
     row.append(el("dt", "pt-0.5 text-xs font-medium uppercase tracking-wide text-slate-500", humanKind(kind)), chips);
     list.append(row);
   }
@@ -112,11 +122,12 @@ function facts(o) {
   return wrap;
 }
 
-function sectionItem(s, rank) {
+// No rank badge: the order shows the rank, and a title's own number ("4. Deposit") is the
+// document's clause number, so a "#1" next to it would read as a second number.
+function sectionItem(s) {
   const item = el("li", "card");
   const top = el("div", "flex flex-wrap items-baseline gap-x-3 gap-y-1");
-  top.append(el("span", "text-sm font-semibold text-slate-400", `#${rank}`),
-    el("h3", "font-medium text-slate-900", s.title),
+  top.append(el("h3", "font-medium text-slate-900", s.title),
     el("span", "text-xs text-slate-500", pageLabel(s.page_start, s.page_end)));
   item.append(top);
 
@@ -143,19 +154,20 @@ function sectionItem(s, rank) {
 function rankedSections(o) {
   const wrap = el("div");
   wrap.append(heading("Sections, most important first",
-    "Score = 0.35 C + 0.25 D + 0.25 K + 0.15 Q, computed in code. Hover a signal to see what it measures."));
+    "Score = 0.35 C + 0.25 D + 0.25 K + 0.15 Q, computed in code. Hover a signal to see what it measures.",
+    "Q counts once questions are asked; until then its weight is shared by C, D and K. Scores are relative within this document."));
   // Sections with a summary are the top ones; the rest fold away to keep the page short.
   const withSummary = o.sections.filter((s) => s.summary);
   const top = withSummary.length ? withSummary : o.sections.slice(0, 5);
   const list = el("ol", "space-y-2");
-  top.forEach((s) => list.append(sectionItem(s, o.sections.indexOf(s) + 1)));
+  top.forEach((s) => list.append(sectionItem(s)));
   wrap.append(list);
   const rest = o.sections.filter((s) => !top.includes(s));
   if (rest.length) {
     const more = el("details", "mt-2");
     more.append(el("summary", "btn-link cursor-pointer", `Show the other ${rest.length} sections`));
     const restList = el("ol", "mt-2 space-y-2");
-    rest.forEach((s) => restList.append(sectionItem(s, o.sections.indexOf(s) + 1)));
+    rest.forEach((s) => restList.append(sectionItem(s)));
     more.append(restList);
     wrap.append(more);
   }

@@ -161,3 +161,11 @@ def test_every_class_in_use_is_in_the_built_css():
 ])
 def test_class_names_are_escaped_like_tailwind_does(token, selector):
     assert _css_selector(token) == selector
+
+
+def test_overview_explains_q_and_shows_one_rank_number():
+    script = read(STATIC / "js" / "views" / "overview.js")
+    assert ("Q counts once questions are asked; until then its weight is shared by C, D and K. "
+            "Scores are relative within this document.") in script
+    # The order is the rank; a "#1" badge next to a numbered title read as two numbers.
+    assert "`#${" not in script

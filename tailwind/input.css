@@ -52,6 +52,11 @@
     @apply inline-flex max-w-full items-center rounded-full border border-indigo-200 bg-indigo-50
       px-2.5 py-0.5 text-left text-sm text-indigo-900 hover:border-indigo-400 hover:bg-indigo-100;
   }
+  /* Fact values can be long ("Rs 25,000 per month, payable by the 5th"): let them wrap
+     inside a rounded box instead of a pill, and never wider than the row. */
+  .fact-chip {
+    @apply inline-block min-w-0 rounded-lg py-1 whitespace-normal wrap-anywhere;
+  }
   /* An [S1] citation inside an answer. */
   .cite {
     @apply mx-0.5 inline-flex rounded border border-indigo-300 bg-indigo-50 px-1 align-baseline
