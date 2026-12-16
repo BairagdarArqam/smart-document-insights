@@ -27,3 +27,6 @@ Thumbs.db
 
 # LLM reply caches of the eval scripts (working files, rebuilt by a rerun)
 eval/results/llm_cache*.json
+
+# Standalone Tailwind CLI binary (downloaded by scripts/build_css.py)
+tools/
