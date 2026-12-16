@@ -1,7 +1,14 @@
+"""Overview instructions for financial documents (results, annual reports, loan letters)."""
+
 NAME = "Financial"
-FOCUS = "key figures with their periods, growth or decline, debt, and repayment terms"
-WARNING_FOCUS = ("red flags: losses, falling revenue or margins, rising debt, defaults, "
-                 "impairments, auditor qualifications, strict loan covenants or penalties")
+FOCUS = ("headline figures for each period and how they changed, dividends, plants, "
+         "capacity and capital spending, the costs or events that moved profit, borrowings "
+         "with their rate, repayment and security, and tax demands or other contingent "
+         "liabilities")
+WARNING_FOCUS = ("red flags: losses, falling revenue, margins or cash flow, rising debt, "
+                 "defaults, penal interest or strict covenants, tax demands, disputes and "
+                 "contingent liabilities, inventory write-downs, plant shutdowns, auditor "
+                 "qualifications")
 
 # The report template (Reports view): one heading per line, with the question that is
 # searched to find the passages for it. The report cites only those passages.
@@ -11,9 +18,13 @@ REPORT_HEADINGS = [
     ("Revenue and profit",
      "What were revenue and profit for each period, and how did they change?"),
     ("Margins and costs",
-     "What are the margins and main costs, and how did they move?"),
+     "What are the margins, and which costs, prices or one-off items moved them?"),
+    ("Operations and capital spending",
+     "Which plants, lines, capacity or sites were added, used or closed, and at what cost?"),
+    ("Dividends",
+     "What dividend was declared per share, and what is the total payout?"),
     ("Debt and borrowings",
-     "How much debt is there, at what rate, and how is it repaid?"),
-    ("Red flags",
-     "What losses, defaults, penalties, disputes or auditor concerns are mentioned?"),
+     "How much is borrowed, at what interest rate, with what repayment and security?"),
+    ("Red flags and contingent liabilities",
+     "What losses, defaults, penalties, tax demands, disputes or auditor concerns are mentioned?"),
 ]
