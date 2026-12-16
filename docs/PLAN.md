@@ -370,7 +370,7 @@ The project starts in a new, empty repository.
   every report or comparison that used it
 - [ ] `financial` section pack
 
-**Done when:** comparing version 1 and version 2 of the test set's service agreement lists the changed clauses with citations to both files. (Built and tested with fakes on 16 Dec 2026; the live check is one Groq call, still to run.)
+**Done when:** comparing version 1 and version 2 of the test set's service agreement lists the changed clauses with citations to both files. Passed live on 16 Dec 2026 (1 Groq call on gpt-oss-120b): all 5 changes from the fact sheet found, each cited to both files with pages; the added data protection clause cited to v2 only. See `eval/results/compare_live.md`.
 
 ### Phase 5: Docker, deploy, evaluate (1–2 weeks)
 
