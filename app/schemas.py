@@ -185,6 +185,9 @@ class Answer(BaseModel):
     citations: list[Citation]  # only labels we actually sent
     verified: bool  # False = no valid citation survived
     not_found: bool  # True = similarity below threshold
+    # The documents actually searched: the ticked ones that still exist, or the whole
+    # workspace when none were ticked. Lets the page show the real scope of an answer.
+    searched_doc_ids: list[str] = []
 
 
 class Passage(PageRange):  # GET /chunks/{chunk_id}: what a citation click shows
@@ -319,4 +322,4 @@ class CompareRequest(BaseModel):  # body of POST /compare
 
 
 # Bookmark: browser localStorage only
-# {"id", "kind": "answer|passage|report_section", "doc_id", "chunk_id"?, "text", "saved_at"}
+# {"id", "kind": "answer|passage|overview|report_section", "doc_id", "chunk_id"?, "text", "saved_at"}

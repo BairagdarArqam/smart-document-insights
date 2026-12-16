@@ -1,6 +1,6 @@
 """Overview endpoints: a document's Overview, and the list of sections."""
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 
 from app import config, rate_limit
 from app.deps import get_llm, get_map_llm, get_meta_store, get_vector_store, get_workspace_id
@@ -17,6 +17,7 @@ def document_overview(
     doc_id: str,
     request: Request,
     language: str = "auto",
+    cached_only: bool = False,
     workspace_id: str = Depends(get_workspace_id),
     vector_store: VectorStore = Depends(get_vector_store),
     meta_store: MetaStore = Depends(get_meta_store),
@@ -30,8 +31,13 @@ def document_overview(
         # Only a new Overview costs LLM calls, so only that counts; cached opens are free.
         rate_limit.limiter.check(ip, "overview", config.RATE_LIMIT_OVERVIEW)
 
-    return get_overview(workspace_id, doc_id, language, vector_store, meta_store, llm,
-                        map_llm, before_generate=count_against_limit)
+    overview = get_overview(workspace_id, doc_id, language, vector_store, meta_store, llm,
+                            map_llm, before_generate=count_against_limit,
+                            cached_only=cached_only)
+    if overview is None:
+        # cached_only and nothing made yet: "no content", with no LLM call and no limit used.
+        return Response(status_code=204)
+    return overview
 
 
 @router.get("/sections", response_model=list[SectionInfo])

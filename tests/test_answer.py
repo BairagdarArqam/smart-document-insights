@@ -149,3 +149,22 @@ def test_missing_groq_key_gives_a_friendly_503(api):
 def test_groq_llm_without_a_key_fails_before_any_network_call():
     with pytest.raises(LLMUnavailableError):
         GroqLLM(api_key="").complete("system", "user")
+
+
+def test_the_answer_lists_the_documents_that_were_searched(api):
+    lease = api.upload(WS, ("lease.txt", LEASE)).json()["documents"][0]["id"]
+    other = api.upload(WS, ("other.txt", b"The fee is Rs 7,000.")).json()["documents"][0]["id"]
+    theirs = api.upload(OTHER_WS, ("x.txt", b"Secret.")).json()["documents"][0]["id"]
+    api.llm.replies = ["The deposit is Rs 1,50,000 [S1].", "The deposit is Rs 1,50,000 [S1]."]
+    everything = ask(api, "What is the security deposit?").json()
+    assert sorted(everything["searched_doc_ids"]) == sorted([lease, other])
+    # Ticked ids that are gone or belong to another workspace are not "searched".
+    ticked = ask(api, "What is the security deposit?", doc_ids=[lease, "gone", theirs]).json()
+    assert ticked["searched_doc_ids"] == [lease]
+
+
+def test_not_found_also_says_what_was_searched(api, monkeypatch):
+    lease = api.upload(WS, ("lease.txt", LEASE)).json()["documents"][0]["id"]
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.99)
+    body = ask(api, "Who won the cricket match?").json()
+    assert body["not_found"] and body["searched_doc_ids"] == [lease]

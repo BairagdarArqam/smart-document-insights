@@ -84,6 +84,9 @@ All other endpoints have no limit.
 - `section_source`: `auto` (detected at the first Overview) or `user` (set by PATCH).
 - `language`: `en`, `hi`, `mr` (or another code if detected).
 - `status`: `processing`, `ready` or `failed`.
+- `times_opened`: how often the document's Overview was opened (`GET
+  /documents/{id}/overview`, cached or new; a `cached_only` peek does not count). Used by
+  the Library's `sort=opened`.
 
 **Evidence**: a short exact quote and the chunk it comes from. The server checks every
 quote against its chunk and drops the ones it cannot find.
@@ -310,7 +313,8 @@ question in another language than the documents is also translated for search.
     }
   ],
   "verified": true,
-  "not_found": false
+  "not_found": false,
+  "searched_doc_ids": ["9b1f0c4e…"]
 }
 ```
 
@@ -319,6 +323,10 @@ question in another language than the documents is also translated for search.
 - `not_found: true`: nothing relevant was found (below the threshold, or the LLM said so).
   `answer` then holds a short "not found" message in the answer language, `citations`
   is empty and `verified` is `false`. Check `not_found` first.
+- `searched_doc_ids`: the documents actually searched: the `doc_ids` sent that exist in
+  this workspace, or every document of the workspace when none were sent. Ids that are
+  unknown, deleted or from another workspace are left out, so the page can show the true
+  scope ("Searched 2 documents"). Present on `not_found` answers too.
 
 **Errors**
 
@@ -343,13 +351,22 @@ over the document, LLM calls); later calls return the cached copy.
 **Request**
 
 - Header: `X-Workspace-Id`
-- Query: `language` = `auto` (default: the document's own language, English if it is not
-  en/hi/mr), `en`, `hi` or `mr`. Each language is cached on its own; the facts and quotes
-  are extracted once and reused for every language.
+- Query:
+  - `language` = `auto` (default: the document's own language, English if it is not
+    en/hi/mr), `en`, `hi` or `mr`. Each language is cached on its own; the facts and
+    quotes are extracted once and reused for every language.
+  - `cached_only` = `false` (default) or `true`. With `true` the server never builds an
+    Overview: it returns the cached one, or **204 No Content** if there is none yet in
+    that language. No LLM call, no rate limit used, and `times_opened` is not counted. Use
+    it to show an existing Overview without spending a Groq call (e.g. in the Library).
 
 ```
 GET /documents/9b1f0c4e…/overview?language=en
+GET /documents/9b1f0c4e…/overview?language=en&cached_only=true
 ```
+
+**Response 204** (only with `cached_only=true`): no Overview in this language yet. Empty
+body.
 
 **Response 200**
 
@@ -421,7 +438,7 @@ GET /documents/9b1f0c4e…/overview?language=en
 | 400 | `The overview language must be one of: auto, en, hi, mr.` |
 | 400 | missing or invalid `X-Workspace-Id` |
 | 404 | `That document no longer exists.` |
-| 429 | overview rate limit (only when a new Overview would be built) |
+| 429 | overview rate limit (only when a new Overview would be built; never with `cached_only=true`) |
 | 503 | `We couldn't write the overview right now. Please try again in a minute.` or the Groq busy / no-key messages |
 
 ---

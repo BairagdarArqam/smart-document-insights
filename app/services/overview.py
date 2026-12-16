@@ -419,12 +419,16 @@ def get_overview(
     llm,
     map_llm,
     before_generate: Callable[[], None] | None = None,
-) -> Overview:
+    cached_only: bool = False,
+) -> Overview | None:
     """The cached Overview, or a new one. `before_generate` runs only when LLM calls are
     about to be made (the route uses it for the rate limit, so cached opens are free).
 
     The ranking is recomputed on every open: it is cheap, code only, and new questions
     (signal Q) can change the order. The LLM's section summaries are kept by section.
+
+    `cached_only=True` never makes an Overview: it returns the cached one, or None if
+    there is none yet. Such a peek is not an "open", so times_opened stays the same.
     """
     document = meta_store.get_document(workspace_id, doc_id)
     if document is None:
@@ -437,6 +441,8 @@ def get_overview(
     hits = meta_store.get_question_hits(workspace_id, doc_id)
 
     overview = meta_store.get_overview(workspace_id, doc_id, language)
+    if overview is None and cached_only:
+        return None
     if overview is None:
         if before_generate:
             before_generate()
@@ -453,7 +459,8 @@ def get_overview(
         overview = reduce_overview(document, extraction, chunks, ranked, language, llm)
         meta_store.save_overview(workspace_id, overview)
 
-    meta_store.save_document(document.model_copy(update={"times_opened": document.times_opened + 1}))
+    if not cached_only:
+        meta_store.save_document(document.model_copy(update={"times_opened": document.times_opened + 1}))
     summaries = {s.section_key: s.summary for s in overview.sections}
     ranked = rank_sections(chunks, embeddings, get_pack(overview.section).keywords, hits)
     return overview.model_copy(update={"sections": [

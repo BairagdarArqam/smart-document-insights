@@ -387,3 +387,17 @@ def test_acts_list_has_the_state_stamp_act_and_easements():
     assert ACTS_BY_ID["maharashtra_stamp_act_1958"].url.endswith("/22026")
     assert ACTS_BY_ID["easements_act_1882"].url.endswith("/2349")
     assert "Maharashtra" in ACTS_BY_ID["indian_stamp_act_1899"].about
+
+
+def test_cached_only_peeks_without_llm_calls_limits_or_counting_an_open(uploaded, monkeypatch):
+    monkeypatch.setattr(config, "RATE_LIMIT_OVERVIEW", 1)
+    # Nothing made yet: 204, no LLM call, and the one allowed new Overview is not used up.
+    response = overview(uploaded, cached_only="true")
+    assert response.status_code == 204 and response.content == b""
+    assert uploaded.llm.calls == []
+    uploaded.llm.replies = [DETECT, MAP, REDUCE]
+    assert overview(uploaded).status_code == 200  # opened: times_opened 1
+    peek = overview(uploaded, cached_only="true")
+    assert peek.status_code == 200 and peek.json()["section"] == "legal"
+    assert len(uploaded.llm.calls) == 3
+    assert uploaded.meta_store.get_document(WS, uploaded.doc_id).times_opened == 1

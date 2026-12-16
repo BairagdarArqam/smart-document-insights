@@ -207,6 +207,17 @@ def ask(
     """Answer a question from the workspace's documents, with checked citations."""
     question = check_question(question)
     language = resolve_answer_language(answer_language, question)
+    searched = [d.id for d in meta_store.list_documents(workspace_id)
+                if not doc_ids or d.id in doc_ids]
+    answer = _answer(question, language, workspace_id, embedder, vector_store, meta_store,
+                     llm, doc_ids)
+    return answer.model_copy(update={"searched_doc_ids": searched})
+
+
+def _answer(question: str, language: str, workspace_id: str, embedder: Embedder,
+            vector_store: VectorStore, meta_store: MetaStore, llm,
+            doc_ids: list[str] | None) -> Answer:
+    """The answer itself: search, threshold, LLM, citation check, one retry."""
     hits, _ = find_sources(question, workspace_id, embedder, vector_store, meta_store, llm,
                            doc_ids)
     best = max((hit.similarity for hit in hits), default=0.0)
