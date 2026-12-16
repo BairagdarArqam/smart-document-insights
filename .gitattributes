@@ -1,3 +1,8 @@
 # The evaluation documents are compared byte for byte (see eval/docs/manifest.json),
 # so git must never change their line endings.
 eval/docs/** -text
+# Files read by Docker or Linux shells keep Unix line endings on every checkout, so a
+# line continuation never ends in a Windows carriage return.
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+*.sh text eol=lf
