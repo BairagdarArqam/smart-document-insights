@@ -4,9 +4,13 @@ The pages are joined into one text before splitting, so a clause that runs onto 
 next page stays in one chunk. We remember where each page starts in that text, which
 tells us the range of pages (page_start to page_end) every chunk covers.
 
-Every chunk also gets the nearest heading above it and a `section_key` that groups
-chunks under the same heading. Phase 2 ranks those groups. Headings come from extract.py,
-which reads font size and bold; plain text files fall back to simple text rules.
+The text is first cut at every heading, and each heading's block is split on its own,
+so a chunk never runs across a heading. (Before, a 1,200-character chunk could hold two
+or three short clauses or agenda items, and only the heading above its start counted:
+the others never became sections.) Every chunk gets its block's heading and a
+`section_key` that groups chunks under the same heading. Phase 2 ranks those groups.
+Headings come from extract.py, which reads font size and bold; plain text files fall
+back to simple text rules.
 
 Tables arrive from extract.py as rows under a header row ("| Month | Revenue |"). When a
 chunk starts in the middle of a table, we put the header row in front of it, so its
@@ -125,27 +129,58 @@ def page_at(offset: int, starts: list[int], numbers: list[int]) -> int:
     return numbers[bisect_right(starts, offset) - 1]
 
 
+def heading_blocks(text: str, headings: list[tuple[int, str]]) -> list[tuple[int, int, str | None]]:
+    """Cut the text at every heading: (start, end, heading) for each block.
+
+    Text before the first heading is a block with no heading. A heading with nothing
+    under it (say "PART A" right above "1. Definitions") joins the block after it and
+    gives way to that block's heading, the more specific one. A short block that does
+    have text, like a two-line clause, stays a block of its own: merging it would hide
+    the next heading again.
+    """
+    at = {offset: heading for offset, heading in headings if 0 <= offset < len(text)}
+    edges = sorted(at.keys() | {0}) + [len(text)]
+    blocks: list[tuple[int, int, str | None]] = []
+    start = 0
+    for begin, end in zip(edges, edges[1:]):
+        body = text[begin:end].split("\n", 1)[1] if begin in at and "\n" in text[begin:end] else ""
+        heading_only = begin in at and not body.strip()
+        if heading_only and end < len(text):
+            continue  # nothing under it: the block starting at `end` takes this text
+        blocks.append((start, end, at.get(begin)))
+        start = end
+    return blocks
+
+
+def document_headings(pages: list[ExtractedPage], text: str, starts: list[int],
+                      numbers: list[int]) -> list[tuple[int, str]]:
+    """(offset in the joined text, heading) for every heading of the document: from
+    extract.py's font reading, or from text rules for files without formatting."""
+    if all(page.headings is None for page in pages):
+        return _headings_with_offsets(text)
+    return _found_headings(pages, starts, numbers)
+
+
 def chunk_pages(pages: list[ExtractedPage], workspace_id: str, doc_id: str) -> list[Chunk]:
     """Split the document into chunks, each with the range of pages it covers."""
     text, starts, numbers = join_pages(pages)
     if not text.strip():
         return []
-    if all(page.headings is None for page in pages):
-        headings = _headings_with_offsets(text)
-    else:
-        headings = _found_headings(pages, starts, numbers)
+    headings = document_headings(pages, text, starts, numbers)
     tables = _table_bodies(text)
 
     pieces: list[tuple[int, int, str, str | None]] = []  # (page_start, page_end, text, heading)
     search_from = 0
-    for piece in _splitter.split_text(text):
+    blocks = heading_blocks(text, headings)
+    split = ((piece, heading) for start, end, heading in blocks
+             for piece in _splitter.split_text(text[start:end]))
+    for piece, heading in split:
         # Find where the chunk sits in the joined text, to know its pages and heading.
         start = text.find(piece, search_from)
         if start == -1:
             start = search_from
         search_from = start + 1
         end = start + len(piece) - 1  # offset of the chunk's last character
-        above = [h for offset, h in headings if offset <= start]
         # The header is a label added in front, so it doesn't change the page range.
         header = next((h for body_start, body_end, h in tables if body_start <= start < body_end), None)
         if header and not piece.startswith(header):
@@ -155,7 +190,7 @@ def chunk_pages(pages: list[ExtractedPage], workspace_id: str, doc_id: str) -> l
                 page_at(start, starts, numbers),
                 page_at(end, starts, numbers),
                 piece,
-                above[-1] if above else None,
+                heading,
             )
         )
 

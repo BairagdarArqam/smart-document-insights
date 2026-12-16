@@ -4,10 +4,12 @@ Usage:  python eval/chunk_report.py
 
 For each document it prints the page count, number of chunks, average and longest chunk
 (in characters), how many chunks cross a page break, and what share of chunks has a
-heading. Then, for every evidence phrase in eval/questions.jsonl, it checks that the
-phrase sits inside a single chunk whose page range covers the expected pages. If it
-doesn't, retrieval can never return the whole answer with the right page, so the
-problem is listed at the end.
+heading, and how many of the headings found in the document head a section ("kept"; a
+heading that sits inside another heading's chunk is lost to the Overview's ranking).
+Then, for every evidence phrase in eval/questions.jsonl, it checks that the phrase sits
+inside a single chunk that shares a page with the answer. If it doesn't,
+retrieval can never return that part of the answer with the right page, so the problem
+is listed at the end.
 """
 
 import json
@@ -22,8 +24,8 @@ QUESTIONS = EVAL_DIR / "questions.jsonl"
 sys.path.insert(0, str(EVAL_DIR.parent))  # so `app` imports when run as a script
 
 from app.errors import AppError  # noqa: E402
-from app.schemas import Chunk  # noqa: E402
-from app.services.chunk import chunk_pages  # noqa: E402
+from app.schemas import Chunk, ExtractedPage  # noqa: E402
+from app.services.chunk import chunk_pages, document_headings, join_pages  # noqa: E402
 from app.services.extract import extract_pages  # noqa: E402
 from eval.readback import normalise  # noqa: E402
 
@@ -52,7 +54,11 @@ def check_evidence(chunks: list[Chunk], questions: list[dict]) -> tuple[int, int
             total += 1
             wanted = normalise(phrase)
             holders = [chunk for chunk, text in texts if wanted in text]
-            if any(c.page_start <= question["page_start"] and c.page_end >= question["page_end"]
+            # Each phrase must sit whole in one chunk that shares a page with the answer.
+            # For a one-page answer that chunk covers the page. An answer with one phrase
+            # on p. 1 and one on p. 2 is rightly found in two chunks, cited p. 1 and p. 2,
+            # so a chunk need not cover all the answer's pages.
+            if any(c.page_start <= question["page_end"] and c.page_end >= question["page_start"]
                    for c in holders):
                 found += 1
                 continue
@@ -63,18 +69,28 @@ def check_evidence(chunks: list[Chunk], questions: list[dict]) -> tuple[int, int
     return found, total, problems
 
 
-def report_line(name: str, pages: int, chunks: list[Chunk], found: int, total: int) -> str:
+def headings_kept(pages: list[ExtractedPage], chunks: list[Chunk]) -> str:
+    """ "9/9": headings found in the document / those that head a chunk."""
+    text, starts, numbers = join_pages(pages)
+    found = document_headings(pages, text, starts, numbers) if text.strip() else []
+    used = {c.heading for c in chunks}
+    return f"{sum(heading in used for _, heading in found)}/{len(found)}"
+
+
+def report_line(name: str, pages: list[ExtractedPage], chunks: list[Chunk], found: int,
+                total: int) -> str:
     sizes = [len(c.text) for c in chunks] or [0]
     crossing = sum(c.page_end > c.page_start for c in chunks)
     headed = 100 * sum(c.heading is not None for c in chunks) // max(len(chunks), 1)
-    return (f"{name:<44}{pages:>6}{len(chunks):>7}{statistics.mean(sizes):>6.0f}"
-            f"{max(sizes):>6}{crossing:>7}{headed:>5}%{f'{found}/{total}':>9}")
+    return (f"{name:<44}{len(pages):>6}{len(chunks):>7}{statistics.mean(sizes):>6.0f}"
+            f"{max(sizes):>6}{crossing:>7}{headed:>5}%{headings_kept(pages, chunks):>9}"
+            f"{f'{found}/{total}':>9}")
 
 
 def main() -> None:
     questions = load_questions()
     print(f"{'document':<44}{'pages':>6}{'chunks':>7}{'avg':>6}{'max':>6}{'x-page':>7}"
-          f"{'head%':>6}{'evid ok':>9}")
+          f"{'head%':>6}{'kept':>9}{'evid ok':>9}")
     all_found, all_total, all_problems = 0, 0, []
     for path in sorted(p for p in DOCS.iterdir() if p.suffix in DOC_TYPES):
         try:
@@ -87,7 +103,7 @@ def main() -> None:
         found, total, problems = check_evidence(chunks, questions.get(path.name, []))
         all_found, all_total = all_found + found, all_total + total
         all_problems += problems
-        print(report_line(path.name, len(pages), chunks, found, total))
+        print(report_line(path.name, pages, chunks, found, total))
 
     print(f"\nEvidence inside one chunk with the right page range: {all_found}/{all_total}")
     for problem in all_problems:

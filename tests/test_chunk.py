@@ -1,10 +1,14 @@
 """Tests for services/chunk.py."""
 
+from pathlib import Path
+
 import pytest
 
 from app import config
 from app.schemas import ExtractedPage
-from app.services.chunk import chunk_pages, is_heading
+from app.services.chunk import chunk_pages, heading_blocks, is_heading
+from app.services.extract import extract_pages
+from app.services.rank import rank_sections
 
 
 def page(number: int, text: str, is_scan: bool = False, headings: list[str] | None = None) -> ExtractedPage:
@@ -270,3 +274,57 @@ def test_text_rules_are_used_when_the_file_has_no_formatting():
     chunks = chunk_pages([page(1, "1. Rent\n" + long_text(20, "rent"))], "ws", "doc")
     assert chunks[0].heading == "1. Rent"
 
+
+
+# --- Cutting at headings: a chunk never runs across a heading ---
+
+
+def test_short_clauses_each_start_their_own_chunk():
+    """Three short clauses fit in one 1,200-character chunk, but each gets its own, so
+    every heading becomes a section (before, only the first one did)."""
+    text = ("1. Rent\nThe rent is Rs 9,000 a month.\n"
+            "2. Deposit\nThe deposit is Rs 50,000.\n"
+            "3. Notice\nEither party gives one month's notice.")
+    headings = ["1. Rent", "2. Deposit", "3. Notice"]
+    chunks = chunk_pages([page(1, text, headings=headings)], "ws", "doc")
+    assert [c.heading for c in chunks] == headings
+    assert chunks[2].text == "3. Notice\nEither party gives one month's notice."
+    assert len({c.section_key for c in chunks}) == 3
+
+
+def test_a_heading_with_nothing_under_it_joins_the_next_block():
+    """ "PART A" sits right above "1. Definitions": one chunk, under the more specific
+    heading. A two-line clause with text of its own stays separate however short."""
+    text = ("PART A\n1. Definitions\nRent means the monthly licence fee.\n"
+            "2. Term\nEleven months.")
+    blocks = heading_blocks(text, [(0, "PART A"), (7, "1. Definitions"),
+                                   (text.index("2. Term"), "2. Term")])
+    assert [(text[s:e].split("\n")[0], h) for s, e, h in blocks] == [
+        ("PART A", "1. Definitions"), ("2. Term", "2. Term")]
+
+
+def test_text_before_the_first_heading_is_its_own_block():
+    text = "Agreement made at Pune.\n1. Rent\nRs 9,000."
+    blocks = heading_blocks(text, [(text.index("1. Rent"), "1. Rent")])
+    assert [h for _, _, h in blocks] == [None, "1. Rent"]
+
+
+def test_board_minutes_every_agenda_item_is_a_section():
+    """The real test document: agenda items 1, 3, 5 and 6 used to vanish inside the
+    chunk of the item before them, and item 3's text was filed under item 2."""
+    path = Path(__file__).parent.parent / "eval" / "docs" / "board_minutes_suryoday_textiles.pdf"
+    pages = extract_pages(path.read_bytes(), path.name)
+    chunks = chunk_pages(pages, "ws", "minutes")
+    items = ["1. Quorum and Leave of Absence", "2. Minutes of the Previous Meeting",
+             "3. Unaudited Results for the Quarter Ended 31st December, 2025",
+             "4. Expansion of the Weaving Unit at Shiroli", "5. Interim Dividend",
+             "6. Appointment of Internal Auditors", "7. Any Other Business"]
+    headings = [c.heading for c in chunks]
+    assert all(item in headings for item in items)
+    # Item 3's text is under item 3, not item 2.
+    results = next(c for c in chunks if c.text.startswith("3. Unaudited Results"))
+    assert results.heading == items[2]
+    assert not any(c.heading == items[1] and "Unaudited Results" in c.text for c in chunks)
+    # And the Overview's ranking sees all seven.
+    titles = {s.title for s in rank_sections(chunks, {}, [], {})}
+    assert set(items) <= titles
