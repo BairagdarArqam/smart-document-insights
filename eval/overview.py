@@ -16,7 +16,9 @@ the matcher can be checked by hand.
 Fact recall: each fact sheet lists the facts its document contains (eval/factsheets).
 A fact counts as found when one Overview item (a fact, warning or Act, with its quotes)
 shares a distinctive number with it (a decimal, a percentage, an amount, anything of 3+
-digits except a year), or, if the fact has no such number, at least half of its words.
+digits except a year), or, if the fact has no such number, at least half of its words AND
+all of its small numbers ("within 15 days" must not match an item without 15). Number
+words count as digits: "six", "छह" and "सहा" are all 6.
 """
 
 import argparse
@@ -64,8 +66,64 @@ def distinctive_numbers(tokens: list[str]) -> set[str]:
     def distinctive(token: str) -> bool:
         if "." in token:
             return True
-        return len(token) >= 3 and not (len(token) == 4 and token[:2] in ("19", "20"))
+        return len(token) >= 3 and not is_year(token)
     return {t for t in tokens if t[0].isdigit() and distinctive(t)}
+
+
+# Number words, so "6 (six) months" in a fact matches "six months" in an item. English
+# 0-19 and the tens (compounds like "twenty-four" are built in numbers_in); Hindi and
+# Marathi 0-31, the tens and 100, which covers dates, notice periods and terms.
+NUMBER_WORDS = {
+    # English
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+    "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
+    "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
+    "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+    "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100,
+    # Hindi
+    "शून्य": 0, "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पाँच": 5, "पांच": 5, "छह": 6, "छः": 6,
+    "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14,
+    "पंद्रह": 15, "पन्द्रह": 15, "सोलह": 16, "सत्रह": 17, "अठारह": 18, "उन्नीस": 19,
+    "बीस": 20, "इक्कीस": 21, "बाईस": 22, "तेईस": 23, "चौबीस": 24, "पच्चीस": 25,
+    "छब्बीस": 26, "सत्ताईस": 27, "अट्ठाईस": 28, "उनतीस": 29, "तीस": 30, "इकतीस": 31,
+    "चालीस": 40, "पचास": 50, "साठ": 60, "सत्तर": 70, "अस्सी": 80, "नब्बे": 90, "सौ": 100,
+    # Marathi (words shared with Hindi, such as तीन, चार, सात, आठ, तीस, साठ, are above)
+    "दोन": 2, "पाच": 5, "सहा": 6, "नऊ": 9, "दहा": 10, "अकरा": 11, "बारा": 12,
+    "तेरा": 13, "चौदा": 14, "पंधरा": 15, "सोळा": 16, "सतरा": 17, "अठरा": 18,
+    "एकोणीस": 19, "वीस": 20, "एकवीस": 21, "बावीस": 22, "तेवीस": 23, "चोवीस": 24,
+    "पंचवीस": 25, "सव्वीस": 26, "सत्तावीस": 27, "अठ्ठावीस": 28, "एकोणतीस": 29,
+    "एकतीस": 31, "चाळीस": 40, "पन्नास": 50, "ऐंशी": 80, "नव्वद": 90, "शंभर": 100,
+}
+ENGLISH_TENS = {"twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"}
+
+
+def is_year(token: str) -> bool:
+    return len(token) == 4 and token[:2] in ("19", "20")
+
+
+def numbers_in(tokens: list[str]) -> set[str]:
+    """Every number in the tokens, written as digits: "06", "six" and "सहा" give "6",
+    and "twenty", "four" (from "twenty-four") gives "24"."""
+    found = set()
+    for i, token in enumerate(tokens):
+        if token.isdigit():
+            found.add(str(int(token)))  # "06" and "6" are the same number
+        elif token[0].isdigit():
+            found.add(token)  # a decimal such as 48.60
+        elif token in NUMBER_WORDS:
+            value = NUMBER_WORDS[token]
+            found.add(str(value))
+            following = tokens[i + 1] if i + 1 < len(tokens) else ""
+            if token in ENGLISH_TENS and NUMBER_WORDS.get(following, 10) < 10:
+                found.add(str(value + NUMBER_WORDS[following]))
+    return found
+
+
+def small_numbers(tokens: list[str]) -> set[str]:
+    """The numbers that are not distinctive and not years: 6, 15, 24 (as digits)."""
+    distinctive = distinctive_numbers(tokens)
+    plain = [t for t in tokens if not (t in distinctive or is_year(t))]
+    return numbers_in(plain)
 
 
 def matching_item(fact: str, texts: list[str]) -> str | None:
@@ -76,12 +134,15 @@ def matching_item(fact: str, texts: list[str]) -> str | None:
     """
     wanted = tokenize(fact)
     numbers = distinctive_numbers(wanted)
+    small = small_numbers(wanted)
     words = {t for t in wanted if not t[0].isdigit() and len(t) > 2}
     for text in texts:
-        have = set(tokenize(text))
+        tokens = tokenize(text)
+        have = set(tokens)
         if numbers and numbers & have:
             return text
-        if not numbers and words and len(words & have) >= len(words) / 2:
+        if (not numbers and words and len(words & have) >= len(words) / 2
+                and small <= numbers_in(tokens)):
             return text
     return None
 

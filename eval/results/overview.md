@@ -4,7 +4,7 @@ Map parts of up to 3000 tokens, at most 4 map calls per document. Fact recall = 
 
 | Run | Documents | Fact recall | Quotes kept | of which relabelled | Parts read | Sections detected | Overviews built | Groq calls |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `openai_gpt-oss-20b_map_only` | 21 | 83/113 (73%) | 611/661 (92%) | 163 | 28/47 | - | - | 28 |
+| `openai_gpt-oss-20b_map_only` | 21 | 82/113 (73%) | 611/661 (92%) | 163 | 28/47 | - | - | 28 |
 
 ## `openai_gpt-oss-20b_map_only`: missed facts
 
@@ -20,6 +20,7 @@ Map parts of up to 3000 tokens, at most 4 map calls per document. Fact recall = 
 - vindhya_agro_q4_fy26_results.pdf: full_year
 - paraspar_sammati_ghatasphot_karar.pdf: alimony, custody, visits, marriage
 - mutual_nda_kestrel_orbitline.pdf: oral, non_solicit
+- kirayanama_bhopal_hi.pdf: increase
 - it_support_agreement_v1.pdf: p1
 - literature_review_groundwater.pdf: joshi, pumping
 - paper_crop_disease_two_column.pdf: quantised, ablation

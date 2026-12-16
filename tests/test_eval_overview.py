@@ -7,7 +7,7 @@ import pytest
 from app.schemas import Coverage, Evidence, Extraction, Fact, PageRange, Warning
 from app.errors import LLMUnavailableError
 from eval.llm_cache import CachingLLM
-from eval.overview import fact_found, item_texts, load_factsheets, matching_item
+from eval.overview import fact_found, item_texts, load_factsheets, matching_item, numbers_in
 
 
 def test_a_fact_is_found_by_a_distinctive_number():
@@ -64,3 +64,30 @@ def test_offline_cache_never_calls_groq(tmp_path):
     with pytest.raises(LLMUnavailableError):
         llm.complete("system", "user")
     assert llm.calls == 0
+
+
+def test_a_word_match_also_needs_the_small_numbers():
+    """The false positive found by hand: the item has the words but not the 15 days."""
+    fact = "within 15 (fifteen) days of the Licensee handing over possession"
+    assert not fact_found(fact, ["Licensee hands over vacant possession of the Premises"])
+    assert fact_found(fact, ["deposit refunded within 15 days of the Licensee handing over "
+                             "possession"])
+
+
+def test_number_words_count_as_digits():
+    fact = "The first 6 (six) months of the licence period shall be a lock-in period"
+    assert fact_found(fact, ["Early exit during the first six months of the lock-in period"])
+    assert not fact_found(fact, ["Early exit during the first three months of the lock-in "
+                                 "period"])
+
+
+def test_numbers_in_reads_english_compounds_and_hindi_marathi_words():
+    assert numbers_in(["twenty", "four", "months"]) >= {"24"}
+    assert numbers_in(["06", "छह", "सहा", "दो", "दोन"]) == {"6", "2"}
+    assert numbers_in(["48.60"]) == {"48.60"}
+
+
+def test_a_distinctive_number_match_does_not_need_the_small_numbers():
+    # The amount already identifies the fact; the item need not repeat "96 looms".
+    assert fact_found("add 96 air-jet looms at a total cost of ₹48.60 crore",
+                      ["₹48.60 crore at a total cost of ₹48.60 crore"])
