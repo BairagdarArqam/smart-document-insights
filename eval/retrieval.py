@@ -38,6 +38,7 @@ from app.services.ingest import ingest_file  # noqa: E402
 from app.storage.chroma_store import ChromaVectorStore  # noqa: E402
 from app.storage.sqlite_store import SqliteMetaStore  # noqa: E402
 from eval.llm_cache import CachingLLM  # noqa: E402
+from eval.notes import kept_notes  # noqa: E402
 from eval.readback import normalise  # noqa: E402
 
 LIBRARY = "00000000-0000-0000-0000-00000000aaaa"
@@ -184,19 +185,6 @@ def summary(rows: list[dict], failed_calls: int = 0) -> str:
     if not misses:
         lines.append("None.")
     return "\n".join(lines) + "\n"
-
-
-NOTES_HEADING = "\n## Notes\n"
-
-
-def kept_notes(path: Path) -> str:
-    """The hand-written "## Notes" section at the end of the old report, so a rerun
-    replaces the numbers but keeps the notes (decisions, known regressions)."""
-    if not path.exists():
-        return ""
-    text = path.read_text(encoding="utf-8")
-    at = text.find(NOTES_HEADING)
-    return text[at:] if at != -1 else ""
 
 
 def main() -> None:

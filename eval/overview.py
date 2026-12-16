@@ -6,6 +6,9 @@ Usage:
   python eval/overview.py
       the app's full path (section detection, map with MAP_MODEL, reduce with GROQ_MODEL)
       for every test document: the Phase 2 "done when" check
+  python eval/overview.py --map-model openai/gpt-oss-20b --map-only --section financial --tag financial_pack
+      only one section's documents, saved under its own name so the full runs stay as
+      they are (used to measure the completed financial pack)
 
 Needs the "ml" extra (real embedding model, for ranking) and GROQ_API_KEY. Replies are
 cached in eval/results/llm_cache_overview.json, so a run stopped by Groq's daily limit
@@ -48,6 +51,7 @@ from app.services.retrieve import tokenize  # noqa: E402
 from app.storage.chroma_store import ChromaVectorStore  # noqa: E402
 from app.storage.sqlite_store import SqliteMetaStore  # noqa: E402
 from eval.llm_cache import CachingLLM  # noqa: E402
+from eval.notes import kept_notes  # noqa: E402
 
 CACHE = RESULTS / "llm_cache_overview.json"
 STOP_AFTER_FAILURES = 3  # in a row: usually the daily limit, so stop and rerun later
@@ -162,7 +166,8 @@ def load_factsheets() -> list[dict]:
     return sheets
 
 
-def run(map_model: str, map_only: bool, offline: bool = False) -> list[dict]:
+def run(map_model: str, map_only: bool, offline: bool = False,
+        section: str | None = None) -> list[dict]:
     map_llm = CachingLLM(CACHE, map_model, offline=offline)
     llm = CachingLLM(CACHE, offline=offline)
     embedder = E5Embedder()
@@ -172,6 +177,8 @@ def run(map_model: str, map_only: bool, offline: bool = False) -> list[dict]:
         vector_store = ChromaVectorStore(path=str(Path(temp) / "chroma"))
         meta_store = SqliteMetaStore(path=":memory:")
         for sheet in load_factsheets():
+            if section and sheet["section"] != section:
+                continue
             if failures_in_a_row >= STOP_AFTER_FAILURES:
                 print("Stopping: Groq keeps failing (daily limit?). Rerun later to continue.")
                 break
@@ -274,13 +281,18 @@ def main() -> None:
     parser.add_argument("--map-only", action="store_true")
     parser.add_argument("--offline", action="store_true",
                         help="use cached replies only, never call Groq")
+    parser.add_argument("--section", help="only the documents of this section, e.g. financial")
+    parser.add_argument("--tag", default="",
+                        help="added to the results file name, so a run doesn't replace "
+                             "another one (e.g. --section financial --tag financial_pack)")
     args = parser.parse_args()
-    rows = run(args.map_model, args.map_only, args.offline)
+    rows = run(args.map_model, args.map_only, args.offline, args.section)
     RESULTS.mkdir(exist_ok=True)
-    out = RESULTS / f"overview_{slug(args.map_model, args.map_only)}.jsonl"
+    name = slug(args.map_model, args.map_only) + (f"_{args.tag}" if args.tag else "")
+    out = RESULTS / f"overview_{name}.jsonl"
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
                    encoding="utf-8")
-    report = summary()
+    report = summary().rstrip("\n") + "\n" + kept_notes(RESULTS / "overview.md")
     (RESULTS / "overview.md").write_text(report, encoding="utf-8")
     print(report)
 

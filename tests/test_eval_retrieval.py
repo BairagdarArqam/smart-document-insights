@@ -1,7 +1,8 @@
 """The helpers behind eval/retrieval.py (the script itself needs the real model)."""
 
 from app.storage.base import SearchHit
-from eval.retrieval import evidence_rank, group_of, kept_notes, summary
+from eval.notes import kept_notes
+from eval.retrieval import evidence_rank, group_of, summary
 from tests.conftest import make_chunk
 
 WS = "11111111-1111-1111-1111-111111111111"
