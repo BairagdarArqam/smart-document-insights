@@ -228,7 +228,7 @@
             <option value="mr">मराठी (Marathi)</option>
             </select>
           </label>
-          <p class="text-xs text-slate-500">A new report uses one AI request from today's limit. The same report again is free.</p>
+          <p id="report-quota" class="text-xs text-slate-500" aria-live="polite" hidden></p>
           <p id="report-problem" class="text-xs text-red-700" hidden></p>
           <button id="report-generate" type="submit" class="btn btn-primary w-full">Write the report</button>
         </form>
@@ -260,7 +260,7 @@
           </select>
         </label>
         <div class="flex flex-col gap-1 sm:col-span-2">
-          <p class="text-xs text-slate-500">A new comparison uses one AI request from today's limit. The same comparison again is free.</p>
+          <p id="compare-quota" class="text-xs text-slate-500" aria-live="polite" hidden></p>
           <p id="compare-problem" class="text-xs text-red-700" hidden></p>
           <button id="compare-run" type="submit" class="btn btn-primary sm:self-start">Compare</button>
         </div>

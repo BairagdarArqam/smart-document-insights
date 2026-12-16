@@ -2,13 +2,17 @@
 //
 // The server pairs the parts of A and B in code and says which are the same, changed, or
 // only in one document; the AI then describes the differences, citing [A4] / [B4]
-// labels. This page shows those differences first, then every part side by side. For a
-// changed part we fetch both passages (GET /chunks) and highlight the words that differ,
-// with a plain word diff in diff.js: code, not AI.
+// labels. This page shows those differences first, then every part side by side, using
+// the passage text the server sends with each part (a_text / b_text). For a changed part
+// the words that differ are highlighted by a plain word diff in diff.js: code, not AI.
+//
+// Each time the choice changes we "peek" (cached_only=true): if this exact comparison was
+// made before, it is shown at once and costs nothing; if not, a note says making it uses
+// one AI request.
 
 import * as api from "../api.js";
 import { wordDiff, sideOf } from "../diff.js";
-import { button, el, errorBox, fillSelect, formatDate, languageName, loading } from "../dom.js";
+import { el, errorBox, fillSelect, formatDate, languageName, loading } from "../dom.js";
 import { appendCited, citeChip } from "../passage.js";
 import { readyDocuments, refreshDocuments, state } from "../state.js";
 
@@ -22,36 +26,8 @@ const STATUS = {  // badge text, badge class, and how the counts line says it
 
 let current = null;  // the comparison on screen
 let running = false;
-
-// --- Fetching passage text, a few at a time ---
-
-const MAX_AT_ONCE = 4;  // so a long comparison doesn't fire dozens of requests together
-const texts = new Map();  // chunk_id -> Promise of the passage text
-const waiting = [];
-let active = 0;
-
-function pump() {
-  while (active < MAX_AT_ONCE && waiting.length) {
-    const task = waiting.shift();
-    active++;
-    task().finally(() => {
-      active--;
-      pump();
-    });
-  }
-}
-
-function passageText(chunkId) {
-  if (!texts.has(chunkId)) {
-    const promise = new Promise((resolve, reject) => {
-      waiting.push(() => api.getPassage(chunkId).then((p) => resolve(p.text), reject));
-      pump();
-    });
-    promise.catch(() => texts.delete(chunkId));  // let a retry fetch it again
-    texts.set(chunkId, promise);
-  }
-  return texts.get(chunkId);
-}
+let peekNumber = 0;  // so a slow, older peek never replaces a newer result
+const QUOTA_NOTE = "A new comparison uses one AI request from today's limit. The same comparison again is free.";
 
 // --- Choosing the two documents ---
 
@@ -62,10 +38,15 @@ function renderPickers() {
   fillSelect(a, options);
   fillSelect(b, options);
   // "Compare these two" in the Library; kept until the documents are loaded and shown.
+  // Returns true when it was applied, so the caller can peek for that pair.
   if (state.compareIds.length === 2) {
     [a.value, b.value] = state.compareIds;
-    if (a.value && b.value) state.compareIds = [];
+    if (a.value && b.value) {
+      state.compareIds = [];
+      return true;
+    }
   }
+  return false;
 }
 
 function setProblem(text) {
@@ -74,24 +55,64 @@ function setProblem(text) {
   problem.hidden = !text;
 }
 
+function chosen() {
+  return {
+    a: document.getElementById("compare-a").value,
+    b: document.getElementById("compare-b").value,
+    language: document.getElementById("compare-language").value,
+  };
+}
+
+function showResult(comparison) {
+  current = comparison;
+  sessionStorage.setItem(sessionKey(), JSON.stringify(current));
+  renderComparison();
+}
+
+// Was this comparison made already? Free: the server never calls the AI for a peek.
+async function peek() {
+  const mine = ++peekNumber;
+  const note = document.getElementById("compare-quota");
+  const { a, b, language } = chosen();
+  if (!a || !b || a === b) {
+    note.hidden = true;
+    return;
+  }
+  setProblem("");
+  note.textContent = "Checking whether this comparison was made before…";
+  note.hidden = false;
+  try {
+    const comparison = await api.compare(a, b, language, true);
+    if (mine !== peekNumber) return;
+    if (comparison) {
+      note.hidden = true;  // shown below at no cost, so no quota note
+      showResult(comparison);
+    } else {
+      note.textContent = QUOTA_NOTE;
+    }
+  } catch {
+    // The peek is only a convenience; "Compare" shows any real error.
+    if (mine === peekNumber) note.textContent = QUOTA_NOTE;
+  }
+}
+
 async function run() {
   if (running) return;
-  const a = document.getElementById("compare-a").value;
-  const b = document.getElementById("compare-b").value;
+  const { a, b, language } = chosen();
   if (!a || !b) return setProblem("Choose both documents.");
   if (a === b) return setProblem("Choose two different documents.");
   setProblem("");
 
   running = true;
+  peekNumber++;  // a peek still on its way must not replace what this makes
   const submit = document.getElementById("compare-run");
   submit.disabled = true;
   submit.textContent = "Comparing…";
   const area = document.getElementById("comparison");
   area.replaceChildren(loading("Comparing the documents. A new comparison can take up to a minute…"));
   try {
-    current = await api.compare(a, b, document.getElementById("compare-language").value);
-    sessionStorage.setItem(sessionKey(), JSON.stringify(current));
-    renderComparison();
+    showResult(await api.compare(a, b, language));
+    document.getElementById("compare-quota").hidden = true;  // it is cached now
   } catch (error) {
     const final = error.status === 400 || error.status === 404;
     area.replaceChildren(errorBox(error.message, final ? null : run));
@@ -163,7 +184,6 @@ function column(citation, side) {
   const top = el("div", "flex flex-wrap items-center gap-1.5 text-xs text-slate-500");
   top.append(citeChip(citation, `${citation.label} · ${citation.page_label}`));
   const body = el("div", "text-sm leading-relaxed whitespace-pre-wrap text-slate-800 wrap-anywhere");
-  body.append(el("div", "skeleton h-16 w-full"));
   col.append(top, body);
   return [col, body];
 }
@@ -178,28 +198,14 @@ function showRuns(body, runs) {
 }
 
 // Fill both columns: the word diff for a changed part, the plain text otherwise.
-async function fillPart(part, bodyA, bodyB) {
-  try {
-    const [textA, textB] = await Promise.all([
-      part.a ? passageText(part.a.chunk_id) : null,
-      part.b ? passageText(part.b.chunk_id) : null,
-    ]);
-    if (part.status === "changed") {
-      const runs = wordDiff(textA, textB);
-      showRuns(bodyA, sideOf(runs, "a"));
-      showRuns(bodyB, sideOf(runs, "b"));
-    } else {
-      if (bodyA) bodyA.textContent = textA;
-      if (bodyB) bodyB.textContent = textB;
-    }
-  } catch (error) {
-    // One message for the part, in the first column; 404 = a document was deleted.
-    const retry = error.status === 404 ? null : () => {
-      for (const body of [bodyA, bodyB]) if (body) body.replaceChildren(el("div", "skeleton h-16 w-full"));
-      fillPart(part, bodyA, bodyB);
-    };
-    (bodyA || bodyB).replaceChildren(errorBox(error.message, retry));
-    if (bodyA && bodyB) bodyB.replaceChildren();
+function fillPart(part, bodyA, bodyB) {
+  if (part.status === "changed") {
+    const runs = wordDiff(part.a_text, part.b_text);
+    showRuns(bodyA, sideOf(runs, "a"));
+    showRuns(bodyB, sideOf(runs, "b"));
+  } else {
+    if (bodyA) bodyA.textContent = part.a_text;
+    if (bodyB) bodyB.textContent = part.b_text;
   }
 }
 
@@ -221,7 +227,7 @@ function partRow(part) {
   return row;
 }
 
-// Identical parts are folded away, and their text loads only when opened.
+// Identical parts are folded away; their rows are built only when opened.
 function sameGroup(parts) {
   const group = el("details", "rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2");
   const pages = [...new Set(parts.map((p) => p.a.page_label))].join(", ");
@@ -276,6 +282,8 @@ function restore() {
   } catch {
     current = null;
   }
+  // A copy saved before parts carried their text can't be shown; the peek fetches it again.
+  if (current && current.parts.some((p) => !("a_text" in p))) current = null;
 }
 
 export function setUp() {
@@ -287,9 +295,13 @@ export function setUp() {
     const a = document.getElementById("compare-a");
     const b = document.getElementById("compare-b");
     [a.value, b.value] = [b.value, a.value];
+    peek();  // B vs A is another comparison than A vs B
   });
+  for (const id of ["compare-a", "compare-b", "compare-language"]) {
+    document.getElementById(id).addEventListener("change", peek);
+  }
   document.addEventListener("documents-changed", () => {
-    if (!document.getElementById("view-compare").hidden) renderPickers();
+    if (!document.getElementById("view-compare").hidden && renderPickers()) peek();
   });
   restore();
 }
@@ -297,5 +309,6 @@ export function setUp() {
 export function show() {
   renderPickers();
   if (!document.getElementById("comparison").childElementCount) renderComparison();
+  peek();
   refreshDocuments();
 }

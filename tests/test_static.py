@@ -232,8 +232,8 @@ def _body_fields(api, path: str) -> set[str]:
 
 def test_reports_and_compare_send_the_fields_the_api_reads(api):
     source = read(STATIC / "js" / "api.js")
-    report = re.search(r'request\("/reports", jsonBody\("POST", \{([^}]*)\}', source).group(1)
-    compare = re.search(r'request\("/compare", jsonBody\("POST", \{([^}]*)\}', source).group(1)
+    report = re.search(r'request\(`/reports[^`]*`, jsonBody\("POST", \{([^}]*)\}', source).group(1)
+    compare = re.search(r'request\(`/compare[^`]*`, jsonBody\("POST", \{([^}]*)\}', source).group(1)
     # Field names before ":" or written short ({ template }); arrays dropped first.
     sent = lambda body: {part.split(":")[0].strip()
                          for part in re.sub(r"\[[^\]]*\]", "x", body).split(",")}
@@ -265,10 +265,33 @@ def test_saved_can_filter_every_kind_the_page_saves():
         "answer", "passage", "overview", "report"}
 
 
+def test_reports_and_compare_peek_before_spending_quota(api):
+    # Each change of choice first asks for a cached result (cached_only=true, free); the
+    # quota note is shown only when there is none. The full call is only in the submit.
+    source = read(STATIC / "js" / "api.js")
+    assert 'new URLSearchParams({ cached_only: "true" })' in source
+    for path in ("/reports", "/compare"):
+        params = api.client.get("/openapi.json").json()["paths"][path]["post"]["parameters"]
+        assert "cached_only" in {p["name"] for p in params}
+    for view, call in (("reports.js", "api.createReport("), ("compare.js", "api.compare(")):
+        script = read(STATIC / "js" / "views" / view)
+        calls = re.findall(re.escape(call) + r"[^;]*;", script)  # each whole statement
+        assert len(calls) == 2, view
+        assert sum(", true);" in c for c in calls) == 1, view
+        assert "QUOTA_NOTE" in script and "note.hidden = true;  // shown below at no cost" in script
+
+
+def test_compare_shows_the_text_the_server_sends():
+    # a_text / b_text come with each part, so Compare makes no GET /chunks call of its own.
+    script = read(STATIC / "js" / "views" / "compare.js")
+    assert "getPassage" not in script
+    assert "wordDiff(part.a_text, part.b_text)" in script
+
+
 def test_compare_never_asks_the_ai_to_highlight_words():
     # The highlighted words come from diff.js (code); the AI only writes the differences.
     script = read(STATIC / "js" / "views" / "compare.js")
-    assert 'from "../diff.js"' in script and "wordDiff(textA, textB)" in script
+    assert 'from "../diff.js"' in script and "wordDiff(" in script
 
 
 WORD_DIFF_CASES = [

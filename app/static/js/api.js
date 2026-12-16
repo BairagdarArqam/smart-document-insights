@@ -119,10 +119,16 @@ export function listSections() {
   return request("/sections");
 }
 
+// "?cached_only=true" makes a peek: the cached result, or null (204) when there is none
+// yet. A peek never calls the AI, so the page can show an old result for free.
+function peekQuery(cachedOnly) {
+  return cachedOnly ? new URLSearchParams({ cached_only: "true" }) : "";
+}
+
 // A new report costs one AI request; the same documents + template + language again
 // come back from the server's cache for free.
-export function createReport(docIds, template, language) {
-  return request("/reports", jsonBody("POST", { doc_ids: docIds, template, language }));
+export function createReport(docIds, template, language, cachedOnly = false) {
+  return request(`/reports?${peekQuery(cachedOnly)}`, jsonBody("POST", { doc_ids: docIds, template, language }));
 }
 
 // The report's Markdown file as the server builds it: { text, filename }.
@@ -133,6 +139,6 @@ export async function downloadReport(reportId) {
 }
 
 // Order matters: A first (e.g. the old version), B second.
-export function compare(docIdA, docIdB, language) {
-  return request("/compare", jsonBody("POST", { doc_ids: [docIdA, docIdB], language }));
+export function compare(docIdA, docIdB, language, cachedOnly = false) {
+  return request(`/compare?${peekQuery(cachedOnly)}`, jsonBody("POST", { doc_ids: [docIdA, docIdB], language }));
 }
