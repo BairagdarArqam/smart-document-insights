@@ -4,12 +4,13 @@ Map parts of up to 3000 tokens, at most 4 map calls per document. Fact recall = 
 
 | Run | Documents | Fact recall | Quotes kept | of which relabelled | Parts read | Sections detected | Overviews built | Groq calls |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `openai_gpt-oss-20b_map_only` (incomplete) | 17 | 69/90 (77%) | 505/531 (95%) | 13 | 22/39 | - | - | 22 |
+| `openai_gpt-oss-20b_map_only` | 21 | 83/113 (73%) | 636/679 (94%) | 18 | 28/45 | - | - | 28 |
 | `openai_gpt-oss-20b_map_only_old_chunks` | 21 | 84/113 (74%) | 633/661 (96%) | 166 | 28/47 | - | - | 28 |
 
 ## `openai_gpt-oss-20b_map_only`: missed facts
 
 - board_minutes_suryoday_textiles.pdf: absent
+- business_plan_chaiwala_cloud_kitchen.pdf: survey, cac, combo
 - market_research_ev_two_wheelers.pdf: warranty, sample, nashik, solapur_heat
 - vindhya_agro_annual_report_fy26.pdf: gst_demand, ratlam
 - loan_sanction_letter_shree_ganesh.pdf: repayment
@@ -20,6 +21,9 @@ Map parts of up to 3000 tokens, at most 4 map calls per document. Fact recall = 
 - paraspar_sammati_ghatasphot_karar.pdf: alimony, custody, visits, child_support, law
 - mutual_nda_kestrel_orbitline.pdf: oral
 - kirayanama_bhopal_hi.pdf: increase
+- it_support_agreement_v2.pdf: p1
+- literature_review_groundwater.pdf: time_split, studies, pumping
+- paper_crop_disease_two_column.pdf: quantised, ablation
 
 ## `openai_gpt-oss-20b_map_only_old_chunks`: missed facts
 
