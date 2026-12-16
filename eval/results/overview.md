@@ -1,4 +1,4 @@
-# Overview evaluation (2026-12-15)
+# Overview evaluation (2026-12-16)
 
 Map parts of up to 3000 tokens, at most 4 map calls per document. Fact recall = known facts from eval/factsheets found in the Overview's facts, warnings or Acts. Quotes kept = evidence quotes that passed the check against their chunk.
 

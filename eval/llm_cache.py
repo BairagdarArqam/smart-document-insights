@@ -20,7 +20,8 @@ REPLY_TOKENS = 1500  # what we assume a reply uses, since we can't know it in ad
 
 
 class CachingLLM:
-    def __init__(self, cache_file: Path, model: str | None = None) -> None:
+    def __init__(self, cache_file: Path, model: str | None = None,
+                 offline: bool = False) -> None:
         self._llm = GroqLLM(model=model) if model else GroqLLM()
         self.model = self._llm.model
         self._file = cache_file
@@ -28,7 +29,11 @@ class CachingLLM:
                                        if cache_file.exists() else {})
         self._recent: deque[tuple[float, int]] = deque()  # (time, tokens) of recent calls
         self.calls = 0  # real Groq calls this run
+        self.requests = 0  # replies asked for, cached or not: what an Overview costs
         self.failures = 0
+        # Offline: cached replies only. A prompt not in the cache fails like a busy Groq,
+        # so a rerun that only re-scores old replies never spends the daily quota.
+        self.offline = offline
 
     def _wait_for_budget(self, tokens: int) -> None:
         while True:
@@ -40,9 +45,13 @@ class CachingLLM:
             time.sleep(max(1.0, self._recent[0][0] + 60 - now))
 
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:
+        self.requests += 1
         key = hashlib.sha256(f"{self.model}\n{system}\n{user}\n{json_mode}".encode()).hexdigest()
         if key in self._cache:
             return self._cache[key]
+        if self.offline:
+            self.failures += 1
+            raise LLMUnavailableError("Not in the cache (offline run).")
         tokens = estimate_tokens(system + user) + REPLY_TOKENS
         self._wait_for_budget(tokens)
         self._recent.append((time.monotonic(), tokens))

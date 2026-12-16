@@ -2,8 +2,12 @@
 
 from datetime import datetime, timezone
 
+import pytest
+
 from app.schemas import Coverage, Evidence, Extraction, Fact, PageRange, Warning
-from eval.overview import fact_found, item_texts, load_factsheets
+from app.errors import LLMUnavailableError
+from eval.llm_cache import CachingLLM
+from eval.overview import fact_found, item_texts, load_factsheets, matching_item
 
 
 def test_a_fact_is_found_by_a_distinctive_number():
@@ -47,3 +51,16 @@ def test_every_test_document_with_text_has_facts_to_check():
     sheets = load_factsheets()
     assert len(sheets) >= 20
     assert all(sheet["facts"] for sheet in sheets)
+
+
+def test_matching_item_returns_the_item_that_found_the_fact():
+    texts = ["Rs 9,000 the rent is Rs 9,000", "approved 96 air-jet looms for ₹48.60 crore"]
+    assert matching_item("a total cost of ₹48.60 crore", texts) == texts[1]
+    assert matching_item("a total cost of ₹49.60 crore", texts) is None
+
+
+def test_offline_cache_never_calls_groq(tmp_path):
+    llm = CachingLLM(tmp_path / "cache.json", "some-model", offline=True)
+    with pytest.raises(LLMUnavailableError):
+        llm.complete("system", "user")
+    assert llm.calls == 0

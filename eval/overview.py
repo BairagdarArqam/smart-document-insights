@@ -9,7 +9,9 @@ Usage:
 
 Needs the "ml" extra (real embedding model, for ranking) and GROQ_API_KEY. Replies are
 cached in eval/results/llm_cache_overview.json, so a run stopped by Groq's daily limit
-continues where it stopped when run again.
+continues where it stopped when run again. --offline uses the cache only (no Groq calls).
+Each found fact is saved with the Overview item it matched ("matches" in the .jsonl), so
+the matcher can be checked by hand.
 
 Fact recall: each fact sheet lists the facts its document contains (eval/factsheets).
 A fact counts as found when one Overview item (a fact, warning or Act, with its quotes)
@@ -66,17 +68,26 @@ def distinctive_numbers(tokens: list[str]) -> set[str]:
     return {t for t in tokens if t[0].isdigit() and distinctive(t)}
 
 
-def fact_found(fact: str, texts: list[str]) -> bool:
+def matching_item(fact: str, texts: list[str]) -> str | None:
+    """The first Overview item that counts as finding the fact, or None.
+
+    Returned (not just True/False) so the results can show what each fact was matched
+    with, and a person can check the matcher is not too loose.
+    """
     wanted = tokenize(fact)
     numbers = distinctive_numbers(wanted)
     words = {t for t in wanted if not t[0].isdigit() and len(t) > 2}
     for text in texts:
         have = set(tokenize(text))
         if numbers and numbers & have:
-            return True
+            return text
         if not numbers and words and len(words & have) >= len(words) / 2:
-            return True
-    return False
+            return text
+    return None
+
+
+def fact_found(fact: str, texts: list[str]) -> bool:
+    return matching_item(fact, texts) is not None
 
 
 def load_factsheets() -> list[dict]:
@@ -90,9 +101,9 @@ def load_factsheets() -> list[dict]:
     return sheets
 
 
-def run(map_model: str, map_only: bool) -> list[dict]:
-    map_llm = CachingLLM(CACHE, map_model)
-    llm = CachingLLM(CACHE)
+def run(map_model: str, map_only: bool, offline: bool = False) -> list[dict]:
+    map_llm = CachingLLM(CACHE, map_model, offline=offline)
+    llm = CachingLLM(CACHE, offline=offline)
     embedder = E5Embedder()
     rows = []
     failures_in_a_row = 0
@@ -114,7 +125,7 @@ def run(map_model: str, map_only: bool) -> list[dict]:
             chunks = vector_store.list_chunks(workspace, [document.id])
             row = {"doc": name, "expected_section": sheet["section"],
                    "facts_total": len(sheet["facts"]), "parts_total": len(make_parts(chunks))}
-            calls_before = map_llm.calls + llm.calls
+            calls_before = map_llm.requests + llm.requests
             try:
                 if map_only:
                     pack = get_pack(sheet["section"])
@@ -135,16 +146,20 @@ def run(map_model: str, map_only: bool) -> list[dict]:
                 print(f"{name}: {error.message}")
                 continue
             texts = item_texts(extraction)
-            found = [key for key, fact in sheet["facts"].items() if fact_found(str(fact), texts)]
+            matches = {key: matching_item(str(fact), texts)
+                       for key, fact in sheet["facts"].items()}
+            found = [key for key, item in matches.items() if item is not None]
             row.update(
                 facts_found=len(found),
+                matches={key: {"fact": str(sheet["facts"][key]), "item": matches[key]}
+                         for key in found},
                 missed=[key for key in sheet["facts"] if key not in found],
                 evidence_kept=extraction.kept_evidence,
                 evidence_relabelled=extraction.relabelled_evidence,
                 evidence_dropped=extraction.dropped_evidence,
                 parts_read=extraction.coverage.parts_read,
                 coverage=extraction.coverage.label,
-                llm_calls=map_llm.calls + llm.calls - calls_before,
+                llm_calls=map_llm.requests + llm.requests - calls_before,
             )
             rows.append(row)
             print(f"{name}: {len(found)}/{row['facts_total']} facts, "
@@ -196,8 +211,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--map-model", default=config.MAP_MODEL)
     parser.add_argument("--map-only", action="store_true")
+    parser.add_argument("--offline", action="store_true",
+                        help="use cached replies only, never call Groq")
     args = parser.parse_args()
-    rows = run(args.map_model, args.map_only)
+    rows = run(args.map_model, args.map_only, args.offline)
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / f"overview_{slug(args.map_model, args.map_only)}.jsonl"
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
