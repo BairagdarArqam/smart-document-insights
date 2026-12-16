@@ -206,7 +206,8 @@ def write_comparison(doc_a: Document, doc_b: Document, language: str, workspace_
     text_of = {c.id: c.text for c in chunks_a + chunks_b}
 
     parts = [ComparePart(status=part_status(a, b), a=label_of[a.id] if a else None,
-                         b=label_of[b.id] if b else None, similarity=similarity)
+                         b=label_of[b.id] if b else None, similarity=similarity,
+                         a_text=a.text if a else None, b_text=b.text if b else None)
              for a, b, similarity in align(chunks_a, chunks_b, vectors)]
     differing = [p for p in parts if p.status != "same"]
     sent = choose_parts(parts, text_of)
@@ -247,13 +248,17 @@ def write_comparison(doc_a: Document, doc_b: Document, language: str, workspace_
 
 def get_comparison(workspace_id: str, doc_ids: list[str], language: str,
                    vector_store: VectorStore, meta_store: MetaStore, llm,
-                   before_generate: Callable[[], None] | None = None) -> Comparison:
-    """The cached comparison, or a new one (`before_generate` = the rate limit)."""
+                   before_generate: Callable[[], None] | None = None,
+                   cached_only: bool = False) -> Comparison | None:
+    """The cached comparison, or a new one (`before_generate` = the rate limit).
+    With cached_only, never make one: None if it isn't cached (the page peeks for free)."""
     doc_a, doc_b, language = check_request(workspace_id, doc_ids, language, meta_store)
     item_id = compare_id(doc_a.id, doc_b.id, language)
     cached = meta_store.get_generated(workspace_id, "compare", item_id)
     if cached:
         return Comparison.model_validate_json(cached)
+    if cached_only:
+        return None
     if before_generate:
         before_generate()
     comparison = write_comparison(doc_a, doc_b, language, workspace_id, vector_store, llm)

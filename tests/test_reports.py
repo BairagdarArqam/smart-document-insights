@@ -155,6 +155,23 @@ def test_only_a_new_report_counts_against_the_rate_limit(api, doc_id, monkeypatc
     assert response.status_code == 429
 
 
+def test_cached_only_peeks_without_llm_calls_or_the_rate_limit(api, doc_id, monkeypatch):
+    monkeypatch.setattr(config, "RATE_LIMIT_REPORT", 1)
+    request = {"doc_ids": [doc_id], "template": "general.summary"}
+    peek = api.client.post("/reports?cached_only=true", json=request, headers=api.headers(WS))
+    assert peek.status_code == 204 and peek.content == b""
+    assert api.llm.calls == []
+    api.llm.replies = [parts(p1="Kharadi [S1].")]
+    made = make(api, [doc_id])  # still allowed: the peek used none of the limit
+    assert made.status_code == 200
+    peek = api.client.post("/reports?cached_only=true", json=request, headers=api.headers(WS))
+    assert peek.status_code == 200 and peek.json() == made.json()
+    assert len(api.llm.calls) == 1
+    bad = api.client.post("/reports?cached_only=true", json={**request, "template": "nope"},
+                          headers=api.headers(WS))
+    assert bad.status_code == 400
+
+
 def test_deleting_a_document_deletes_its_reports(api, doc_id):
     api.llm.replies = [parts(p1="Kharadi [S1].")]
     report_id = make(api, [doc_id]).json()["id"]

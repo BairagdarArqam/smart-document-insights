@@ -1,7 +1,7 @@
 """Reports endpoints: make a report from a template, read it again, export it as Markdown."""
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, Response
 
 from app import config, rate_limit
 from app.deps import get_embedder, get_llm, get_meta_store, get_vector_store, get_workspace_id
@@ -17,6 +17,7 @@ router = APIRouter()
 def make_report(
     body: ReportRequest,
     request: Request,
+    cached_only: bool = False,
     workspace_id: str = Depends(get_workspace_id),
     embedder: Embedder = Depends(get_embedder),
     vector_store: VectorStore = Depends(get_vector_store),
@@ -30,8 +31,13 @@ def make_report(
         # Only a new report costs an LLM call, so only that counts; cached ones are free.
         rate_limit.limiter.check(ip, "report", config.RATE_LIMIT_REPORT)
 
-    return get_report(workspace_id, body.doc_ids, body.template, body.language, embedder,
-                      vector_store, meta_store, llm, before_generate=count_against_limit)
+    report = get_report(workspace_id, body.doc_ids, body.template, body.language, embedder,
+                        vector_store, meta_store, llm, before_generate=count_against_limit,
+                        cached_only=cached_only)
+    if report is None:
+        # cached_only and nothing made yet: "no content", with no LLM call and no limit used.
+        return Response(status_code=204)
+    return report
 
 
 @router.get("/reports/{report_id}", response_model=Report)

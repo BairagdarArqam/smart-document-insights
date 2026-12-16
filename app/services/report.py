@@ -228,15 +228,19 @@ def write_report(template: ReportTemplate, documents: list[Document], language: 
 
 def get_report(workspace_id: str, doc_ids: list[str], template_id: str, language: str,
                embedder: Embedder, vector_store: VectorStore, meta_store: MetaStore, llm,
-               before_generate: Callable[[], None] | None = None) -> Report:
+               before_generate: Callable[[], None] | None = None,
+               cached_only: bool = False) -> Report | None:
     """The cached report, or a new one. `before_generate` runs only when a new report is
-    about to be written (the route uses it for the rate limit, so cached opens are free)."""
+    about to be written (the route uses it for the rate limit, so cached opens are free).
+    With cached_only, never write one: None if it isn't cached (the page peeks for free)."""
     template, documents, language = check_request(workspace_id, doc_ids, template_id,
                                                   language, meta_store)
     item_id = report_id(template.id, [d.id for d in documents], language)
     cached = meta_store.get_generated(workspace_id, "report", item_id)
     if cached:
         return Report.model_validate_json(cached)
+    if cached_only:
+        return None
     if before_generate:
         before_generate()
     report = write_report(template, documents, language, workspace_id, embedder,

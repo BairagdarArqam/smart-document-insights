@@ -278,6 +278,10 @@ class ComparePart(BaseModel):  # one row of the alignment, computed in code
     a: Citation | None  # the chunk in document A (label "A3"), None for only_b
     b: Citation | None
     similarity: float | None  # cosine of the two chunks; None if only in one document
+    # The passages themselves (original text, untranslated), so the page can show both
+    # sides without one GET /chunks call per passage. None for a side that is missing.
+    a_text: str | None = None
+    b_text: str | None = None
 
 
 class Difference(BaseModel):  # one difference, written by the LLM and checked
@@ -322,4 +326,4 @@ class CompareRequest(BaseModel):  # body of POST /compare
 
 
 # Bookmark: browser localStorage only
-# {"id", "kind": "answer|passage|overview|report_section", "doc_id", "chunk_id"?, "text", "saved_at"}
+# {"id", "kind": "answer|passage|overview|report|report_section", "doc_id", "chunk_id"?, "text", "saved_at"}

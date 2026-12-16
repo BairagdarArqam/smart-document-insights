@@ -47,3 +47,7 @@ def test_the_stub_lists_a_cited_difference_for_each_changed_part(stub_api):
     [difference] = body["differences"]
     assert body["verified"] and difference["cites_both"]
     assert [c["label"] for c in difference["citations"]] == ["A1", "B1"]
+    assert body["parts"][0]["a_text"] == V1 and body["parts"][0]["b_text"] == V2
+    peek = stub_api.client.post("/compare?cached_only=true", json={"doc_ids": [a, b]},
+                                headers=stub_api.headers(WS))
+    assert peek.status_code == 200 and peek.json()["id"] == body["id"]

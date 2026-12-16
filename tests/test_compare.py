@@ -130,6 +130,37 @@ def test_only_a_new_comparison_counts_against_the_rate_limit(api, monkeypatch):
     assert compare(api, [b, a]).status_code == 429
 
 
+def test_cached_only_peeks_without_llm_calls_or_the_rate_limit(api, monkeypatch):
+    monkeypatch.setattr(config, "RATE_LIMIT_COMPARE", 1)
+    a, b = upload(api, "v1.txt", V1), upload(api, "v2.txt", V2)
+    peek = api.client.post("/compare?cached_only=true", json={"doc_ids": [a, b]},
+                           headers=api.headers(WS))
+    assert peek.status_code == 204 and peek.content == b""
+    assert api.llm.calls == []
+    api.llm.replies = [differences(("Notice", "30 [A1] to 60 [B1]."))]
+    made = compare(api, [a, b])  # still allowed: the peek used none of the limit
+    assert made.status_code == 200
+    peek = api.client.post("/compare?cached_only=true", json={"doc_ids": [a, b]},
+                           headers=api.headers(WS))
+    assert peek.status_code == 200 and peek.json() == made.json()
+    assert len(api.llm.calls) == 1
+    # A bad request is still refused, before anything else.
+    bad = api.client.post("/compare?cached_only=true", json={"doc_ids": [a, a]},
+                          headers=api.headers(WS))
+    assert bad.status_code == 400
+
+
+def test_each_part_carries_its_passage_text(api):
+    a, b = upload(api, "v1.txt", V1), upload(api, "v2.txt", V2)
+    extra = upload(api, "v3.txt", V2 + "\n\n" + "Data protection. The Service Provider shall "
+                   "report any data breach within 24 hours and keep client data in India. " * 6)
+    api.llm.replies = [differences(("Notice", "30 [A1] to 60 [B1]."))] * 2
+    [part] = compare(api, [a, b]).json()["parts"]
+    assert part["a_text"] == V1 and part["b_text"] == V2
+    only_b = [p for p in compare(api, [a, extra]).json()["parts"] if p["status"] == "only_b"]
+    assert only_b and all(p["a_text"] is None and "data breach" in p["b_text"] for p in only_b)
+
+
 def test_deleting_either_document_deletes_the_comparison(api):
     a, b = upload(api, "v1.txt", V1), upload(api, "v2.txt", V2)
     api.llm.replies = [differences(("Notice", "30 [A1] to 60 [B1]."))]

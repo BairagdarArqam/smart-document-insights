@@ -27,7 +27,7 @@ Each of the six views from the digest template maps to a document job. The daily
 | Scout (Discovery) | **Ask** | Chat over one document, several selected documents or the whole library. Each answer cites `[1] [2]` with document name and page; clicking a citation opens the exact passage. If nothing relevant is found, it says so instead of guessing. |
 | Case Studies / Deep Dives | **Reports** | A long-form report generated from a section template, e.g. Legal → obligations, risks, termination, relevant laws; Research → problem, method, results, limitations; Financial → revenue, margins, debt, red flags. Exports as Markdown (PDF export is future work). |
 | Trends | **Compare** | *Document vs document*, i.e. two contracts or two versions side by side, clause by clause, with differences highlighted. (*Series*, the same metrics charted across several reports, is future work.) |
-| Saved | **Saved** | Bookmarked answers, passages, Overview cards and report sections, stored in the browser (localStorage). No login. |
+| Saved | **Saved** | Bookmarked answers, passages, Overview cards, whole reports and report sections, stored in the browser (localStorage). No login. |
 
 **Sections** are swappable packs, not separate apps. Each section supplies four things: an extraction schema (which fields the Overview shows), a report template, suggested starter questions, and optional checked reference data (the Legal section's list of Indian Acts). Adding a new section such as Medical or HR means adding one folder.
 
@@ -257,8 +257,9 @@ class Report(BaseModel):
 # differences written by the LLM and checked; see docs/API.md for the full shape.
 
 # Bookmark: browser localStorage only
-# {"id", "kind": "answer|passage|overview|report_section", "doc_id", "chunk_id"?, "text", "saved_at"}
+# {"id", "kind": "answer|passage|overview|report|report_section", "doc_id", "chunk_id"?, "text", "saved_at"}
 # "overview" = a saved Overview card (key takeaway or biggest risk)
+# "report" = a whole report; also stores "report_id", reopened with GET /reports/{id}
 ```
 
 **Section packs** live in `app/sections/<name>/`, one folder each:

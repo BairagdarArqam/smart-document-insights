@@ -63,8 +63,8 @@ counts on its own. Over the limit: `429`.
 | upload | `POST /documents` | 10 requests / hour | `RATE_LIMIT_UPLOAD` |
 | ask | `POST /ask` | 60 requests / hour | `RATE_LIMIT_ASK` |
 | overview | `GET /documents/{id}/overview` | 20 **new** Overviews / hour (cached opens are free) | `RATE_LIMIT_OVERVIEW` |
-| report | `POST /reports` | 10 **new** reports / hour (cached ones are free) | `RATE_LIMIT_REPORT` |
-| compare | `POST /compare` | 10 **new** comparisons / hour (cached ones are free) | `RATE_LIMIT_COMPARE` |
+| report | `POST /reports` | 10 **new** reports / hour (cached ones and `cached_only` peeks are free) | `RATE_LIMIT_REPORT` |
+| compare | `POST /compare` | 10 **new** comparisons / hour (cached ones and `cached_only` peeks are free) | `RATE_LIMIT_COMPARE` |
 
 All other endpoints have no limit.
 
@@ -525,6 +525,11 @@ The Markdown is built by the server, not the LLM.
 **Request**
 
 - Header: `X-Workspace-Id`
+- Query: `cached_only` = `false` (default) or `true`. With `true` the server never makes
+  a new report: it returns the cached one, or **204 No Content** if there is none for this
+  request yet. No LLM call and no rate limit used; the body is still checked, so a bad
+  request still gets its 400 or 404. Use it to show an existing report without spending a
+  Groq call (same as the Overview's `cached_only`).
 - Body (JSON):
 
 ```json
@@ -540,6 +545,9 @@ The Markdown is built by the server, not the LLM.
 | `doc_ids` | yes | 1 to `REPORT_MAX_DOCS` (5) documents of this workspace; repeats are ignored |
 | `template` | yes | a template id from `GET /sections`, e.g. `legal.contract_review`. Any template works with any document |
 | `language` | no, default `auto` | `auto` (the documents' language if they all share one, else English), `en`, `hi` or `mr` |
+
+**Response 204** (only with `cached_only=true`): no report for this request yet. Empty
+body.
 
 **Response 200**: a `Report`
 
@@ -596,7 +604,7 @@ The Markdown is built by the server, not the LLM.
 | 400 | missing or invalid `X-Workspace-Id` |
 | 404 | `That document no longer exists.` (also for another workspace's document) |
 | 422 | body has no `doc_ids` or `template` |
-| 429 | report rate limit (only when a new report would be written) |
+| 429 | report rate limit (only when a new report would be written; never with `cached_only=true`) |
 | 503 | `We couldn't write the report right now. Please try again in a minute.` or the Groq busy / no-key messages |
 
 ---
@@ -648,6 +656,11 @@ How it works:
 **Request**
 
 - Header: `X-Workspace-Id`
+- Query: `cached_only` = `false` (default) or `true`. With `true` the server never makes
+  a new comparison: it returns the cached one, or **204 No Content** if there is none for this
+  request yet. No LLM call and no rate limit used; the body is still checked, so a bad
+  request still gets its 400 or 404. Use it to show an existing comparison without spending a
+  Groq call (same as the Overview's `cached_only`).
 - Body (JSON):
 
 ```json
@@ -658,6 +671,9 @@ How it works:
 | --- | --- | --- |
 | `doc_ids` | yes | exactly two different documents of this workspace. The order matters: A first, B second |
 | `language` | no, default `auto` | `auto` (the documents' language if both share one, else English), `en`, `hi` or `mr` |
+
+**Response 204** (only with `cached_only=true`): no comparison for this request yet.
+Empty body.
 
 **Response 200**: a `Comparison`
 
@@ -676,10 +692,15 @@ How it works:
              "filename": "it_support_agreement_v1.pdf", "page_start": 1, "page_end": 1,
              "page_label": "p. 1" },
       "b": { "label": "B1", "chunk_id": "0d7e3f2a…:0", "...": "same shape" },
-      "similarity": 0.999
+      "similarity": 0.999,
+      "a_text": "IT SUPPORT AND MAINTENANCE SERVICES AGREEMENT …",
+      "b_text": "IT SUPPORT AND MAINTENANCE SERVICES AGREEMENT …"
     },
-    { "status": "changed", "a": { "label": "A4", "...": "…" }, "b": { "label": "B4", "...": "…" }, "similarity": 0.951 },
-    { "status": "only_b", "a": null, "b": { "label": "B6", "...": "…" }, "similarity": null }
+    { "status": "changed", "a": { "label": "A4", "...": "…" }, "b": { "label": "B4", "...": "…" },
+      "similarity": 0.951, "a_text": "… a fixed fee of ₹1,85,000 per month …",
+      "b_text": "… a fixed fee of ₹1,98,000 per month …" },
+    { "status": "only_b", "a": null, "b": { "label": "B6", "...": "…" }, "similarity": null,
+      "a_text": null, "b_text": "9. Data Protection. …" }
   ],
   "differences": [
     {
@@ -697,8 +718,10 @@ How it works:
 ```
 
 - `parts` (code, not LLM): A's order, then the parts found only in B. `status` is
-  `same`, `changed`, `only_a` or `only_b`. Each side is a `Citation`, so a click opens the
-  passage with `GET /chunks/{chunk_id}`.
+  `same`, `changed`, `only_a` or `only_b`. Each side is a `Citation` (label, file, pages),
+  and `a_text` / `b_text` hold that side's passage, the original text untranslated
+  (`null` for a missing side), so the page can show both sides with no `GET /chunks`
+  call. `GET /chunks/{chunk_id}` still works for the passage's neighbours.
 - `differences` (LLM, checked): `cites_both` is `true` when the difference cites a passage
   from each document. A difference about an added or removed part may cite one side only.
 - `coverage.label`: `No differences in the text`, `All 3 changed parts compared` or
@@ -717,7 +740,7 @@ How it works:
 | 400 | missing or invalid `X-Workspace-Id` |
 | 404 | `That document no longer exists.` (also for another workspace's document) |
 | 422 | body has no `doc_ids` |
-| 429 | compare rate limit (only when a new comparison would be made) |
+| 429 | compare rate limit (only when a new comparison would be made; never with `cached_only=true`) |
 | 503 | `We couldn't compare the documents right now. Please try again in a minute.` or the Groq busy / no-key messages |
 
 ---
