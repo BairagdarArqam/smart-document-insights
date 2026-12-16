@@ -1,10 +1,14 @@
 """Overview instructions for financial documents (results, annual reports, loan letters)."""
 
 NAME = "Financial"
-FOCUS = ("headline figures for each period and how they changed, dividends, plants, "
-         "capacity and capital spending, the costs or events that moved profit, borrowings "
-         "with their rate, repayment and security, and tax demands or other contingent "
-         "liabilities")
+# The headline figures are named because, without them, the model filed every line of
+# the results table (finance costs, depreciation, tax) as a "metric" and left EBITDA out;
+# and a loan letter's security value was lost among its other terms.
+FOCUS = ("the headline figures for each period (revenue, EBITDA and its margin, net profit, "
+         "EPS) and how they changed, not every line of a results table; dividends, plants, "
+         "capacity and capital spending; the costs or events that moved profit; borrowings "
+         "with their rate, repayment, and the security with its value; and tax demands or "
+         "other contingent liabilities")
 WARNING_FOCUS = ("red flags: losses, falling revenue, margins or cash flow, rising debt, "
                  "defaults, penal interest or strict covenants, tax demands, disputes and "
                  "contingent liabilities, inventory write-downs, plant shutdowns, auditor "

@@ -32,6 +32,9 @@ def test_the_map_prompt_asks_for_the_financial_kinds_and_no_acts():
     for kind in ("metric", "dividend", "operations", "cost", "debt", "liability"):
         assert kind in system
     assert "tax demands" in system and "write-downs" in system
+    for headline in ("revenue", "EBITDA and its margin", "net profit", "EPS",
+                     "the security with its value"):
+        assert headline in system
     assert "contract_act_1872" not in system
 
 

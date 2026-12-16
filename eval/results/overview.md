@@ -1,4 +1,4 @@
-# Overview evaluation (2026-12-16)
+# Overview evaluation (2026-12-17)
 
 Map parts of up to 3000 tokens, at most 4 map calls per document. Fact recall = known facts from eval/factsheets found in the Overview's facts, warnings or Acts. Quotes kept = evidence quotes that passed the check against their chunk.
 
@@ -6,6 +6,7 @@ Map parts of up to 3000 tokens, at most 4 map calls per document. Fact recall = 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `openai_gpt-oss-120b_map_only` | 21 | 84/113 (74%) | 511/525 (97%) | 15 | 28/45 | - | - | 28 |
 | `openai_gpt-oss-20b_map_only` | 21 | 83/113 (73%) | 636/679 (94%) | 18 | 28/45 | - | - | 28 |
+| `openai_gpt-oss-20b_map_only_financial_focus` | 6 | 26/31 (84%) | 127/135 (94%) | 0 | 9/26 | - | - | 9 |
 | `openai_gpt-oss-20b_map_only_financial_pack` | 6 | 23/31 (74%) | 164/171 (96%) | 3 | 9/26 | - | - | 9 |
 | `openai_gpt-oss-20b_map_only_old_chunks` | 21 | 84/113 (74%) | 633/661 (96%) | 166 | 28/47 | - | - | 28 |
 
@@ -47,6 +48,13 @@ Map parts of up to 3000 tokens, at most 4 map calls per document. Fact recall = 
 - it_support_agreement_v2.pdf: p1
 - literature_review_groundwater.pdf: time_split, studies, pumping
 - paper_crop_disease_two_column.pdf: quantised, ablation
+
+## `openai_gpt-oss-20b_map_only_financial_focus`: missed facts
+
+- vindhya_agro_annual_report_fy26.pdf: gst_demand, ratlam
+- vindhya_agro_q1_fy26_results.pdf: dewas_cost
+- vindhya_agro_q2_fy26_results.pdf: mustard
+- vindhya_agro_q3_fy26_results.pdf: gift_packs
 
 ## `openai_gpt-oss-20b_map_only_financial_pack`: missed facts
 
@@ -146,10 +154,41 @@ Quotes kept rose from 92% to 96%.
 - **What the pack was for worked.** The 5 facts it gained are exactly the kinds it added:
   a production line, a depot closure, a site purchase, a dividend and a repayment
   schedule.
-- **The net gain is 1 fact, not 5.** With only 15 facts allowed per part, the new kinds
-  push out some headline figures (EBITDA in Q2 and Q4, the full-year totals in Q4).
+- **The net gain is 1 fact, not 5.** Some headline figures were lost (EBITDA in Q2 and
+  Q4, the full-year totals in Q4). It was not the 15-facts-per-part limit: the replies
+  listed "metric" facts first and often had more than 15. The model filed every line of
+  the results table (finance costs, depreciation, tax) as a "metric" and left EBITDA out.
+  The next note fixes this.
 - **The annual report is a coverage limit, not a pack problem.** Its GST demand is on
   pp. 75–85 on purpose, and the Overview reads 4 of its 21 parts (pp. 1–5, 29–39, 43–49),
   the same parts with either pack. The demand stays findable through Ask (retrieval
   finds p. 76).
 - **The size is small.** 31 facts, one run: a 1-fact change is within noise.
+
+### Naming the headline figures (17 Dec 2026)
+
+The financial focus now names the headline figures (revenue, EBITDA and its margin, net
+profit, EPS, "not every line of a results table") and, for a loan, the security with its
+value. Same model and documents (`openai_gpt-oss-20b_map_only_financial_focus` above),
+against the completed pack:
+
+| Document | Facts, pack | Facts, named figures | Gained | Lost |
+| --- | --- | --- | --- | --- |
+| Annual report FY26 | 2/4 | 2/4 | - | - |
+| Loan sanction letter | 5/6 | 6/6 | collateral | - |
+| Q1 FY26 results | 5/5 | 4/5 | - | dewas_cost |
+| Q2 FY26 results | 4/6 | 5/6 | ebitda | - |
+| Q3 FY26 results | 4/5 | 4/5 | - | - |
+| Q4 FY26 results | 3/5 | 5/5 | ebitda, full_year | - |
+| **all** | **23/31 (74%)** | **26/31 (84%)** | 4 | 1 |
+
+Quotes kept: 94% (127/135) vs 96% (164/171). The replies are shorter (16 facts kept per
+quarterly report instead of 14 to 22), because the cost lines no longer count as headline
+figures.
+
+- **The fix hit what it aimed at.** The 4 facts gained are exactly the 3 headline figures
+  and the collateral value that were missing.
+- **One loss:** Q1's line cost (₹38.60 crore, capitalised on 14 April 2025) was dropped,
+  while the line's utilisation is still found.
+- **Still one run on 31 facts**, so treat +3 as a direction, not a precise size. The
+  annual report's GST demand is still the coverage limit described above.
