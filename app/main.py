@@ -20,7 +20,7 @@ from app.deps import (  # noqa: F401
     get_workspace_id,
 )
 from app.errors import AppError
-from app.routes import ask, documents, overview
+from app.routes import ask, documents, overview, workspace
 
 # Other libraries log warnings only; our own code ("app.*") logs at LOG_LEVEL, so
 # LOG_LEVEL=DEBUG shows each /ask step without drowning it in library noise.
@@ -85,6 +85,7 @@ def health() -> dict:
 app.include_router(documents.router)
 app.include_router(ask.router)
 app.include_router(overview.router)
+app.include_router(workspace.router)
 
 
 # Mounted last so it never hides an API route. Serves index.html at "/".

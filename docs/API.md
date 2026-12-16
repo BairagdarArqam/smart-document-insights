@@ -160,13 +160,34 @@ Messages that can appear in `errors`:
 
 ## `GET /documents`
 
-List the workspace's documents.
+The Library: the workspace's documents, filtered and sorted. Everything is plain code on
+stored values; nothing is scored by the LLM.
 
-**Request**: header `X-Workspace-Id`. No query parameters yet.
+**Request**
 
-**Response 200**: a JSON array of `Document`.
+- Header: `X-Workspace-Id`
+- Query (all optional, combine freely):
 
-**Errors**: 400 (workspace header).
+| Parameter | Values | Meaning |
+| --- | --- | --- |
+| `section` | `legal`, `research`, `financial`, `business`, `general` | only documents in this section |
+| `language` | `en`, `hi`, `mr`, … | only documents in this language (an unknown code just gives `[]`) |
+| `q` | any text | documents whose file name **or** text contains it, ignoring case. A simple "contains" search over the stored chunk text, not Ask's meaning-based search. Blank = no filter |
+| `sort` | `uploaded` (default), `pages`, `opened`, `name` | newest first, most pages first, most opened first, or file name A–Z |
+
+```
+GET /documents?section=legal&language=en&q=lock-in&sort=pages
+```
+
+**Response 200**: a JSON array of `Document` (possibly empty).
+
+**Errors**
+
+| Status | Body |
+| --- | --- |
+| 400 | `The section must be one of: legal, research, financial, business, general.` |
+| 400 | `Sort must be one of: uploaded, pages, opened, name.` |
+| 400 | missing or invalid `X-Workspace-Id` |
 
 ---
 
@@ -404,7 +425,8 @@ GET /documents/9b1f0c4e…/overview?language=en
 
 ## `GET /sections`
 
-The fixed list of sections and their starter questions (shown in Ask). No header needed.
+The fixed list of sections, their starter questions (shown in Ask) and their report
+templates (shown in Reports). One template per section for now. No header needed.
 
 **Response 200**
 
@@ -416,10 +438,43 @@ The fixed list of sections and their starter questions (shown in Ask). No header
     "starter_questions": [
       "Who are the parties and what does each have to do?",
       "How can this agreement be terminated, and with how much notice?"
+    ],
+    "report_templates": [
+      {
+        "id": "legal.contract_review",
+        "name": "Contract review",
+        "headings": [
+          { "title": "Parties and obligations",
+            "question": "Who are the parties, and what must each of them do and pay?" },
+          { "title": "Termination",
+            "question": "How can the agreement be ended, with how much notice, and what happens then?" }
+        ]
+      }
     ]
   }
 ]
 ```
+
+Template ids: `legal.contract_review`, `research.paper_review`,
+`financial.financial_review`, `business.business_review`, `general.summary`. Each
+heading's `question` is what the server searches to find the passages for that part of
+the report.
+
+---
+
+## `DELETE /workspace`
+
+Delete everything in the caller's workspace now: documents, chunks, cached Overviews,
+map results and question counts. The same as the 7-day cleanup, but at once.
+Other workspaces are not touched.
+
+**Request**: header `X-Workspace-Id`. No body.
+
+**Response 204**: empty body. Deleting an empty or unknown workspace also gives 204: the
+result is the same, nothing is left. The page can keep using the same workspace id; it
+starts empty.
+
+**Errors**: 400 missing or invalid `X-Workspace-Id`.
 
 ---
 
@@ -429,8 +484,5 @@ From `docs/PLAN.md` "API endpoints":
 
 | Endpoint | Status |
 | --- | --- |
-| `GET /documents` filters `section`, `language`, `q`, `sort` | not built: the list has no query parameters yet |
-| `GET /sections` report templates | not built: only `key`, `name`, `starter_questions` |
 | `POST /reports` `{doc_ids, template}` → `Report` (10 / hour) | not built (`RATE_LIMIT_REPORT` is already in config) |
 | `POST /compare` `{doc_ids: [a, b]}` (10 / hour) | not built (`RATE_LIMIT_COMPARE` is already in config) |
-| `DELETE /workspace` | not built |

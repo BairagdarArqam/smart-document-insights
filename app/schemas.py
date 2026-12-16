@@ -214,10 +214,22 @@ class DocumentUpdate(BaseModel):  # body of PATCH /documents/{id}
     section: str  # checked against the fixed list in the route, for a friendly message
 
 
+class ReportHeading(BaseModel):
+    title: str  # "Termination"
+    question: str  # searched to find the passages this part of the report is written from
+
+
+class ReportTemplate(BaseModel):  # one per section, from sections/<key>/prompts.py
+    id: str  # "legal.contract_review"
+    name: str  # "Contract review"
+    headings: list[ReportHeading]
+
+
 class SectionInfo(BaseModel):  # GET /sections
     key: Section
     name: str
     starter_questions: list[str]
+    report_templates: list[ReportTemplate]
 
 
 class UploadError(BaseModel):

@@ -10,6 +10,7 @@ from app.schemas import Document, DocumentUpdate, Passage, UploadResult
 from app.sections import SECTIONS
 from app.services.embed import Embedder
 from app.services.ingest import ingest_files
+from app.services.library import list_library
 from app.storage.base import MetaStore, VectorStore
 
 router = APIRouter()
@@ -38,11 +39,17 @@ def upload_documents(
 
 @router.get("/documents", response_model=list[Document])
 def list_documents(
+    section: str | None = None,
+    language: str | None = None,
+    q: str | None = None,
+    sort: str = "uploaded",
     workspace_id: str = Depends(get_workspace_id),
+    vector_store: VectorStore = Depends(get_vector_store),
     meta_store: MetaStore = Depends(get_meta_store),
 ) -> list[Document]:
+    """The Library: filter by section and language, search name and text, sort."""
     meta_store.touch_workspace(workspace_id)
-    return meta_store.list_documents(workspace_id)
+    return list_library(workspace_id, meta_store, vector_store, section, language, q, sort)
 
 
 @router.delete("/documents/{doc_id}", status_code=204)

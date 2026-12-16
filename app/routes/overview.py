@@ -36,5 +36,6 @@ def document_overview(
 
 @router.get("/sections", response_model=list[SectionInfo])
 def list_sections() -> list[SectionInfo]:
-    return [SectionInfo(key=pack.key, name=pack.name, starter_questions=pack.starter_questions)
+    return [SectionInfo(key=pack.key, name=pack.name, starter_questions=pack.starter_questions,
+                        report_templates=[pack.report])
             for pack in PACKS.values()]
