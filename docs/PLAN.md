@@ -332,11 +332,29 @@ The project starts in a new, empty repository.
 
 ### Phase 4: Reports, Compare, financial section (2 weeks)
 
-- [ ] Report templates per section; Markdown export
-- [ ] Compare, document vs document: match sections by embedding similarity, then have the LLM describe differences per matched pair, citing both
+- [x] Report templates per section (in each pack's `prompts.py`, listed by `GET /sections`)
+- [x] Reports (`POST /reports`, `GET /reports/{id}`, `GET /reports/{id}/markdown`). For each
+  heading of the template, its question is searched in the chosen documents (top
+  `REPORT_CHUNKS_PER_HEADING` chunks). A heading whose best chunk is below the similarity
+  threshold is "not found" without asking the LLM (rule 4). The chunks of the other headings
+  go to **one** LLM call as S1..Sn (round robin per heading, up to
+  `REPORT_MAX_SOURCE_TOKENS`), which writes every heading as JSON; citations are checked per
+  heading like Ask; no valid citation anywhere = retried once. Markdown is built in code,
+  with a Sources list. Cached by (template, documents, language): the id is a hash of those,
+  so reopening is free; only a new report counts against the 10 / hour limit
+- [x] Compare, document vs document (`POST /compare {doc_ids: [a, b], language}`). Match in
+  code: each chunk of A with its most similar chunk of B; a pair counts when they are each
+  other's best match and similarity >= `COMPARE_MATCH_MIN` (0.93: v1/v2 pairs score 0.95+,
+  unrelated contracts still reach 0.92). Pairs with the same text (normalised) are "same",
+  with no LLM call. Changed pairs and chunks found in only one document go to **one** LLM call
+  labelled A1.. and B1.. (up to `COMPARE_MAX_SOURCE_TOKENS`, coverage shown), which lists the
+  differences as JSON; each must cite a label we sent, and we record whether it cites both
+  documents. Identical documents need no LLM call. Cached like reports
+- Reports and comparisons live in one SQLite table (`generated`); deleting a document deletes
+  every report or comparison that used it
 - [ ] `financial` section pack
 
-**Done when:** comparing version 1 and version 2 of the test set's service agreement lists the changed clauses with citations to both files.
+**Done when:** comparing version 1 and version 2 of the test set's service agreement lists the changed clauses with citations to both files. (Built and tested with fakes on 16 Dec 2026; the live check is one Groq call, still to run.)
 
 ### Phase 5: Docker, deploy, evaluate (1–2 weeks)
 

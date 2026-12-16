@@ -6,10 +6,25 @@ and Pydantic still checks the overall shape.
 """
 
 import json
+import logging
 import re
 from typing import Annotated
 
-from pydantic import BeforeValidator
+from pydantic import BaseModel, BeforeValidator, ValidationError
+
+logger = logging.getLogger(__name__)
+
+
+def ask_json(llm, system: str, user: str, model: type[BaseModel]):
+    """One JSON call, retried once if the reply doesn't parse. None if it fails twice.
+    A Groq outage (LLMUnavailableError) is not retried here: it goes to the user."""
+    for _ in range(2):
+        reply = llm.complete(system, user, json_mode=True)
+        try:
+            return model.model_validate_json(reply)
+        except (ValidationError, ValueError):
+            logger.warning("The LLM sent JSON we could not read; retrying once")
+    return None
 
 
 def as_text(value) -> str:
@@ -40,6 +55,14 @@ def only_objects(value) -> list:
 
 
 ObjectList = BeforeValidator(only_objects)
+
+
+def texts_by_key(value) -> dict:
+    """For {"1": "text", "2": ...} fields: every value turned into text; not a dict = {}."""
+    return {str(k): as_text(v) for k, v in value.items()} if isinstance(value, dict) else {}
+
+
+TextsByKey = Annotated[dict[str, str], BeforeValidator(texts_by_key)]
 
 
 def source_label(value: str) -> str:

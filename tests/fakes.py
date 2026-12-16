@@ -127,6 +127,8 @@ class InMemoryMetaStore(MetaStore):
         self._overviews: dict[tuple[str, str], tuple[str, Overview]] = {}  # (doc, lang)
         self._extractions: dict[str, tuple[str, Extraction]] = {}
         self._hits: dict[tuple[str, str, str], int] = {}  # (ws, doc, section) -> hits
+        # (ws, kind, id) -> (doc_ids, JSON text): reports and comparisons
+        self._generated: dict[tuple[str, str, str], tuple[list[str], str]] = {}
 
     def touch_workspace(self, workspace_id: str) -> None:
         self.workspaces[workspace_id] = datetime.now(timezone.utc)
@@ -147,6 +149,16 @@ class InMemoryMetaStore(MetaStore):
             del self._documents[doc_id]
         self.clear_overviews(workspace_id, doc_id)
         self._hits = {k: v for k, v in self._hits.items() if k[:2] != (workspace_id, doc_id)}
+        self._generated = {k: v for k, v in self._generated.items()
+                           if not (k[0] == workspace_id and doc_id in v[0])}
+
+    def save_generated(self, workspace_id: str, kind: str, item_id: str, doc_ids: list[str],
+                       data: str) -> None:
+        self._generated[(workspace_id, kind, item_id)] = (list(doc_ids), data)
+
+    def get_generated(self, workspace_id: str, kind: str, item_id: str) -> str | None:
+        item = self._generated.get((workspace_id, kind, item_id))
+        return item[1] if item else None
 
     def save_overview(self, workspace_id: str, overview: Overview) -> None:
         self._overviews[(overview.doc_id, overview.language)] = (workspace_id, overview)
@@ -181,4 +193,5 @@ class InMemoryMetaStore(MetaStore):
         self._overviews = {k: v for k, v in self._overviews.items() if v[0] != workspace_id}
         self._extractions = {k: v for k, v in self._extractions.items() if v[0] != workspace_id}
         self._hits = {k: v for k, v in self._hits.items() if k[0] != workspace_id}
+        self._generated = {k: v for k, v in self._generated.items() if k[0] != workspace_id}
         self.workspaces.pop(workspace_id, None)

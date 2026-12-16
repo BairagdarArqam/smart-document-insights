@@ -54,8 +54,10 @@ RETRY_NOTE = """
 Your previous answer had no valid source labels. Answer again and cite a label such as
 [S1] after every fact, or reply NOT_FOUND if the sources do not contain the answer."""
 
-# [S1], [S1, S3], [S1; S3], and the 【S1】 brackets some models use.
-CITATION_GROUP = re.compile(r"[\[【]\s*(S\d+(?:\s*[,;]\s*S\d+)*)\s*[\]】]")
+# [S1], [S1, S3], [S1; S3], and the 【S1】 brackets some models use. Compare labels its
+# two documents A1.. and B1.., so those letters are read too; any label we did not send
+# is dropped all the same.
+CITATION_GROUP = re.compile(r"[\[【]\s*([SAB]\d+(?:\s*[,;]\s*[SAB]\d+)*)\s*[\]】]")
 
 
 def label_sources(hits: list[SearchHit], filenames: dict[str, str]) -> dict[str, Citation]:

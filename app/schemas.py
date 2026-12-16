@@ -243,13 +243,79 @@ class UploadResult(BaseModel):  # POST /documents
     errors: list[UploadError]
 
 
+class ReportSection(BaseModel):  # one heading of a report
+    title: str
+    text: str  # with [S1]-style markers, or a short "not found" line
+    citations: list[Citation]  # only labels we sent
+    verified: bool  # False = written, but no valid citation survived
+    not_found: bool  # True = the documents don't cover this heading
+
+
 class Report(BaseModel):
-    id: str
+    id: str  # a hash of (template, documents, language): the same request = the same id
     doc_ids: list[str]
     template: str  # e.g. "legal.contract_review"
-    markdown: str
-    citations: list[Citation]
+    template_name: str
+    language: str
+    sections: list[ReportSection]
+    markdown: str  # the whole report, built in code, with a Sources list
+    citations: list[Citation]  # every citation used, in order
+    model: str
     generated_at: datetime
+
+
+class ReportRequest(BaseModel):  # body of POST /reports
+    doc_ids: list[str]
+    template: str
+    language: str = "auto"  # "auto" = the documents' language (English if they differ)
+
+
+class ComparePart(BaseModel):  # one row of the alignment, computed in code
+    status: Literal["same", "changed", "only_a", "only_b"]
+    a: Citation | None  # the chunk in document A (label "A3"), None for only_b
+    b: Citation | None
+    similarity: float | None  # cosine of the two chunks; None if only in one document
+
+
+class Difference(BaseModel):  # one difference, written by the LLM and checked
+    title: str
+    detail: str  # with [A1] / [B2] markers
+    citations: list[Citation]
+    cites_both: bool  # True if it cites a passage from each document
+
+
+class CompareCoverage(BaseModel):
+    parts_sent: int  # changed or one-sided parts sent to the LLM
+    parts_total: int  # all changed or one-sided parts
+
+    @computed_field
+    @property
+    def label(self) -> str:
+        if self.parts_total == 0:
+            return "No differences in the text"
+        if self.parts_sent == self.parts_total:
+            return f"All {self.parts_total} changed parts compared"
+        return f"{self.parts_sent} of {self.parts_total} changed parts compared"
+
+
+class Comparison(BaseModel):
+    id: str  # a hash of (A, B, language)
+    doc_a: str
+    doc_b: str
+    filename_a: str
+    filename_b: str
+    language: str
+    parts: list[ComparePart]  # A's order, then parts found only in B
+    differences: list[Difference]
+    coverage: CompareCoverage
+    verified: bool  # False = differences were sent but no cited one survived
+    model: str
+    generated_at: datetime
+
+
+class CompareRequest(BaseModel):  # body of POST /compare
+    doc_ids: list[str]  # exactly two: [A, B], e.g. [old version, new version]
+    language: str = "auto"
 
 
 # Bookmark: browser localStorage only

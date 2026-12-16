@@ -4,6 +4,7 @@ Each record is stored as its Pydantic JSON, plus the few columns we filter or so
 That keeps the tables simple: adding a field to a schema needs no database migration.
 """
 
+import json
 import sqlite3
 import threading
 from datetime import datetime, timezone
@@ -44,6 +45,16 @@ CREATE TABLE IF NOT EXISTS section_hits (
     section_key TEXT NOT NULL,
     hits INTEGER NOT NULL,
     PRIMARY KEY (workspace_id, doc_id, section_key)
+);
+-- Reports and comparisons. doc_ids is a JSON list, so deleting a document can find
+-- everything made from it.
+CREATE TABLE IF NOT EXISTS generated (
+    workspace_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    id TEXT NOT NULL,
+    doc_ids TEXT NOT NULL,
+    data TEXT NOT NULL,
+    PRIMARY KEY (workspace_id, kind, id)
 );
 CREATE INDEX IF NOT EXISTS idx_documents_ws ON documents (workspace_id);
 """
@@ -103,6 +114,27 @@ class SqliteMetaStore(MetaStore):
             "DELETE FROM section_hits WHERE doc_id = ? AND workspace_id = ?",
             (doc_id, workspace_id),
         )
+        # json_each reads the JSON list row by row: "any of its documents is this one".
+        self._run(
+            "DELETE FROM generated WHERE workspace_id = ? AND EXISTS "
+            "(SELECT 1 FROM json_each(generated.doc_ids) WHERE value = ?)",
+            (workspace_id, doc_id),
+        )
+
+    def save_generated(self, workspace_id: str, kind: str, item_id: str, doc_ids: list[str],
+                       data: str) -> None:
+        self._run(
+            "INSERT OR REPLACE INTO generated (workspace_id, kind, id, doc_ids, data) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (workspace_id, kind, item_id, json.dumps(doc_ids), data),
+        )
+
+    def get_generated(self, workspace_id: str, kind: str, item_id: str) -> str | None:
+        rows = self._run(
+            "SELECT data FROM generated WHERE workspace_id = ? AND kind = ? AND id = ?",
+            (workspace_id, kind, item_id),
+        )
+        return rows[0][0] if rows else None
 
     def save_overview(self, workspace_id: str, overview: Overview) -> None:
         self._run(
@@ -158,6 +190,7 @@ class SqliteMetaStore(MetaStore):
             ("overview_cache", "workspace_id"),
             ("extractions", "workspace_id"),
             ("section_hits", "workspace_id"),
+            ("generated", "workspace_id"),
             ("documents", "workspace_id"),
             ("workspaces", "id"),
         ):

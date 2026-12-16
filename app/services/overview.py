@@ -24,7 +24,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator, ValidationError
+from pydantic import BaseModel, BeforeValidator
 
 from app import config
 from app.errors import AppError, LLMUnavailableError, NotFoundError
@@ -33,7 +33,7 @@ from app.schemas import (Chunk, Coverage, Document, Evidence, Extraction, Fact, 
 from app.sections import SectionPack, get_pack
 from app.sections.legal.reference import ACTS, ACTS_BY_ID
 from app.services.language import LANGUAGE_NAMES
-from app.services.llm_json import ObjectList, Text, as_text, risk_level, source_label
+from app.services.llm_json import ObjectList, Text, as_text, ask_json, risk_level, source_label
 from app.services.quotes import normalise_for_match, quote_in_text
 from app.services.rank import keyword_density, rank_sections
 from app.services.section_detect import detect_section
@@ -221,18 +221,6 @@ class EvidenceCheck:
         return None
 
 
-def _ask_json(llm, system: str, user: str, model: type[BaseModel]):
-    """One JSON call, retried once if the reply doesn't parse. None if it fails twice.
-    A Groq outage (LLMUnavailableError) is not retried here: it goes to the user."""
-    for _ in range(2):
-        reply = llm.complete(system, user, json_mode=True)
-        try:
-            return model.model_validate_json(reply)
-        except (ValidationError, ValueError):
-            logger.warning("The LLM sent JSON we could not read; retrying once")
-    return None
-
-
 def map_prompt(pack: SectionPack) -> str:
     kinds = ", ".join(pack.fact_kinds)
     if pack.uses_acts:
@@ -264,7 +252,7 @@ def extract_document(document: Document, chunks: list[Chunk], ranked: list[Ranke
     read: list[int] = []
     for index in chosen:
         text, labels = _sources(parts[index])
-        reply = _ask_json(map_llm, system, text, MapReply)
+        reply = ask_json(map_llm, system, text, MapReply)
         if reply is None:
             continue  # this part is left out of the coverage
         read.append(index)
@@ -372,7 +360,7 @@ def reduce_overview(document: Document, extraction: Extraction, chunks: list[Chu
                      for i, w in enumerate(extraction.warnings, start=1)]
     user = "\n\n".join(blocks) + "\n\nWarnings:\n" + ("\n".join(warning_lines) or "(none)")
     system = REDUCE_PROMPT.format(name=pack.name.lower(), language=LANGUAGE_NAMES[language])
-    reply = _ask_json(llm, system, user, ReduceReply)
+    reply = ask_json(llm, system, user, ReduceReply)
     if reply is None or not reply.key_takeaway:
         raise LLMUnavailableError(FAILED)
     checker = EvidenceCheck()

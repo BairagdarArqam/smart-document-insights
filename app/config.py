@@ -115,6 +115,23 @@ RANK_WEIGHTS: dict[str, float] = {"C": 0.35, "D": 0.25, "K": 0.25, "Q": 0.15}
 # Each answered question counts once for the sections of its top chunks (signal Q).
 QUESTION_HIT_CHUNKS: int = _int("QUESTION_HIT_CHUNKS", 3)
 
+# --- Reports ---
+# Each heading's question is searched; this many top chunks per heading are sent.
+REPORT_CHUNKS_PER_HEADING: int = _int("REPORT_CHUNKS_PER_HEADING", 3)
+# All sources of one report go into one LLM call, so they must fit Groq's 8,000 tokens a
+# minute together with the reply.
+REPORT_MAX_SOURCE_TOKENS: int = _int("REPORT_MAX_SOURCE_TOKENS", 5000)
+REPORT_MAX_DOCS: int = _int("REPORT_MAX_DOCS", 5)
+
+# --- Compare ---
+# A chunk of A and a chunk of B are "the same part" when each is the other's most similar
+# chunk and the similarity is at least this. Measured on 16 Dec 2026: the service
+# agreement v1/v2 pairs score 0.95 to 0.999, while v1 against the unrelated NDA still has
+# mutual best pairs at 0.89 to 0.92 (contracts share boilerplate).
+COMPARE_MATCH_MIN: float = _float("COMPARE_MATCH_MIN", 0.93)
+# Changed and one-sided parts go into one LLM call; this caps their size (like reports).
+COMPARE_MAX_SOURCE_TOKENS: int = _int("COMPARE_MAX_SOURCE_TOKENS", 5000)
+
 # --- Logging ---
 # DEBUG also logs each /ask step: translations made, top similarity, threshold decision.
 LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()

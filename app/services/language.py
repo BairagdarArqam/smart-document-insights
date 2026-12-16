@@ -8,6 +8,19 @@ import re
 
 LANGUAGE_NAMES = {"en": "English", "hi": "Hindi", "mr": "Marathi"}
 
+
+def output_language(choice: str, document_languages: list[str]) -> str:
+    """The language to write a report or comparison in.
+
+    "auto" = the documents' own language when they all share one we support, else
+    English. Anything other than auto, en, hi or mr returns "" (the caller refuses it).
+    """
+    if choice == "auto":
+        shared = set(document_languages)
+        only = shared.pop() if len(shared) == 1 else "en"
+        return only if only in LANGUAGE_NAMES else "en"
+    return choice if choice in LANGUAGE_NAMES else ""
+
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 LATIN = re.compile(r"[A-Za-z]")
 # Very common words that exist in only one of the two languages. Both are written in

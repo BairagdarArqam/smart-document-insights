@@ -53,6 +53,8 @@ counts on its own. Over the limit: `429`.
 | upload | `POST /documents` | 10 requests / hour | `RATE_LIMIT_UPLOAD` |
 | ask | `POST /ask` | 60 requests / hour | `RATE_LIMIT_ASK` |
 | overview | `GET /documents/{id}/overview` | 20 **new** Overviews / hour (cached opens are free) | `RATE_LIMIT_OVERVIEW` |
+| report | `POST /reports` | 10 **new** reports / hour (cached ones are free) | `RATE_LIMIT_REPORT` |
+| compare | `POST /compare` | 10 **new** comparisons / hour (cached ones are free) | `RATE_LIMIT_COMPARE` |
 
 All other endpoints have no limit.
 
@@ -220,7 +222,8 @@ built for the old section.
 
 ## `DELETE /documents/{doc_id}`
 
-Delete a document, its chunks and its cached Overviews.
+Delete a document, its chunks, its cached Overviews, and every report and comparison
+made from it.
 
 **Request**: header `X-Workspace-Id`.
 
@@ -465,7 +468,8 @@ the report.
 ## `DELETE /workspace`
 
 Delete everything in the caller's workspace now: documents, chunks, cached Overviews,
-map results and question counts. The same as the 7-day cleanup, but at once.
+map results, question counts, reports and comparisons. The same as the 7-day cleanup,
+but at once.
 Other workspaces are not touched.
 
 **Request**: header `X-Workspace-Id`. No body.
@@ -478,11 +482,226 @@ starts empty.
 
 ---
 
-## Planned, not built yet
+## `POST /reports`
 
-From `docs/PLAN.md` "API endpoints":
+Write a report from a section's template over one or more documents. The first request
+writes it (one LLM call, two if no part had a valid citation); the same request again
+returns the cached copy for free.
 
-| Endpoint | Status |
+How it works: each heading's question (see `GET /sections`) is searched in the chosen
+documents, top `REPORT_CHUNKS_PER_HEADING` (3) chunks. A heading whose best chunk is
+below the similarity threshold is "not found" without asking the LLM. The other
+headings' chunks go to one LLM call as `S1`..`Sn` (up to `REPORT_MAX_SOURCE_TOKENS`,
+5000, shared out heading by heading). Citations are checked per heading like `/ask`.
+The Markdown is built by the server, not the LLM.
+
+**Request**
+
+- Header: `X-Workspace-Id`
+- Body (JSON):
+
+```json
+{
+  "doc_ids": ["9b1f0c4e…"],
+  "template": "legal.contract_review",
+  "language": "auto"
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `doc_ids` | yes | 1 to `REPORT_MAX_DOCS` (5) documents of this workspace; repeats are ignored |
+| `template` | yes | a template id from `GET /sections`, e.g. `legal.contract_review`. Any template works with any document |
+| `language` | no, default `auto` | `auto` (the documents' language if they all share one, else English), `en`, `hi` or `mr` |
+
+**Response 200**: a `Report`
+
+```json
+{
+  "id": "5f0c2a9e1b7d4c3a8e6f0b12",
+  "doc_ids": ["9b1f0c4e…"],
+  "template": "legal.contract_review",
+  "template_name": "Contract review",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Termination",
+      "text": "Either party may end the agreement with 30 days' written notice [S2].",
+      "citations": [
+        { "label": "S2", "chunk_id": "9b1f0c4e…:4", "doc_id": "9b1f0c4e…",
+          "filename": "it_support_agreement_v1.pdf", "page_start": 3, "page_end": 3,
+          "page_label": "p. 3" }
+      ],
+      "verified": true,
+      "not_found": false
+    },
+    {
+      "title": "Disputes and governing law",
+      "text": "I couldn't find this in your documents.",
+      "citations": [],
+      "verified": false,
+      "not_found": true
+    }
+  ],
+  "markdown": "# Contract review\n\nDocuments: it_support_agreement_v1.pdf\n\n## Termination\n\n…\n\n## Sources\n\n- [S2] it_support_agreement_v1.pdf, p. 3\n",
+  "citations": [ { "label": "S2", "...": "every citation used, in order" } ],
+  "model": "openai/gpt-oss-120b",
+  "generated_at": "2026-12-16T11:02:13.401Z"
+}
+```
+
+- `id` is a hash of (template, documents, language): the same request always gets the
+  same id.
+- Per section: `not_found: true` = the documents don't cover this heading (check it
+  first); `verified: false` with `not_found: false` = written, but no valid citation
+  survived. The Markdown marks such a part with "_(No source could be checked for this
+  part.)_".
+- `model` is `"none"` when nothing passed the threshold and no LLM call was made.
+
+**Errors**
+
+| Status | Body |
 | --- | --- |
-| `POST /reports` `{doc_ids, template}` → `Report` (10 / hour) | not built (`RATE_LIMIT_REPORT` is already in config) |
-| `POST /compare` `{doc_ids: [a, b]}` (10 / hour) | not built (`RATE_LIMIT_COMPARE` is already in config) |
+| 400 | `Please choose at least one document for the report.` |
+| 400 | `Please choose at most 5 documents for one report.` |
+| 400 | `That report template doesn't exist. The list is in GET /sections.` |
+| 400 | `The report language must be one of: auto, en, hi, mr.` |
+| 400 | missing or invalid `X-Workspace-Id` |
+| 404 | `That document no longer exists.` (also for another workspace's document) |
+| 422 | body has no `doc_ids` or `template` |
+| 429 | report rate limit (only when a new report would be written) |
+| 503 | `We couldn't write the report right now. Please try again in a minute.` or the Groq busy / no-key messages |
+
+---
+
+## `GET /reports/{report_id}`
+
+A report made earlier, by its id. No LLM call.
+
+**Request**: header `X-Workspace-Id`.
+
+**Response 200**: the `Report`.
+
+**Errors**: 404 `That report no longer exists. Please make it again.` (also after one of
+its documents was deleted, or for another workspace's report).
+
+---
+
+## `GET /reports/{report_id}/markdown`
+
+The report as a Markdown file download (PDF export is future work).
+
+**Request**: header `X-Workspace-Id`.
+
+**Response 200**: `Content-Type: text/markdown; charset=utf-8`,
+`Content-Disposition: attachment; filename="legal_contract_review.md"`, the body is the
+report's `markdown`.
+
+**Errors**: 404 as above.
+
+---
+
+## `POST /compare`
+
+Compare two documents, e.g. two versions of a contract: what changed, cited to both. The
+first request makes it (at most one LLM call, two if no difference had a valid label);
+the same request again returns the cached copy for free.
+
+How it works:
+
+1. **Align (code)**: each chunk of A is paired with its most similar chunk of B. A pair
+   counts only when each is the other's best match and the similarity is at least
+   `COMPARE_MATCH_MIN` (0.93). Every other chunk is "only in A" or "only in B".
+2. **Same text (code)**: a pair with the same text, ignoring spacing and line-end
+   hyphens, is `same`. Identical documents need no LLM call at all.
+3. **Differences (one LLM call)**: changed pairs and one-sided chunks are sent labelled
+   `A1`.. and `B1`.. (up to `COMPARE_MAX_SOURCE_TOKENS`, 5000; `coverage` says how many
+   fitted). Each difference must cite a label that was sent; the others are dropped.
+
+**Request**
+
+- Header: `X-Workspace-Id`
+- Body (JSON):
+
+```json
+{ "doc_ids": ["<A: e.g. the old version>", "<B: the new version>"], "language": "auto" }
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `doc_ids` | yes | exactly two different documents of this workspace. The order matters: A first, B second |
+| `language` | no, default `auto` | `auto` (the documents' language if both share one, else English), `en`, `hi` or `mr` |
+
+**Response 200**: a `Comparison`
+
+```json
+{
+  "id": "c41e9a07b2d85f3e6a1d0c94",
+  "doc_a": "9b1f0c4e…",
+  "doc_b": "0d7e3f2a…",
+  "filename_a": "it_support_agreement_v1.pdf",
+  "filename_b": "it_support_agreement_v2.pdf",
+  "language": "en",
+  "parts": [
+    {
+      "status": "same",
+      "a": { "label": "A1", "chunk_id": "9b1f0c4e…:0", "doc_id": "9b1f0c4e…",
+             "filename": "it_support_agreement_v1.pdf", "page_start": 1, "page_end": 1,
+             "page_label": "p. 1" },
+      "b": { "label": "B1", "chunk_id": "0d7e3f2a…:0", "...": "same shape" },
+      "similarity": 0.999
+    },
+    { "status": "changed", "a": { "label": "A4", "...": "…" }, "b": { "label": "B4", "...": "…" }, "similarity": 0.951 },
+    { "status": "only_b", "a": null, "b": { "label": "B6", "...": "…" }, "similarity": null }
+  ],
+  "differences": [
+    {
+      "title": "Termination notice",
+      "detail": "Notice for termination goes from 30 days [A4] to 60 days [B4].",
+      "citations": [ { "label": "A4", "...": "…" }, { "label": "B4", "...": "…" } ],
+      "cites_both": true
+    }
+  ],
+  "coverage": { "parts_sent": 3, "parts_total": 3, "label": "All 3 changed parts compared" },
+  "verified": true,
+  "model": "openai/gpt-oss-120b",
+  "generated_at": "2026-12-16T11:05:40.022Z"
+}
+```
+
+- `parts` (code, not LLM): A's order, then the parts found only in B. `status` is
+  `same`, `changed`, `only_a` or `only_b`. Each side is a `Citation`, so a click opens the
+  passage with `GET /chunks/{chunk_id}`.
+- `differences` (LLM, checked): `cites_both` is `true` when the difference cites a passage
+  from each document. A difference about an added or removed part may cite one side only.
+- `coverage.label`: `No differences in the text`, `All 3 changed parts compared` or
+  `5 of 9 changed parts compared`.
+- `verified: false`: the LLM listed differences, but none had a valid label, even after
+  the retry. An empty `differences` with `verified: true` means the changes don't alter the
+  meaning (or there were none).
+- `id` is a hash of (A, B, language): `[a, b]` and `[b, a]` are two comparisons.
+
+**Errors**
+
+| Status | Body |
+| --- | --- |
+| 400 | `Please choose two different documents to compare.` |
+| 400 | `The comparison language must be one of: auto, en, hi, mr.` |
+| 400 | missing or invalid `X-Workspace-Id` |
+| 404 | `That document no longer exists.` (also for another workspace's document) |
+| 422 | body has no `doc_ids` |
+| 429 | compare rate limit (only when a new comparison would be made) |
+| 503 | `We couldn't compare the documents right now. Please try again in a minute.` or the Groq busy / no-key messages |
+
+---
+
+## `GET /compare/{comparison_id}`
+
+A comparison made earlier, by its id. No LLM call.
+
+**Request**: header `X-Workspace-Id`.
+
+**Response 200**: the `Comparison`.
+
+**Errors**: 404 `That comparison no longer exists. Please run it again.` (also after one
+of its documents was deleted, or for another workspace's comparison).

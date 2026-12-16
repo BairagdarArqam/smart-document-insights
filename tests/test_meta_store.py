@@ -126,3 +126,23 @@ def test_deleting_a_document_or_workspace_removes_its_hits_and_caches(meta_store
     meta_store.delete_workspace("ws1")
     assert meta_store.get_question_hits("ws1", "d2") == {}
     assert meta_store.get_overview("ws1", "d2", "en") is None
+
+
+def test_reports_and_comparisons_round_trip_and_go_with_their_documents(meta_store):
+    meta_store.save_document(make_document("ws-1", "doc-a"))
+    meta_store.save_document(make_document("ws-1", "doc-b"))
+    meta_store.save_generated("ws-1", "report", "r1", ["doc-a"], '{"x": 1}')
+    meta_store.save_generated("ws-1", "compare", "c1", ["doc-a", "doc-b"], '{"y": 2}')
+    meta_store.save_generated("ws-1", "report", "r2", ["doc-b"], '{"z": 3}')
+    assert meta_store.get_generated("ws-1", "report", "r1") == '{"x": 1}'
+    assert meta_store.get_generated("ws-1", "compare", "r1") is None  # kind is part of the key
+    assert meta_store.get_generated("ws-2", "report", "r1") is None
+
+    # Deleting doc-a removes everything made from it, and nothing else.
+    meta_store.delete_document("ws-1", "doc-a")
+    assert meta_store.get_generated("ws-1", "report", "r1") is None
+    assert meta_store.get_generated("ws-1", "compare", "c1") is None
+    assert meta_store.get_generated("ws-1", "report", "r2") == '{"z": 3}'
+
+    meta_store.delete_workspace("ws-1")
+    assert meta_store.get_generated("ws-1", "report", "r2") is None

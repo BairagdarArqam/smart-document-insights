@@ -88,7 +88,8 @@ class MetaStore(ABC):
 
     @abstractmethod
     def delete_document(self, workspace_id: str, doc_id: str) -> None:
-        """Delete a document and its cached overview."""
+        """Delete a document, its cached overview, and the reports and comparisons that
+        used it."""
 
     @abstractmethod
     def save_overview(self, workspace_id: str, overview: Overview) -> None:
@@ -119,5 +120,17 @@ class MetaStore(ABC):
         """Question hits per section key of one document."""
 
     @abstractmethod
+    def save_generated(self, workspace_id: str, kind: str, item_id: str, doc_ids: list[str],
+                       data: str) -> None:
+        """Cache a report or comparison (`kind` = "report" or "compare") as JSON text.
+
+        `doc_ids` are the documents it was made from: deleting any of them deletes it.
+        """
+
+    @abstractmethod
+    def get_generated(self, workspace_id: str, kind: str, item_id: str) -> str | None:
+        """The cached JSON text, or None."""
+
+    @abstractmethod
     def delete_workspace(self, workspace_id: str) -> None:
-        """Delete the workspace with all its documents and overviews."""
+        """Delete the workspace with all its documents, overviews, reports and comparisons."""
