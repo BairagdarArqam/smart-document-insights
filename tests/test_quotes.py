@@ -47,3 +47,31 @@ def test_a_table_quote_may_skip_cells_of_one_row():
     assert quote_in_text("Nashik | 640 | 31", table)
     assert not quote_in_text("Nashik | 24", table)  # 24 is in another row
     assert not quote_in_text("31 | Nashik", table)  # wrong order
+
+
+def test_a_full_stop_added_at_the_end_of_a_quote_is_ignored():
+    text = "Range anxiety is named by 54% of those not considering an electric vehicle, followed by cost."
+    assert quote_in_text("named by 54% of those not considering an electric vehicle.", text)
+    assert quote_in_text('"named by 54% of those not considering an electric vehicle."', text)
+    # Only at the end: punctuation inside the quote must still match.
+    assert not quote_in_text("named by 54%. of those not considering", text)
+
+
+TABLE = ("| Owners' rating | Satisfied (%) |\n| --- | --- |\n"
+         "| Running cost | 91 |\n| Ride and comfort | 82 |")
+
+
+def test_a_table_row_copied_without_bars_matches_that_row():
+    assert quote_in_text("Running cost 91", TABLE)
+    assert quote_in_text("Ride and comfort 82.", TABLE)
+
+
+def test_a_quote_without_bars_never_joins_two_table_rows():
+    assert not quote_in_text("Running cost 82", TABLE)       # number from the next row
+    assert not quote_in_text("91 Ride and comfort", TABLE)   # end of one row + start of the next
+    assert not quote_in_text("Running cost 91 Ride and comfort", TABLE)
+
+
+def test_a_paraphrase_is_still_dropped():
+    text = "Test rides matter: 64% said they would not buy without one."
+    assert not quote_in_text("64% said they would not buy without a test ride", text)
