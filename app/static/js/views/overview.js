@@ -237,7 +237,7 @@ function render(o) {
 
 function loadingState() {
   const wrap = el("div", "space-y-4");
-  wrap.append(loading("Reading the document… The first time takes up to a minute and uses the AI service; after that it opens instantly."));
+  wrap.append(loading("Reading the document… This takes up to a minute."));
   const grid = el("div", "grid gap-4 md:grid-cols-2");
   grid.append(el("div", "skeleton h-36"), el("div", "skeleton h-36"));
   wrap.append(grid, el("div", "skeleton h-6 w-1/3"), el("div", "skeleton h-24"), el("div", "skeleton h-24"));
@@ -246,7 +246,22 @@ function loadingState() {
 
 // --- Loading an Overview ---
 
-async function load() {
+// Nothing is built until the user says so: building an Overview spends Groq quota.
+function buildPrompt() {
+  const select = document.getElementById("overview-language");
+  const language = select.value === "auto" ? "its own language" : select.options[select.selectedIndex].text;
+  const card = el("div", "card max-w-2xl space-y-3");
+  card.append(el("h2", "font-semibold text-slate-900", "No Overview yet"),
+    el("p", "text-sm text-slate-700", `This document has no Overview in ${language} yet. ` +
+      "Building one reads the document with the AI service: it uses some of today's free " +
+      "AI quota and takes up to a minute. After that it opens instantly, for everyone in this workspace."),
+    button("Build the Overview", "btn btn-primary", () => load(true)));
+  return card;
+}
+
+// First a cached_only peek (free: no AI call, no quota). Only `build` (the user's click)
+// asks the server to build a missing Overview.
+async function load(build = false) {
   if (!docId) return;
   const language = languageChoice();
   const key = `${docId}|${language}`;
@@ -255,19 +270,24 @@ async function load() {
     return;
   }
   const mine = ++requestNumber;
-  box().replaceChildren(loadingState());
+  box().replaceChildren(build ? loadingState() : loading("Looking for a saved Overview…"));
   try {
-    const overview = await api.getOverview(docId, language);
+    const overview = await api.getOverview(docId, language, !build);
+    if (mine !== requestNumber) return;
+    if (overview === null) {  // 204: not built yet in this language
+      box().replaceChildren(buildPrompt());
+      return;
+    }
     cache.set(key, overview);
-    if (mine === requestNumber) render(overview);
-    refreshDocuments();  // the section may have just been detected
+    render(overview);
+    if (build) refreshDocuments();  // the section may have just been detected
   } catch (error) {
     if (mine !== requestNumber) return;
     if (error.status === 404) {
       refreshDocuments();
       box().replaceChildren(errorBox(`${error.message} Pick another document above.`));
     } else {
-      box().replaceChildren(errorBox(error.message, load));
+      box().replaceChildren(errorBox(error.message, () => load(build)));
     }
   }
 }
@@ -319,7 +339,7 @@ export function setUp() {
   document.getElementById("overview-doc").addEventListener("change", (event) => {
     location.hash = event.target.value ? `#/overview/${encodeURIComponent(event.target.value)}` : "#/overview";
   });
-  document.getElementById("overview-language").addEventListener("change", load);
+  document.getElementById("overview-language").addEventListener("change", () => load());
   document.getElementById("overview-section").addEventListener("change", async (event) => {
     if (!docId) return;
     const select = event.target;
@@ -327,7 +347,7 @@ export function setUp() {
     try {
       await api.changeSection(docId, select.value);
       forget(docId);
-      toast("Section changed. Rebuilding the Overview for it.");
+      toast("Section changed. Build the Overview again for the new section.");
       await refreshDocuments();
       load();
     } catch (error) {

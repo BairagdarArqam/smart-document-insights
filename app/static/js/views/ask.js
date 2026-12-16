@@ -9,7 +9,7 @@ import * as api from "../api.js";
 import { addBookmark } from "../bookmarks.js";
 import { button, el, errorBox, toast } from "../dom.js";
 import { answerText, openPassage } from "../passage.js";
-import { readyDocuments, refreshDocuments, state } from "../state.js";
+import { findDocument, readyDocuments, refreshDocuments, state } from "../state.js";
 
 const MAX_STARTERS = 6;
 let messages = [];
@@ -97,6 +97,17 @@ function renderStarters() {
 
 // --- Drawing the chat ---
 
+// The scope the server reports (searched_doc_ids), not the one we asked for: a picked
+// document deleted meanwhile is left out by the server, and we say so.
+function searchedText(searchedIds, pickedIds) {
+  const names = searchedIds.map((id) => findDocument(id)?.filename || "a removed document");
+  let text = names.length === 1 ? `Searched 1 document: ${names[0]}` : `Searched ${names.length} documents`;
+  if (names.length > 1 && names.length <= 3) text += `: ${names.join(", ")}`;
+  const gone = pickedIds.length ? pickedIds.length - searchedIds.length : 0;
+  if (gone > 0) text += ` (${gone === 1 ? "1 picked document no longer exists" : `${gone} picked documents no longer exist`})`;
+  return text;
+}
+
 function answerBubble(message) {
   const { answer, question } = message;
   const bubble = el("div", "max-w-[90%] space-y-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3");
@@ -104,6 +115,7 @@ function answerBubble(message) {
   if (answer.not_found) {
     bubble.append(el("span", "badge", "Not found"), el("p", "text-slate-800", answer.answer),
       el("p", "text-xs text-slate-500", "The documents don't seem to cover this. Try other words, or pick other documents."));
+    if (message.searched) bubble.append(el("p", "text-xs text-slate-500", message.searched));
     return bubble;
   }
   if (!answer.verified) {
@@ -122,6 +134,7 @@ function answerBubble(message) {
     }
     bubble.append(sources);
   }
+  if (message.searched) bubble.append(el("p", "text-xs text-slate-500", message.searched));
   bubble.append(button("Save answer", "btn btn-small", () => {
     const first = answer.citations[0];
     const added = addBookmark({
@@ -137,8 +150,7 @@ function messageNode(message, index) {
   const row = el("div", message.role === "user" ? "flex justify-end" : "flex justify-start");
   if (message.role === "user") {
     const bubble = el("div", "max-w-[85%] rounded-lg bg-indigo-600 px-4 py-2 text-white");
-    bubble.append(el("p", "whitespace-pre-wrap", message.text),
-      el("p", "mt-1 text-xs text-indigo-200", message.scope));
+    bubble.append(el("p", "whitespace-pre-wrap", message.text));
     row.append(bubble);
   } else if (message.role === "answer") {
     row.append(answerBubble(message));
@@ -176,7 +188,9 @@ async function send(question, docIds, language) {
   renderChat();
   try {
     const answer = await api.ask(question, docIds, language);
-    messages.push({ role: "answer", answer, question });
+    // Names are worked out now and stored, so the chat still reads right after a delete.
+    const searched = searchedText(answer.searched_doc_ids || [], docIds);
+    messages.push({ role: "answer", answer, question, searched });
   } catch (error) {
     messages.push({ role: "error", text: error.message, question, docIds, language });
   } finally {
@@ -196,7 +210,7 @@ function submit() {
     return;
   }
   const docIds = pickedIds();
-  messages.push({ role: "user", text: question, scope: scopeText() });
+  messages.push({ role: "user", text: question });
   input.value = "";
   updateCount();
   send(question, docIds, document.getElementById("answer-language").value);

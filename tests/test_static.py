@@ -125,13 +125,19 @@ def test_session_note_and_workspace_warning_are_on_the_page():
 def _class_strings() -> set[str]:
     """Class strings in the HTML, and in the JS where the code passes classes."""
     found = set(re.findall(r'\bclass="([^"]*)"', HTML))
-    class_line = re.compile(r'\bel\(|\bbutton\(|className|classList|evidenceChip\(|_CLASSES|BADGES|\? "|^\s*: "')
+    class_line = re.compile(r'\bel\(|\bbutton\(|className|classList|evidenceChip\(|_CLASSES|BADGES')
+    ternary = re.compile(r'\? "|^\s*: "')
     for line in all_js().splitlines():
-        if class_line.search(line):
+        if class_line.search(line) or ternary.search(line):
             line = re.sub(r'\bel\("\w+"', "", line)  # the tag name is not a class
             # Nor a compared value or an event name on the same line.
             line = re.sub(r'(===|!==|addEventListener\()\s*"[^"]*"', "", line)
-            found |= set(re.findall(r'"([^"]*)"', line))
+            strings = set(re.findall(r'"([^"]*)"', line))
+            if not class_line.search(line):
+                # A ternary that picks classes picks utilities like "rounded-md bg-red-700";
+                # plain words there ("once", "its own language") are text, not classes.
+                strings = {s for s in strings if any("-" in word for word in s.split())}
+            found |= strings
     return found
 
 
@@ -169,3 +175,39 @@ def test_overview_explains_q_and_shows_one_rank_number():
             "Scores are relative within this document.") in script
     # The order is the rank; a "#1" badge next to a numbered title read as two numbers.
     assert "`#${" not in script
+
+
+def test_library_offers_exactly_the_sorts_the_api_accepts():
+    from app.services.library import SORTS
+
+    options = HTML.split('id="library-sort"')[1].split("</select>")[0]
+    assert set(re.findall(r'<option value="(\w+)"', options)) == set(SORTS)
+
+
+def test_library_filters_are_sent_with_the_names_the_api_reads(api):
+    # The page sends q, section, language and sort; the route must take each of them.
+    script = read(STATIC / "js" / "views" / "library.js")
+    sent = set(re.findall(r"^\s+(\w+): document\.getElementById", script, re.M))
+    assert sent == {"q", "section", "language", "sort"}
+    params = api.client.get("/openapi.json").json()["paths"]["/documents"]["get"]["parameters"]
+    assert sent <= {p["name"] for p in params}
+
+
+def test_overview_peeks_before_it_builds():
+    # Building an Overview spends Groq quota, so the page first asks for a cached one
+    # (cached_only) and builds only after the user clicks.
+    script = read(STATIC / "js" / "views" / "overview.js")
+    calls = re.findall(r"api\.getOverview\(([^)]*)\)", script)
+    assert calls == ["docId, language, !build"]
+    assert "() => load(true)" in script and script.count("load(true)") == 1
+    assert 'query.set("cached_only", "true")' in read(STATIC / "js" / "api.js")
+
+
+def test_new_workspace_deletes_the_old_one_first():
+    script = read(STATIC / "js" / "main.js")
+    handler = script.split('getElementById("workspace-new")')[1]
+    assert handler.index("api.deleteWorkspace()") < handler.index("api.startNewWorkspace()")
+
+
+def test_ask_shows_the_documents_the_server_searched():
+    assert "answer.searched_doc_ids" in read(STATIC / "js" / "views" / "ask.js")
