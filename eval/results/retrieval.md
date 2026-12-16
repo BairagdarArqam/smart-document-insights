@@ -4,15 +4,15 @@ Model `intfloat/multilingual-e5-small`, top 8, threshold 0.76, RRF k = 60. hit@8
 
 | Questions | n | alone vector | alone hybrid | library vector | library hybrid |
 | --- | --- | --- | --- | --- | --- |
-| en question, en document | 63 | 60/63 (95%) | 60/63 (95%) | 53/63 (84%) | 54/63 (86%) |
+| en question, en document | 63 | 60/63 (95%) | 59/63 (94%) | 53/63 (84%) | 53/63 (84%) |
 | en question, hi/mr document | 6 | 6/6 (100%) | 6/6 (100%) | 4/6 (67%) | 4/6 (67%) |
 | hi/mr question, hi/mr document | 7 | 7/7 (100%) | 7/7 (100%) | 7/7 (100%) | 7/7 (100%) |
-| all answerable | 76 | 73/76 (96%) | 73/76 (96%) | 64/76 (84%) | 65/76 (86%) |
+| all answerable | 76 | 73/76 (96%) | 72/76 (95%) | 64/76 (84%) | 64/76 (84%) |
 
 ## What hybrid changed compared with vector
 
-- alone: gained 2 (`biz_business_plan#1`, `arxiv_2309.15217v2_ragas#1`), lost 2 (`biz_business_plan#2`, `arxiv_2310.11511v1_self_rag#2`)
-- library: gained 3 (`fin_q2_fy26#3`, `research_literature_review#2`, `arxiv_2309.15217v2_ragas#1`), lost 2 (`biz_business_plan#2`, `arxiv_2310.11511v1_self_rag#2`)
+- alone: gained 1 (`biz_business_plan#1`), lost 2 (`biz_business_plan#2`, `arxiv_2310.11511v1_self_rag#2`)
+- library: gained 2 (`fin_q2_fy26#3`, `research_literature_review#2`), lost 2 (`biz_business_plan#2`, `arxiv_2310.11511v1_self_rag#2`)
 
 ## Threshold (best vector similarity in the hybrid top 8)
 
@@ -34,17 +34,31 @@ Model `intfloat/multilingual-e5-small`, top 8, threshold 0.76, RRF k = 60. hit@8
 
 ## Answerable questions that miss the top 8 (hybrid)
 
-- `biz_business_plan#1` (library): vector-search rank 248
+- `biz_business_plan#1` (library): vector-search rank None
 - `biz_business_plan#2` (alone): vector-search rank 6
 - `biz_business_plan#2` (library): vector-search rank 6
-- `biz_vendor_proposal#2` (library): vector-search rank 246
+- `biz_vendor_proposal#2` (library): vector-search rank 245
 - `fin_q2_fy26#1` (library): vector-search rank 49
 - `fin_q3_fy26#1` (library): vector-search rank 19
 - `fin_q3_fy26#2` (library): vector-search rank 10
-- `legal_divorce_mr#6` (library): vector-search rank 224
+- `legal_divorce_mr#6` (library): vector-search rank 258
 - `legal_nda_mutual#2` (library): vector-search rank 27
 - `legal_rent_agreement_hi#5` (library): vector-search rank 11
+- `arxiv_2309.15217v2_ragas#1` (alone): vector-search rank 16
+- `arxiv_2309.15217v2_ragas#1` (library): vector-search rank 62
 - `arxiv_2310.11511v1_self_rag#2` (alone): vector-search rank 7
 - `arxiv_2310.11511v1_self_rag#2` (library): vector-search rank 7
 - `arxiv_2310.11511v1_self_rag#3` (alone): vector-search rank 26
 - `arxiv_2310.11511v1_self_rag#3` (library): vector-search rank 28
+
+## Notes
+
+- **16 Dec 2026, chunking cut at every heading** (each clause or agenda item now heads its
+  own section; chunks are shorter: median 792 characters, 38 of 694 under 200). Hybrid
+  hit@8 for a document **alone** went from 75/76 (99%) to 72/76 (95%): `biz_business_plan#2`
+  and `arxiv_2310.11511v1_self_rag#2` are ranked 6 and 7 by vector search, and BM25 pushes
+  them out of the top 8 in the merge; `arxiv_2309.15217v2_ragas#1`, which hybrid used to
+  rescue, is back at vector rank 16. In the **library**, vector search gained a lot
+  (55/76 to 64/76), so hybrid went from 63/76 (83%) to 64/76 (84%). Decision: leave the
+  alone regression for now and don't tune RRF or top-k on 2–3 questions; look at it again
+  with a larger question set.

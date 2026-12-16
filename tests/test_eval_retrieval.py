@@ -1,7 +1,7 @@
 """The helpers behind eval/retrieval.py (the script itself needs the real model)."""
 
 from app.storage.base import SearchHit
-from eval.retrieval import evidence_rank, group_of, summary
+from eval.retrieval import evidence_rank, group_of, kept_notes, summary
 from tests.conftest import make_chunk
 
 WS = "11111111-1111-1111-1111-111111111111"
@@ -61,3 +61,13 @@ def test_report_with_translation_adds_its_columns_and_judges_the_last_method():
 def test_report_says_when_translations_failed():
     assert "INCOMPLETE: 3 translation calls failed" in summary([row("q#1", 1, 1)], 3)
     assert "INCOMPLETE" not in summary([row("q#1", 1, 1)])
+
+
+def test_a_rerun_keeps_the_hand_written_notes(tmp_path):
+    report = tmp_path / "retrieval.md"
+    assert kept_notes(report) == ""  # no report yet
+    report.write_text("# Retrieval\n\n| table |\n\n## Notes\n\n- a known regression\n",
+                      encoding="utf-8")
+    assert kept_notes(report) == "\n## Notes\n\n- a known regression\n"
+    report.write_text("# Retrieval\n\n| table |\n", encoding="utf-8")
+    assert kept_notes(report) == ""

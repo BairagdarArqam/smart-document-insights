@@ -303,6 +303,23 @@ def test_a_heading_with_nothing_under_it_joins_the_next_block():
         ("PART A", "1. Definitions"), ("2. Term", "2. Term")]
 
 
+def test_a_wrapped_heading_with_nothing_under_it_also_joins_the_next_block():
+    """ "C\nRESULTS" is one heading over two lines (as extract.py gives it), right above
+    "C.1\nANALYSIS": both have nothing under them, so they join the analysis text."""
+    text = "C\nRESULTS\nC.1\nANALYSIS\nRetrieval helps most on long-form tasks."
+    blocks = heading_blocks(text, [(0, "C RESULTS"), (text.index("C.1"), "C.1 ANALYSIS")])
+    assert blocks == [(0, len(text), "C.1 ANALYSIS")]
+
+
+def test_a_heading_is_placed_where_it_starts_a_line_not_in_the_contents():
+    text = ("Contents: 1. Key Findings; 2. Method\n"
+            "1. Key Findings\nMost buyers want electric.\n2. Method\nWe asked 1,200 people.")
+    chunks = chunk_pages([page(1, text, headings=["1. Key Findings", "2. Method"])], "ws", "doc")
+    assert chunks[0].text == "Contents: 1. Key Findings; 2. Method"
+    assert chunks[0].heading is None
+    assert [c.heading for c in chunks[1:]] == ["1. Key Findings", "2. Method"]
+
+
 def test_text_before_the_first_heading_is_its_own_block():
     text = "Agreement made at Pune.\n1. Rent\nRs 9,000."
     blocks = heading_blocks(text, [(text.index("1. Rent"), "1. Rent")])

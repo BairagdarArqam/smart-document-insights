@@ -78,6 +78,16 @@ def _headings_with_offsets(text: str) -> list[tuple[int, str]]:
     return found
 
 
+def _line_start_find(text: str, heading: str, start: int) -> int:
+    """Where the heading begins a line, or -1. A heading is a line of its own, so a
+    contents line such as "Contents: 1. Key Findings; 2. Method" must not count as the
+    place of "1. Key Findings"."""
+    at = text.find(heading, start)
+    while at > 0 and text[at - 1] != "\n":
+        at = text.find(heading, at + 1)
+    return at
+
+
 def _found_headings(pages: list[ExtractedPage], starts: list[int], numbers: list[int]) -> list[tuple[int, str]]:
     """(character offset, heading) for the headings extract.py found on each page."""
     page_offset = dict(zip(numbers, starts))
@@ -87,7 +97,7 @@ def _found_headings(pages: list[ExtractedPage], starts: list[int], numbers: list
             continue  # a scanned or empty page, left out of the text
         search_from = 0
         for heading in page.headings or []:
-            at = page.text.find(heading, search_from)
+            at = _line_start_find(page.text, heading, search_from)
             if at == -1:
                 continue  # the line changed during clean-up; skip rather than guess
             search_from = at + len(heading)
@@ -143,8 +153,9 @@ def heading_blocks(text: str, headings: list[tuple[int, str]]) -> list[tuple[int
     blocks: list[tuple[int, int, str | None]] = []
     start = 0
     for begin, end in zip(edges, edges[1:]):
-        body = text[begin:end].split("\n", 1)[1] if begin in at and "\n" in text[begin:end] else ""
-        heading_only = begin in at and not body.strip()
+        # Headings are stored with their spaces normalised (a heading wrapped over two
+        # lines is one heading), so compare the block's text the same way.
+        heading_only = begin in at and " ".join(text[begin:end].split()) == at[begin]
         if heading_only and end < len(text):
             continue  # nothing under it: the block starting at `end` takes this text
         blocks.append((start, end, at.get(begin)))

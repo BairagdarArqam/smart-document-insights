@@ -186,6 +186,19 @@ def summary(rows: list[dict], failed_calls: int = 0) -> str:
     return "\n".join(lines) + "\n"
 
 
+NOTES_HEADING = "\n## Notes\n"
+
+
+def kept_notes(path: Path) -> str:
+    """The hand-written "## Notes" section at the end of the old report, so a rerun
+    replaces the numbers but keeps the notes (decisions, known regressions)."""
+    if not path.exists():
+        return ""
+    text = path.read_text(encoding="utf-8")
+    at = text.find(NOTES_HEADING)
+    return text[at:] if at != -1 else ""
+
+
 def main() -> None:
     questions = [json.loads(line) for line in
                  (EVAL_DIR / "questions.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -210,7 +223,7 @@ def main() -> None:
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "retrieval.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    report = summary(rows, llm.failures)
+    report = summary(rows, llm.failures).rstrip("\n") + "\n" + kept_notes(RESULTS / "retrieval.md")
     (RESULTS / "retrieval.md").write_text(report, encoding="utf-8")
     print(report)
 
