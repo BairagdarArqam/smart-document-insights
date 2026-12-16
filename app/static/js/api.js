@@ -41,11 +41,13 @@ export function startNewWorkspace() {
 
 // On an error the server sends a short plain-text message meant for the user. We throw
 // it as it is, with the status code, so the view can show it (and react to a 404).
+// With { raw: true } the response itself comes back, for a file download.
 async function request(path, options = {}) {
-  const headers = { "X-Workspace-Id": workspaceId(), ...(options.headers || {}) };
+  const { raw, ...fetchOptions } = options;
+  const headers = { "X-Workspace-Id": workspaceId(), ...(fetchOptions.headers || {}) };
   let response;
   try {
-    response = await fetch(path, { ...options, headers });
+    response = await fetch(path, { ...fetchOptions, headers });
   } catch {
     const error = new Error("We can't reach the server. Check your connection and try again.");
     error.status = 0;
@@ -56,6 +58,7 @@ async function request(path, options = {}) {
     error.status = response.status;
     throw error;
   }
+  if (raw) return response;
   return response.status === 204 ? null : response.json();
 }
 
@@ -114,4 +117,22 @@ export function deleteWorkspace() {
 
 export function listSections() {
   return request("/sections");
+}
+
+// A new report costs one AI request; the same documents + template + language again
+// come back from the server's cache for free.
+export function createReport(docIds, template, language) {
+  return request("/reports", jsonBody("POST", { doc_ids: docIds, template, language }));
+}
+
+// The report's Markdown file as the server builds it: { text, filename }.
+export async function downloadReport(reportId) {
+  const response = await request(`/reports/${encodeURIComponent(reportId)}/markdown`, { raw: true });
+  const named = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") || "");
+  return { text: await response.text(), filename: named ? named[1] : "report.md" };
+}
+
+// Order matters: A first (e.g. the old version), B second.
+export function compare(docIdA, docIdB, language) {
+  return request("/compare", jsonBody("POST", { doc_ids: [docIdA, docIdB], language }));
 }

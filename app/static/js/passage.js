@@ -100,20 +100,35 @@ export function evidenceChip(text, evidence, className = "chip") {
   return chip;
 }
 
-// Turn each [S1] marker into a chip that opens the cited passage.
-export function answerText(answer) {
-  const text = el("p", "whitespace-pre-wrap text-slate-800");
-  const byLabel = Object.fromEntries(answer.citations.map((c) => [c.label, c]));
-  for (const part of answer.answer.split(/(\[S\d+\])/)) {
+// A citation chip: [S2] in answers and reports, [A4] / [B4] in Compare (one colour per
+// document). Click opens the cited passage; hover shows where it is.
+const CITE_CLASSES = { A: "cite cite-a", B: "cite cite-b" };
+
+export function citeChip(citation, text = citation.label) {
+  const chip = button(text, CITE_CLASSES[citation.label[0]] || "cite", () => openPassage(citation.chunk_id));
+  chip.title = `${citation.filename}, ${citation.page_label}`;
+  chip.setAttribute("aria-label", `Source ${citation.label}: ${citation.filename}, ${citation.page_label}`);
+  return chip;
+}
+
+// Append text to a node, turning each [S1] / [A4] / [B4] marker the server kept into a
+// chip, and **bold** into <strong>. Markers the server dropped are left as plain text.
+export function appendCited(node, text, citations) {
+  const byLabel = Object.fromEntries(citations.map((c) => [c.label, c]));
+  for (const part of text.split(/(\[[A-Z]\d+\])/)) {
     const citation = byLabel[part.slice(1, -1)];
     if (citation) {
-      const chip = button(citation.label, "cite", () => openPassage(citation.chunk_id));
-      chip.title = `${citation.filename}, ${citation.page_label}`;
-      chip.setAttribute("aria-label", `Source ${citation.label}: ${citation.filename}, ${citation.page_label}`);
-      text.append(chip);
-    } else {
-      text.append(document.createTextNode(part));
+      node.append(citeChip(citation));
+      continue;
     }
+    part.split(/\*\*(.+?)\*\*/).forEach((piece, index) => {
+      node.append(index % 2 ? el("strong", "font-semibold", piece) : document.createTextNode(piece));
+    });
   }
-  return text;
+  return node;
+}
+
+// An Ask answer (or a saved one) as a paragraph with its citation chips.
+export function answerText(answer) {
+  return appendCited(el("p", "whitespace-pre-wrap text-slate-800"), answer.answer, answer.citations);
 }

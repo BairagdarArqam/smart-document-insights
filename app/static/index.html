@@ -108,6 +108,8 @@
       <div id="selection-bar" class="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-900" hidden>
         <span id="selection-count"></span>
         <button id="ask-selected" type="button" class="btn btn-small btn-primary">Ask about selected</button>
+        <button id="report-selected" type="button" class="btn btn-small">Report on selected</button>
+        <button id="compare-selected" type="button" class="btn btn-small" hidden>Compare these two</button>
         <button id="clear-selection" type="button" class="btn-link">Clear</button>
       </div>
 
@@ -192,6 +194,7 @@
             <option value="answer">Answers</option>
             <option value="passage">Passages</option>
             <option value="overview">Overview notes</option>
+            <option value="report">Reports</option>
           </select>
         </label>
         <button id="saved-export" type="button" class="btn">Export as Markdown</button>
@@ -200,41 +203,69 @@
       <div id="saved-list" class="mt-4 space-y-3"></div>
     </section>
 
-    <!-- ============ Reports (Phase 4) ============ -->
+    <!-- ============ Reports ============ -->
     <section id="view-reports" data-view-panel="reports" hidden>
-      <h1 class="text-xl font-semibold text-slate-900">Reports <span class="badge badge-info ml-2 align-middle">Coming in Phase 4</span></h1>
+      <h1 class="text-xl font-semibold text-slate-900">Reports</h1>
       <p class="mt-1 max-w-2xl text-sm text-slate-600">
-        A long report written from the document's section template, with every point cited to a page,
-        exported as Markdown. For example Legal: obligations, risks, termination and related laws;
-        Research: problem, method, results, limitations; Financial: revenue, margins, debt, red flags.
+        A report written from a template, heading by heading, with every point cited to a page.
+        A heading the documents don't cover says so instead of guessing.
       </p>
-      <div class="card mt-4 max-w-2xl space-y-3 opacity-60" aria-disabled="true">
-        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Document
-          <select class="field" disabled><option>Choose a document</option></select>
-        </label>
-        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Template
-          <select class="field" disabled><option>Templates come from the document's section</option></select>
-        </label>
-        <button type="button" class="btn btn-primary" disabled>Write report</button>
+      <div class="mt-4 grid gap-4 lg:grid-cols-[20rem_1fr]">
+        <form id="report-form" class="card space-y-4 self-start" novalidate>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Documents <span class="font-normal text-slate-500">(1 to 5)</span></h2>
+            <div id="report-docs" class="mt-2 max-h-60 space-y-1 overflow-y-auto"></div>
+          </div>
+          <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Template
+            <select id="report-template" class="field"></select>
+          </label>
+          <ul id="report-headings" class="list-disc space-y-0.5 pl-5 text-xs text-slate-500"></ul>
+          <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Write in
+            <select id="report-language" class="field">
+            <option value="auto">Documents' language</option>
+            <option value="en">English</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            </select>
+          </label>
+          <p class="text-xs text-slate-500">A new report uses one AI request from today's limit. The same report again is free.</p>
+          <p id="report-problem" class="text-xs text-red-700" hidden></p>
+          <button id="report-generate" type="submit" class="btn btn-primary w-full">Write the report</button>
+        </form>
+        <div id="report" class="min-w-0" aria-live="polite"></div>
       </div>
     </section>
 
-    <!-- ============ Compare (Phase 4) ============ -->
+    <!-- ============ Compare ============ -->
     <section id="view-compare" data-view-panel="compare" hidden>
-      <h1 class="text-xl font-semibold text-slate-900">Compare <span class="badge badge-info ml-2 align-middle">Coming in Phase 4</span></h1>
+      <h1 class="text-xl font-semibold text-slate-900">Compare</h1>
       <p class="mt-1 max-w-2xl text-sm text-slate-600">
-        Two documents side by side, such as two versions of a contract. Matching sections are paired,
-        and each difference is described with citations to both files.
+        Two documents side by side, such as two versions of a contract. Matching parts are paired by the
+        app; the AI then describes each difference, citing both files.
       </p>
-      <div class="card mt-4 grid max-w-2xl gap-3 opacity-60 sm:grid-cols-2" aria-disabled="true">
-        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">First document
-          <select class="field" disabled><option>Choose a document</option></select>
+      <form id="compare-form" class="card mt-4 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end" novalidate>
+        <label class="flex min-w-0 flex-col gap-1 text-xs font-medium text-slate-600"><span><span class="badge doc-a">A</span> First document, e.g. the old version</span>
+          <select id="compare-a" class="field"></select>
         </label>
-        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Second document
-          <select class="field" disabled><option>Choose a document</option></select>
+        <button id="compare-swap" type="button" class="btn" title="Swap A and B" aria-label="Swap A and B">⇄</button>
+        <label class="flex min-w-0 flex-col gap-1 text-xs font-medium text-slate-600"><span><span class="badge doc-b">B</span> Second document, e.g. the new version</span>
+          <select id="compare-b" class="field"></select>
         </label>
-        <button type="button" class="btn btn-primary sm:col-span-2" disabled>Compare</button>
-      </div>
+        <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Write in
+          <select id="compare-language" class="field">
+            <option value="auto">Documents' language</option>
+            <option value="en">English</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="mr">मराठी (Marathi)</option>
+          </select>
+        </label>
+        <div class="flex flex-col gap-1 sm:col-span-2">
+          <p class="text-xs text-slate-500">A new comparison uses one AI request from today's limit. The same comparison again is free.</p>
+          <p id="compare-problem" class="text-xs text-red-700" hidden></p>
+          <button id="compare-run" type="submit" class="btn btn-primary sm:self-start">Compare</button>
+        </div>
+      </form>
+      <div id="comparison" class="mt-4 min-w-0" aria-live="polite"></div>
     </section>
   </main>
 

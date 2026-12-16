@@ -1,12 +1,17 @@
 """The page (app/static) is served, and its HTML, JS and CSS fit together.
 
-There is no browser or Node in CI, so these tests read the files as text and check the
+There is no browser in CI, so these tests read the files as text and check the
 mistakes that are easy to make by hand: an element id the JS looks for but the HTML
 lacks, an import of a missing file, a call to an endpoint the server doesn't have, a
-class used without rebuilding app.css, or server text turned into HTML.
+class used without rebuilding app.css, or server text turned into HTML. The one piece of
+page logic worth running on its own, the word diff in diff.js, is run with Node where
+Node is installed (it is not needed for anything else).
 """
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -86,8 +91,11 @@ def test_page_offers_exactly_the_languages_the_api_accepts():
     from app.services.answer import ANSWER_LANGUAGES
     from app.services.overview import OVERVIEW_LANGUAGES
 
+    # Reports and Compare accept the same four as Ask (output_language in language.py).
     for select_id, accepted in (("answer-language", ANSWER_LANGUAGES),
-                                ("overview-language", OVERVIEW_LANGUAGES)):
+                                ("overview-language", OVERVIEW_LANGUAGES),
+                                ("report-language", ANSWER_LANGUAGES),
+                                ("compare-language", ANSWER_LANGUAGES)):
         options = HTML.split(f'id="{select_id}"')[1].split("</select>")[0]
         assert set(re.findall(r'<option value="([a-z]+)"', options)) == set(accepted)
 
@@ -211,3 +219,87 @@ def test_new_workspace_deletes_the_old_one_first():
 
 def test_ask_shows_the_documents_the_server_searched():
     assert "answer.searched_doc_ids" in read(STATIC / "js" / "views" / "ask.js")
+
+
+# --- Reports and Compare ---
+
+
+def _body_fields(api, path: str) -> set[str]:
+    schema = api.client.get("/openapi.json").json()
+    ref = schema["paths"][path]["post"]["requestBody"]["content"]["application/json"]["schema"]["$ref"]
+    return set(schema["components"]["schemas"][ref.split("/")[-1]]["properties"])
+
+
+def test_reports_and_compare_send_the_fields_the_api_reads(api):
+    source = read(STATIC / "js" / "api.js")
+    report = re.search(r'request\("/reports", jsonBody\("POST", \{([^}]*)\}', source).group(1)
+    compare = re.search(r'request\("/compare", jsonBody\("POST", \{([^}]*)\}', source).group(1)
+    # Field names before ":" or written short ({ template }); arrays dropped first.
+    sent = lambda body: {part.split(":")[0].strip()
+                         for part in re.sub(r"\[[^\]]*\]", "x", body).split(",")}
+    assert sent(report) == _body_fields(api, "/reports") == {"doc_ids", "template", "language"}
+    assert sent(compare) == _body_fields(api, "/compare") == {"doc_ids", "language"}
+
+
+def test_report_picker_allows_as_many_documents_as_the_server():
+    from app import config
+
+    script = read(STATIC / "js" / "views" / "reports.js")
+    assert int(re.search(r"const MAX_DOCS = (\d+);", script).group(1)) == config.REPORT_MAX_DOCS
+    library = read(STATIC / "js" / "views" / "library.js")
+    assert f"slice(0, {config.REPORT_MAX_DOCS})" in library
+
+
+def test_report_templates_come_from_the_sections_endpoint(api):
+    # The template list is read from GET /sections, never typed into the page.
+    script = read(STATIC / "js" / "views" / "reports.js")
+    assert "s.report_templates" in script
+    sections = api.client.get("/sections").json()
+    assert all(s["report_templates"] for s in sections)
+
+
+def test_saved_can_filter_every_kind_the_page_saves():
+    kinds = set(re.findall(r'kind: "(\w+)"', all_js()))
+    options = HTML.split('id="saved-kind"')[1].split("</select>")[0]
+    assert kinds == set(re.findall(r'<option value="(\w+)"', options)) == {
+        "answer", "passage", "overview", "report"}
+
+
+def test_compare_never_asks_the_ai_to_highlight_words():
+    # The highlighted words come from diff.js (code); the AI only writes the differences.
+    script = read(STATIC / "js" / "views" / "compare.js")
+    assert 'from "../diff.js"' in script and "wordDiff(textA, textB)" in script
+
+
+WORD_DIFF_CASES = [
+    # (A, B, expected runs as [op, text])
+    ("Notice is 30 days.", "Notice is 30 days.", [["same", "Notice is 30 days."]]),
+    ("Notice is 30 days in writing.", "Notice is 60 days in writing.",
+     [["same", "Notice is"], ["removed", "30"], ["added", "60"], ["same", "days in writing."]]),
+    ("Rent is Rs 25,000.", "Rent is Rs 25,000 plus GST.",
+     [["same", "Rent is Rs"], ["removed", "25,000."], ["added", "25,000 plus GST."]]),
+    ("The tenant pays  the\nelectricity bill.", "The tenant pays the electricity bill.",
+     [["same", "The tenant pays the electricity bill."]]),  # spacing is not a change
+    ("", "New clause.", [["added", "New clause."]]),
+    ("Old clause.", "", [["removed", "Old clause."]]),
+]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed")
+def test_word_diff_marks_exactly_the_words_that_changed():
+    script = f"""
+        import {{ wordDiff, sideOf }} from {json.dumps((STATIC / "js" / "diff.js").as_uri())};
+        const cases = {json.dumps(WORD_DIFF_CASES)};
+        console.log(JSON.stringify(cases.map(([a, b]) => {{
+          const runs = wordDiff(a, b);
+          const words = (rs) => rs.map((r) => r.text).join(" ");
+          return {{ runs: runs.map((r) => [r.op, r.text]),
+                   a: words(sideOf(runs, "a")), b: words(sideOf(runs, "b")) }};
+        }})));
+    """
+    result = subprocess.run(["node", "--input-type=module", "-e", script],
+                            capture_output=True, text=True, encoding="utf-8", check=True)
+    for (a, b, expected), got in zip(WORD_DIFF_CASES, json.loads(result.stdout)):
+        assert got["runs"] == expected, (a, b)
+        # Each side, read on its own, is its passage with the spacing tidied.
+        assert got["a"] == " ".join(a.split()) and got["b"] == " ".join(b.split())

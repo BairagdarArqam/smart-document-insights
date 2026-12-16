@@ -369,6 +369,9 @@ The project starts in a new, empty repository.
   documents. Identical documents need no LLM call. Cached like reports
 - Reports and comparisons live in one SQLite table (`generated`); deleting a document deletes
   every report or comparison that used it
+- [x] Reports and Compare screens: report with citation chips, "not found" headings, Save and
+  .md export; compare with the differences, then every part side by side, changed words
+  highlighted by a word diff in code (passage text from `GET /chunks` for now)
 - [ ] `financial` section pack
 
 **Done when:** comparing version 1 and version 2 of the test set's service agreement lists the changed clauses with citations to both files. Passed live on 16 Dec 2026 (1 Groq call on gpt-oss-120b): all 5 changes from the fact sheet found, each cited to both files with pages; the added data protection clause cited to v2 only. See `eval/results/compare_live.md`.
