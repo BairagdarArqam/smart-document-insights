@@ -324,9 +324,9 @@ The project starts in a new, empty repository.
 
 ### Phase 3: Frontend, plain HTML/JS + Tailwind (2 weeks)
 
-- [ ] One page per view (or hash-based views), plain JS modules, Tailwind CSS built with the standalone CLI into `app/static`; FastAPI serves it
-- [ ] Views: Library, Overview, Ask (multi-document picker), Saved (localStorage)
-- [ ] Workspace ID creation; processing status polling; clear errors carried over from the current error handlers
+- [x] One page per view (or hash-based views), plain JS modules, Tailwind CSS built with the standalone CLI into `app/static`; FastAPI serves it
+- [x] Views: Library, Overview, Ask (multi-document picker), Saved (localStorage)
+- [x] Workspace ID creation; processing status polling; clear errors carried over from the current error handlers
 
 **Done when:** a new user can go from upload to Overview to Ask to Saved without help.
 
