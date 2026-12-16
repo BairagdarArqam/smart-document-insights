@@ -4,10 +4,11 @@ The LLM may only pick Acts from this list, by id. Unknown ids are thrown away, a
 name and link shown to the user always come from here, never from the LLM.
 
 Each link is the Act's official page on India Code (indiacode.nic.in). The links and
-titles were found on 15 Dec 2026 by web search restricted to indiacode.nic.in, where each
-result showed the page title ("India Code: <Act name>") next to the handle URL; that title
-is kept in `checked_title`. India Code is a JavaScript site, so a script fetching the page
-only sees "India Code"; eval/check_links.py prints both so a person can open and compare.
+titles were found on 15 Dec 2026 (the Maharashtra Stamp Act and the Easements Act on
+16 Dec 2026) by web search restricted to indiacode.nic.in, where each result showed the
+page title ("India Code: <Act name>") next to the handle URL; that title is kept in
+`checked_title`. India Code is a JavaScript site, so a script fetching the page only sees
+"India Code"; eval/check_links.py prints both so a person can open and compare.
 """
 
 from pydantic import BaseModel
@@ -38,7 +39,15 @@ ACTS: list[Act] = [
     _act("registration_act_1908", "Registration Act, 1908", 2190,
          "compulsory registration of documents such as leases over a year"),
     _act("indian_stamp_act_1899", "Indian Stamp Act, 1899", 15510,
-         "stamp duty on agreements and instruments"),
+         "central stamp duty law; states such as Maharashtra have their own Stamp Act "
+         "for most instruments"),
+    # India Code's page title for this Act has no year. Not the "Bombay Stamp Act, 1958"
+    # page (handle 21126): that one is Gujarat's version of the same old Act.
+    _act("maharashtra_stamp_act_1958", "Maharashtra Stamp Act, 1958", 22026,
+         "stamp duty on agreements, leases and other instruments in Maharashtra",
+         title="Maharashtra Stamp Act"),
+    _act("easements_act_1882", "Indian Easements Act, 1882", 2349,
+         "easements (rights of way, light, air) and licences to use property"),
     _act("arbitration_act_1996", "Arbitration and Conciliation Act, 1996", 1978,
          "arbitration clauses, arbitrators, awards"),
     _act("limitation_act_1963", "Limitation Act, 1963", 1565,

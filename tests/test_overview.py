@@ -380,3 +380,10 @@ def test_answered_questions_feed_signal_q(uploaded, monkeypatch):
     api.llm.replies = [DETECT, MAP, REDUCE]
     body = overview(api, doc_id=doc_id).json()
     assert any(s["signals"]["Q"] > 0 for s in body["sections"])
+
+
+def test_acts_list_has_the_state_stamp_act_and_easements():
+    """A Maharashtra lease pays stamp duty under the state Act, not the central one."""
+    assert ACTS_BY_ID["maharashtra_stamp_act_1958"].url.endswith("/22026")
+    assert ACTS_BY_ID["easements_act_1882"].url.endswith("/2349")
+    assert "Maharashtra" in ACTS_BY_ID["indian_stamp_act_1899"].about
