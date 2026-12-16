@@ -379,8 +379,8 @@ The project starts in a new, empty repository.
 
 ### Phase 5: Docker, deploy, evaluate (1–2 weeks)
 
-- [ ] Dockerfile (CPU-only torch, model downloaded at build time so cold starts don't fetch it)
-- [ ] Cloud Run deploy with Chroma and SQLite inside the container (max instances = 1, see Hosting notes); daily cleanup job
+- [ ] Dockerfile (CPU-only torch, model downloaded at build time so cold starts don't fetch it). Written and checked by tests/test_docker.py on 17 Dec 2026; tick after the first real build
+- [ ] Cloud Run deploy with Chroma and SQLite inside the container (max instances = 1, see Hosting notes); cleanup of idle workspaces (built: inside requests, at most hourly, `services/cleanup.py`, no scheduler); uvicorn `--proxy-headers` so rate limits see the real client IP; at most 30 MB per upload (Cloud Run refuses requests over 32 MiB)
 - [ ] Run the evaluation below and put the numbers in the README
 
 **Done when:** the public URL works from a phone, and the README shows the evaluation table.
@@ -402,8 +402,8 @@ Every name, company and figure in a generated document is fictional. Real docume
 | Metric | How | Target to aim for |
 | --- | --- | --- |
 | Retrieval hit@8 | Correct page is among the 8 retrieved chunks | ≥ 85% |
-| Answer correctness | Two teammates grade correct / partly / wrong, blind to each other | ≥ 75% correct |
-| Citation validity | Cited passage actually supports the sentence (manual check of 30 answers) | ≥ 90% |
+| Answer correctness | I grade a fixed random 40 answers correct / partly / wrong (`eval/run.py sheet`); gpt-oss-20b grades all of them with the same labels, and its agreement with my 40 says how far to trust it (`eval/run.py report --grades`) | ≥ 75% correct |
+| Citation validity | Cited passages support the answer: on the same 40 answers, plus the automatic grader on all, plus "cites the evidence" (a cited passage contains the question's evidence phrase) | ≥ 90% |
 | Refusal on unanswerable | Says not found instead of inventing | ≥ 80% |
 | Latency | Median seconds per `/ask` on the deployed service | < 5 s |
 | Truncated chunks | Chunks over e5's 512-token limit, counted with the model's own tokenizer (only the first 512 tokens are embedded) | Report only; 6 of 506 on 15 Dec 2026, all English tables |
