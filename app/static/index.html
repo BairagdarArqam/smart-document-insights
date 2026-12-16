@@ -40,8 +40,9 @@
             <p id="workspace-error" class="text-xs text-red-700" hidden></p>
           </form>
           <div class="border-t border-slate-200 pt-3">
-            <button id="workspace-new" type="button" class="btn btn-small">Start a new workspace</button>
-            <p class="mt-1 text-xs text-slate-500">Copy the ID above first if you want to come back to these documents.</p>
+            <button id="workspace-new" type="button" class="btn btn-small btn-danger">Start a new workspace</button>
+            <p class="mt-1 text-xs text-slate-500">Deletes this workspace's documents, Overviews and reports from the server, then starts an empty one with a new ID. Saved items in this browser stay.</p>
+            <p id="workspace-new-error" class="mt-1 text-xs text-red-700" hidden></p>
           </div>
         </div>
       </details>
@@ -72,8 +73,8 @@
       <div id="upload-status" class="mt-3 space-y-1" aria-live="polite"></div>
 
       <div class="mt-6 flex flex-wrap items-end gap-3">
-        <label class="flex min-w-48 flex-1 flex-col gap-1 text-xs font-medium text-slate-600">Search by file name
-          <input id="library-search" type="search" class="field" placeholder="e.g. agreement">
+        <label class="flex min-w-48 flex-1 flex-col gap-1 text-xs font-medium text-slate-600">Search names and text
+          <input id="library-search" type="search" class="field" placeholder="e.g. lock-in">
         </label>
         <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Section
           <select id="library-section" class="field"><option value="">All sections</option></select>
@@ -96,8 +97,8 @@
         </label>
         <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">Sort
           <select id="library-sort" class="field">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
+            <option value="uploaded">Newest first</option>
+            <option value="opened">Most opened</option>
             <option value="pages">Most pages</option>
             <option value="name">Name (A–Z)</option>
           </select>

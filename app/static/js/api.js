@@ -65,8 +65,12 @@ function jsonBody(method, body) {
 
 // --- The endpoints (see docs/API.md) ---
 
-export function listDocuments() {
-  return request("/documents");
+// filters: section, language, q (text search in names and document text), sort
+// (uploaded, opened, pages, name). Empty values are left out.
+export function listDocuments(filters = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  return request(`/documents?${query}`);
 }
 
 export function uploadDocuments(files) {
@@ -83,8 +87,11 @@ export function deleteDocument(docId) {
   return request(`/documents/${encodeURIComponent(docId)}`, { method: "DELETE" });
 }
 
-export function getOverview(docId, language) {
+// cachedOnly: return the Overview only if it is already built (null if not), so the page
+// can ask before spending Groq quota on building one.
+export function getOverview(docId, language, cachedOnly = false) {
   const query = new URLSearchParams({ language });
+  if (cachedOnly) query.set("cached_only", "true");
   return request(`/documents/${encodeURIComponent(docId)}/overview?${query}`);
 }
 
@@ -98,6 +105,11 @@ export function ask(question, docIds, answerLanguage) {
     doc_ids: docIds.length ? docIds : null,
     answer_language: answerLanguage,
   }));
+}
+
+// Deletes every document, Overview, report and comparison of this workspace on the server.
+export function deleteWorkspace() {
+  return request("/workspace", { method: "DELETE" });
 }
 
 export function listSections() {

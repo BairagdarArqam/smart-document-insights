@@ -60,10 +60,23 @@ function setUpWorkspaceMenu() {
     location.hash = "#/library";
     location.reload();
   });
-  document.getElementById("workspace-new").addEventListener("click", () => {
-    const sure = confirm("Start an empty workspace? Your current documents stay on the server " +
-      "for this session, but you can only reach them again with the current ID.");
+  document.getElementById("workspace-new").addEventListener("click", async (event) => {
+    const sure = confirm("Delete every document, Overview, report and comparison in this " +
+      "workspace and start an empty one? This can't be undone. Saved items in this browser stay.");
     if (!sure) return;
+    const problem = document.getElementById("workspace-new-error");
+    event.target.disabled = true;
+    try {
+      await api.deleteWorkspace();
+    } catch (error) {
+      // Keep the old workspace if the server couldn't delete it, so nothing is left behind.
+      problem.textContent = error.message;
+      problem.hidden = false;
+      event.target.disabled = false;
+      return;
+    }
+    // A new ID as well, so anyone who was given the old ID can't see what comes next.
+    sessionStorage.removeItem(`sdi.chat.${api.workspaceId()}`);
     api.startNewWorkspace();
     location.hash = "#/library";
     location.reload();

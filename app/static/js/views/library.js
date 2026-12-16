@@ -1,12 +1,12 @@
 // Library: upload documents, list them, filter and sort them, change a document's section,
 // delete it, or pick several to ask about.
 //
-// GET /documents has no filters yet (see the end of docs/API.md), so filtering and
-// sorting run here in the browser on the full list.
+// Search, section, language and sort are done by the server (GET /documents). Only the
+// status filter runs here, because the API has no status parameter.
 
 import * as api from "../api.js";
 import { button, el, errorBox, fillSelect, formatDate, languageName, loading, toast } from "../dom.js";
-import { refreshDocuments, sectionName, sectionOptions, state } from "../state.js";
+import { refreshDocuments, sectionOptions, state } from "../state.js";
 
 // The same limits as the server (config.py); the server still checks every file.
 const MAX_FILES = 5;
@@ -16,31 +16,19 @@ const EXTENSIONS = [".pdf", ".docx", ".txt"];
 const picked = new Set();  // documents ticked in the list
 let uploading = false;
 
-// --- Filtering and sorting (in the browser for now) ---
+// --- Filtering and sorting (by the server) ---
 
-function currentFilters() {
+const SEARCH_WAIT_MS = 300;  // wait for a pause in typing before searching
+let searchTimer = null;
+let listNumber = 0;          // so a slow, older reply never replaces a newer one
+
+function serverFilters() {
   return {
-    text: document.getElementById("library-search").value.trim().toLowerCase(),
+    q: document.getElementById("library-search").value.trim(),
     section: document.getElementById("library-section").value,
     language: document.getElementById("library-language").value,
-    status: document.getElementById("library-status").value,
     sort: document.getElementById("library-sort").value,
   };
-}
-
-export function filterAndSort(documents, f) {
-  const kept = documents.filter((d) =>
-    (!f.text || d.filename.toLowerCase().includes(f.text))
-    && (!f.section || d.section === f.section)
-    && (!f.language || d.language === f.language)
-    && (!f.status || d.status === f.status));
-  const orders = {
-    newest: (a, b) => b.uploaded_at.localeCompare(a.uploaded_at),
-    oldest: (a, b) => a.uploaded_at.localeCompare(b.uploaded_at),
-    pages: (a, b) => b.pages - a.pages,
-    name: (a, b) => a.filename.localeCompare(b.filename),
-  };
-  return kept.sort(orders[f.sort] || orders.newest);
 }
 
 // --- Upload ---
@@ -149,6 +137,7 @@ function documentRow(doc) {
   if (STATUS_BADGES[doc.status]) title.append(el("span", ...STATUS_BADGES[doc.status]));
   const details = [languageName(doc.language), `${doc.pages} pages`, `${doc.chunk_count} passages`,
     `uploaded ${formatDate(doc.uploaded_at)}`];
+  if (doc.times_opened) details.push(`opened ${doc.times_opened === 1 ? "once" : `${doc.times_opened} times`}`);
   info.append(title, el("p", "mt-0.5 text-xs text-slate-500", details.join(" · ")));
   if (doc.error) info.append(el("p", "mt-1 text-xs text-red-700", doc.error));
 
@@ -199,12 +188,23 @@ function render() {
       "No documents yet. Upload a PDF, DOCX or TXT above to get started."));
     return;
   }
-  const shown = filterAndSort(state.documents, currentFilters());
-  if (shown.length === 0) {
-    list.replaceChildren(el("p", "note-box", "No documents match these filters."));
-    return;
+  loadList();
+}
+
+// Ask the server for the filtered, sorted list, then apply the status filter here.
+async function loadList() {
+  const mine = ++listNumber;
+  const list = document.getElementById("doc-list");
+  try {
+    const found = await api.listDocuments(serverFilters());
+    if (mine !== listNumber) return;
+    const status = document.getElementById("library-status").value;
+    const shown = found.filter((d) => !status || d.status === status);
+    list.replaceChildren(...(shown.length ? shown.map(documentRow)
+      : [el("p", "note-box", "No documents match these filters.")]));
+  } catch (error) {
+    if (mine === listNumber) list.replaceChildren(errorBox(error.message, loadList));
   }
-  list.replaceChildren(...shown.map(documentRow));
 }
 
 export function setUp() {
@@ -223,8 +223,12 @@ export function setUp() {
     upload(event.dataTransfer.files);
   });
 
-  for (const id of ["library-search", "library-section", "library-language", "library-status", "library-sort"]) {
-    document.getElementById(id).addEventListener("input", render);
+  document.getElementById("library-search").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(render, SEARCH_WAIT_MS);
+  });
+  for (const id of ["library-section", "library-language", "library-status", "library-sort"]) {
+    document.getElementById(id).addEventListener("change", render);
   }
   document.getElementById("ask-selected").addEventListener("click", () => {
     state.askDocIds = new Set(picked);
