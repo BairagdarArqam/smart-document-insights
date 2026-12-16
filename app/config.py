@@ -38,8 +38,10 @@ JSON_REASONING_EFFORT: str = os.getenv("JSON_REASONING_EFFORT", "low")
 JSON_MAX_TOKENS: int = _int("JSON_MAX_TOKENS", 4096)
 # The model for the Overview's "map" step (reading the document part by part). Groq
 # counts its daily request limit per model, so a second model gives the map step its own
-# quota. Defaults to the main model until eval/overview.py shows a smaller one is good enough.
-MAP_MODEL: str = os.getenv("MAP_MODEL", GROQ_MODEL)
+# quota. gpt-oss-20b, chosen on 17 Dec 2026 from eval/overview.py: fact recall equal to the
+# main model (73% vs 74%), and every Overview then costs the main model's quota 1 request
+# (the reduce) instead of up to 5. See "Choosing the map model" in eval/results/overview.md.
+MAP_MODEL: str = os.getenv("MAP_MODEL", "openai/gpt-oss-20b")
 LLM_TIMEOUT_SECONDS: int = _int("LLM_TIMEOUT_SECONDS", 60)
 
 # --- Embeddings ---

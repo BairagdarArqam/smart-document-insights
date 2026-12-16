@@ -335,7 +335,7 @@ The project starts in a new, empty repository.
 - [x] Ranking formula with the four signals; Q counted in SQLite per (document, section)
 - [x] Overview cache in `MetaStore` per language; map results cached per document; both cleared when the section changes
 - [x] Overview panel on the current page: cards, facts with hover quotes, ranked sections with signals, Acts, starter questions
-- [ ] `eval/overview.py`: fact recall of the main model vs a smaller map model; choose `MAP_MODEL`
+- [x] `eval/overview.py`: fact recall of the main model vs a smaller map model; choose `MAP_MODEL` (`openai/gpt-oss-20b`: 83/113 facts vs 84/113 for 120b, and it keeps the main model's quota for Ask; see `eval/results/overview.md`)
 
 **Done when:** every document in the test set gets an Overview with ranked sections, and every fact hovers to its source quote.
 
