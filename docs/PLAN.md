@@ -368,7 +368,7 @@ The project starts in a new, empty repository.
   documents. Identical documents need no LLM call. Cached like reports
 - Reports and comparisons live in one SQLite table (`generated`); deleting a document deletes
   every report or comparison that used it
-- [ ] `financial` section pack
+- [x] `financial` section pack: fact kinds metric, dividend, operations, cost, debt, liability, party, date (from what the financial fact sheets show readers need); focus and red flags include dividends, capacity, write-downs, tax demands and loan terms; red-flag keywords in en/hi/mr; 5 starter questions; Financial review report with 6 headings. Kept off main until MAP_MODEL is chosen, because it changes the map prompt of 6 eval documents
 
 **Done when:** comparing version 1 and version 2 of the test set's service agreement lists the changed clauses with citations to both files. Passed live on 16 Dec 2026 (1 Groq call on gpt-oss-120b): all 5 changes from the fact sheet found, each cited to both files with pages; the added data protection clause cited to v2 only. See `eval/results/compare_live.md`.
 
