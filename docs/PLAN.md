@@ -86,7 +86,7 @@ Long documents don't fit one prompt, so: **map**, i.e. run the section's extract
 
 ### Privacy without login
 
-On first visit the page creates a random **workspace ID** in localStorage and sends it as an `X-Workspace-Id` header. Every query filters by it. The original files are never kept, only chunk text. A daily cleanup deletes workspaces inactive for 7 days. Say clearly in the UI that a workspace ID is not a password: anyone holding it can read that workspace.
+On first visit the page creates a random **workspace ID** in localStorage and sends it as an `X-Workspace-Id` header. Every query filters by it. The original files are never kept, only chunk text. Workspaces inactive for 7 days are deleted by a cleanup that runs inside ordinary requests, at most once an hour (`services/cleanup.py`; no scheduler, because Cloud Run gives CPU only during requests). Say clearly in the UI that a workspace ID is not a password: anyone holding it can read that workspace.
 
 ## Ranking with measurable signals
 
