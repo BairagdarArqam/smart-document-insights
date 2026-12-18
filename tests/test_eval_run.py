@@ -41,6 +41,7 @@ def test_answer_question_scores_one_answer_with_its_cited_text(monkeypatch):
     assert row["cites_evidence"] is True
     assert (row["key_figures_found"], row["key_figures_total"]) == (1, 1)
     assert row["live"] is False  # the fake makes no Groq call
+    assert (row["wait_seconds"], row["call_seconds"]) == (0.0, 0.0)  # and has no timers
     assert len(llm.calls) == 1 and llm.calls[0]["user"].count("Question:") == 1
 
 
@@ -50,8 +51,54 @@ def answer_row(**changes) -> dict:
            "verified": True, "citations": [{"label": "S1", "page_label": "p. 1",
                                             "text": "deposit of Rs 1,00,000"}],
            "cites_evidence": True, "key_figures_found": 1, "key_figures_total": 1,
-           "seconds": 2.0, "live": True}
+           "seconds": 2.0, "wait_seconds": 0.0, "call_seconds": 1.5, "live": True}
     return {**row, **changes}
+
+
+def test_the_cached_client_keeps_pacing_waits_apart_from_call_time(monkeypatch, tmp_path):
+    from eval import llm_cache
+
+    clock = [0.0]
+
+    def sleep(seconds):
+        clock[0] += seconds
+
+    class SlowLLM:  # each Groq call takes 3 seconds
+        def complete(self, system, user, json_mode=False):
+            clock[0] += 3
+            return "reply to " + user
+
+    for name in ("perf_counter", "monotonic"):
+        monkeypatch.setattr(llm_cache.time, name, lambda: clock[0])
+    monkeypatch.setattr(llm_cache.time, "sleep", sleep)
+    # Room for one call a minute, so the second call has to wait for the first to age out.
+    monkeypatch.setattr(llm_cache, "TOKENS_PER_MINUTE", llm_cache.REPLY_TOKENS + 10)
+    llm = llm_cache.CachingLLM(tmp_path / "cache.json", model="m")
+    llm._llm = SlowLLM()
+    llm.complete("s", "one")
+    llm.complete("s", "two")
+    llm.complete("s", "one")  # cached: no wait, no call
+    assert llm.call_seconds == 6.0
+    # The first call started at 0 s and ended at 3 s; the second waits until the first is
+    # 60 s old (57 s), plus one last 1-second sleep at the edge.
+    assert llm.wait_seconds == 58.0
+    assert llm.calls == 2
+
+
+def test_timing_from_an_earlier_live_run_is_kept_for_cached_replies():
+    earlier = [answer_row(id="a", seconds=61.0, wait_seconds=59.0, call_seconds=1.8),
+               answer_row(id="b", seconds=40.0),  # from before the split: total only
+               answer_row(id="c", seconds=9.0)]
+    for row in earlier[1:2]:
+        del row["wait_seconds"], row["call_seconds"]
+    today = [answer_row(id="a", seconds=0.01, wait_seconds=0.0, call_seconds=0.0, live=False),
+             answer_row(id="b", seconds=0.01, wait_seconds=0.0, call_seconds=0.0, live=False),
+             answer_row(id="c", answer="A different reply.", seconds=0.01, live=False),
+             {"id": "d", "error": "busy"}]
+    rows = run.keep_earlier_timing(today, earlier)
+    assert (rows[0]["seconds"], rows[0]["wait_seconds"], rows[0]["live"]) == (61.0, 59.0, True)
+    assert rows[1]["seconds"] == 40.0 and "call_seconds" not in rows[1]
+    assert rows[2]["live"] is False  # a new reply: the old timing is not its timing
 
 
 @pytest.mark.parametrize("answerable, expected", [(True, "wrong"), (False, "correct")])
@@ -115,7 +162,9 @@ def test_the_sheet_round_trips_and_is_never_overwritten_once_graded(tmp_path):
 
 
 def test_the_report_gives_your_scores_and_the_graders_agreement_with_you():
-    rows = [answer_row(id="a"), answer_row(id="b"), answer_row(id="c", answer="No idea."),
+    rows = [answer_row(id="a", seconds=60.0, wait_seconds=58.0),
+            answer_row(id="b"),
+            answer_row(id="c", answer="No idea.", seconds=61.0, wait_seconds=59.0),
             answer_row(id="u", answerable=False, expected=None, not_found=True, citations=[],
                        answer="I couldn't find this.", verified=False, cites_evidence=None,
                        key_figures_found=0, key_figures_total=0, live=False),
@@ -136,4 +185,7 @@ def test_the_report_gives_your_scores_and_the_graders_agreement_with_you():
     assert "| Citation validity (supports the answer) | 2/3 (67%) |" in text
     assert "| Automatic grader agrees on correctness | 2/3 (67%) |" in text  # b differs
     assert "| Automatic grader agrees on citation support | 3/3 (100%) |" in text
-    assert "| Median seconds per question (live calls only, locally) | 2.0 s (3 calls) |" in text
+    assert "| Median seconds per question, as measured (live calls only, locally) | 60.0 s (3 questions) |" in text
+    assert "| Median seconds without the eval's pacing waits (search + Groq) | 2.0 s (3 questions) |" in text
+    assert "| Median seconds in the Groq call | 1.5 s (3 questions) |" in text
+    assert "| Median seconds waiting for the eval's token pacing | 58.0 s (3 questions) |" in text

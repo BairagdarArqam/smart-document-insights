@@ -31,11 +31,24 @@ class CachingLLM:
         self.calls = 0  # real Groq calls this run
         self.requests = 0  # replies asked for, cached or not: what an Overview costs
         self.failures = 0
+        # Seconds spent this run, kept apart because they mean different things:
+        # waiting is our own pacing for the per-minute token limit (not what a user of the
+        # app sees); a call is the Groq request itself, including the groq client's own
+        # retries after a rate-limit reply.
+        self.wait_seconds = 0.0
+        self.call_seconds = 0.0
         # Offline: cached replies only. A prompt not in the cache fails like a busy Groq,
         # so a rerun that only re-scores old replies never spends the daily quota.
         self.offline = offline
 
     def _wait_for_budget(self, tokens: int) -> None:
+        started = time.perf_counter()
+        try:
+            self._sleep_until_budget(tokens)
+        finally:
+            self.wait_seconds += time.perf_counter() - started
+
+    def _sleep_until_budget(self, tokens: int) -> None:
         while True:
             now = time.monotonic()
             while self._recent and self._recent[0][0] < now - 60:
@@ -55,11 +68,14 @@ class CachingLLM:
         tokens = estimate_tokens(system + user) + REPLY_TOKENS
         self._wait_for_budget(tokens)
         self._recent.append((time.monotonic(), tokens))
+        started = time.perf_counter()
         try:
             reply = self._llm.complete(system, user, json_mode)
         except LLMUnavailableError:
             self.failures += 1
             raise
+        finally:
+            self.call_seconds += time.perf_counter() - started
         self.calls += 1
         self._cache[key] = reply
         self._file.parent.mkdir(exist_ok=True)

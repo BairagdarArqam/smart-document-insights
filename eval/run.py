@@ -104,14 +104,21 @@ def real_calls(llm) -> int:
     return calls if isinstance(calls, int) else 0
 
 
+def timers(llm) -> tuple[float, float]:
+    """(seconds waiting for our own token pacing, seconds in Groq calls) so far."""
+    return getattr(llm, "wait_seconds", 0.0), getattr(llm, "call_seconds", 0.0)
+
+
 def answer_question(question: dict, workspace: str, doc_id: str, embedder, vector_store,
                     meta_store, llm) -> dict:
     """Ask one question with its document ticked; the row saved in answers.jsonl."""
     calls_before = real_calls(llm)
+    wait_before, call_before = timers(llm)
     started = time.perf_counter()
     answer = ask(question["question"], workspace, embedder, vector_store, meta_store, llm,
                  doc_ids=[doc_id])
     seconds = time.perf_counter() - started
+    wait_after, call_after = timers(llm)
     chunks = {c.id: c for c in vector_store.get(workspace, [c.chunk_id for c in answer.citations])}
     citations = [{"label": c.label, "page_label": c.page_label,
                   "text": chunks[c.chunk_id].text if c.chunk_id in chunks else ""}
@@ -126,10 +133,33 @@ def answer_question(question: dict, workspace: str, doc_id: str, embedder, vecto
         "cites_evidence": cites_evidence([c["text"] for c in citations], question["evidence"]),
         "key_figures_found": found,
         "key_figures_total": total,
+        # seconds = the whole question; wait_seconds = the eval's own pacing for Groq's
+        # per-minute token limit, which a user of the app never waits for; call_seconds =
+        # the Groq requests themselves (with the groq client's retries).
         "seconds": round(seconds, 2),
+        "wait_seconds": round(wait_after - wait_before, 2),
+        "call_seconds": round(call_after - call_before, 2),
         # A cached reply comes back at once, so only live calls say anything about speed.
         "live": real_calls(llm) > calls_before,
     }
+
+
+TIMING = ("seconds", "wait_seconds", "call_seconds", "live")
+
+
+def keep_earlier_timing(rows: list[dict], earlier: list[dict]) -> list[dict]:
+    """A question answered live on an earlier day comes from the cache today, in no time.
+    Keep the timing measured when it was live, so the report covers every day of the run."""
+    before = {r["id"]: r for r in earlier}
+    for row in rows:
+        old = before.get(row["id"], {})
+        if "answer" in row and not row["live"] and old.get("live") and old.get("answer") == row["answer"]:
+            for key in TIMING:
+                if key in old:
+                    row[key] = old[key]
+                else:
+                    row.pop(key, None)  # rows from before the split have no wait/call times
+    return rows
 
 
 def row_basics(question: dict) -> dict:
@@ -314,13 +344,18 @@ def pct(part: int, whole: int) -> str:
     return f"{part}/{whole} ({100 * part / whole:.0f}%)" if whole else "-"
 
 
+def median_seconds(rows: list[dict], seconds) -> str:
+    return f"{statistics.median(seconds(r) for r in rows):.1f} s ({len(rows)} questions)" if rows else "-"
+
+
 def automatic_metrics(rows: list[dict]) -> list[str]:
     done = answered(rows)
     answerable = [r for r in done if r["answerable"]]
     unanswerable = [r for r in done if not r["answerable"]]
     replied = [r for r in answerable if not r["not_found"]]
     with_figures = [r for r in replied if r["key_figures_total"]]
-    live = [r["seconds"] for r in done if r["live"]]
+    live = [r for r in done if r["live"]]
+    split = [r for r in live if "call_seconds" in r]
     skipped = [r for r in rows if "skipped" in r]
     errors = [r for r in rows if "error" in r]
     lines = [
@@ -333,7 +368,10 @@ def automatic_metrics(rows: list[dict]) -> list[str]:
         f"| Verified (at least one valid citation), of the answers given | {pct(sum(r['verified'] for r in replied), len(replied))} |",
         f"| Cites the evidence passage, of the answers given | {pct(sum(bool(r['cites_evidence']) for r in replied), len(replied))} |",
         f"| All key figures in the answer, of the answers with figures | {pct(sum(r['key_figures_found'] == r['key_figures_total'] for r in with_figures), len(with_figures))} |",
-        f"| Median seconds per question (live calls only, locally) | {f'{statistics.median(live):.1f} s ({len(live)} calls)' if live else '-'} |",
+        f"| Median seconds per question, as measured (live calls only, locally) | {median_seconds(live, lambda r: r['seconds'])} |",
+        f"| Median seconds without the eval's pacing waits (search + Groq) | {median_seconds(split, lambda r: r['seconds'] - r['wait_seconds'])} |",
+        f"| Median seconds in the Groq call | {median_seconds(split, lambda r: r['call_seconds'])} |",
+        f"| Median seconds waiting for the eval's token pacing | {median_seconds(split, lambda r: r['wait_seconds'])} |",
     ]
     return lines
 
@@ -409,7 +447,8 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.step == "answer":
-        write_jsonl(ANSWERS, run_answers(args.offline))
+        earlier = read_jsonl(ANSWERS)
+        write_jsonl(ANSWERS, keep_earlier_timing(run_answers(args.offline), earlier))
     elif args.step == "autograde":
         write_jsonl(GRADES, run_autograde(args.offline))
     elif args.step == "sheet":
