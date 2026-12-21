@@ -203,26 +203,38 @@ version 2 only, as it should be.
 
 ### Answer quality
 
-<!-- Fill in from eval/results/answers.md after `python eval/run.py report --grades ...`. -->
-
-`eval/run.py` asks every question with its document ticked, using the main model. A fixed
-random sample of 40 answers is graded by hand (correct / partly / wrong, and whether the
-cited passage supports the answer); `gpt-oss-20b` grades all of them with the same labels,
-and its agreement with the hand grades is reported.
+`eval/run.py` asked all 105 questions with their document ticked, using `gpt-oss-120b`
+(101 answered; the 4 about the scanned Marathi page are skipped until OCR exists). A fixed
+random sample of 40 answers was graded by hand against one standard: *does it answer the
+question asked* (correct / partly / wrong), and does the cited passage support it.
+`gpt-oss-20b` graded all 101 answers with the same labels and agreed with the hand grades
+on 95% of the 40. ([answers.md](eval/results/answers.md))
 
 | Measure | Result |
 | --- | --- |
-| Correct, hand-graded (40 answers) | _TBD_ |
-| Correct or partly correct, hand-graded | _TBD_ |
-| Citation supports the answer, hand-graded | _TBD_ |
-| Refused the unanswerable questions | _TBD_ |
-| Answerable questions wrongly refused | _TBD_ |
-| Cited the evidence passage, of the answers given | _TBD_ |
-| All key figures in the answer, of the answers with figures | _TBD_ |
-| `gpt-oss-20b` grader agreement with hand grades (correctness / citation) | _TBD_ |
-| Median answer time | _TBD_ |
+| Correct, hand-graded | 36/40 (90%) |
+| Correct or partly correct, hand-graded | 38/40 (95%) |
+| Citation supports the answer, hand-graded (answers with citations) | 33/34 (97%) |
+| Refused the unanswerable questions | 24/25 (96%) |
+| Answerable questions wrongly refused | 2/76 (3%) |
+| At least one valid citation, of the answers given | 74/74 (100%) |
+| Cited the evidence passage, of the answers given | 72/74 (97%) |
+| All key figures in the answer, of the answers with figures | 31/39 (79%) |
+| `gpt-oss-20b` grader agrees with the hand grades: correctness | 38/40 (95%) |
+| `gpt-oss-20b` grader agrees with the hand grades: citation support | 33/34 (97%) |
+| `gpt-oss-20b` grader, all 101 answers: correct | 94/101 (93%) |
+| Median time per question (search + Groq call) | 1.1 s (34 questions) |
 
-4 questions are about the scanned Marathi page and are skipped until OCR exists.
+The as-measured median is 49.6 s because the eval script paces its own calls to stay under
+Groq's free-tier limit of 8,000 tokens a minute, so about every other question waited
+for a minute; the app does no such pacing.
+
+Most of the errors trace back to retrieval: both wrongly refused questions, and two wrong
+answers on the arXiv papers, are questions whose evidence the retrieval eval already
+showed outside the top 8. The one unanswerable question that was answered (can the
+licensee install a solar water heater on the terrace?) cites a real clause against
+"structural change or addition", but the agreement never mentions a terrace: an
+over-confident inference, not an invented quote.
 
 ## Interesting findings
 

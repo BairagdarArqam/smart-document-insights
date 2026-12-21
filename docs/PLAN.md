@@ -381,7 +381,7 @@ The project starts in a new, empty repository.
 
 - [ ] Dockerfile (CPU-only torch, model downloaded at build time so cold starts don't fetch it). Written and checked by tests/test_docker.py on 17 Dec 2026; tick after the first real build
 - [ ] Cloud Run deploy with Chroma and SQLite inside the container (max instances = 1, see Hosting notes); cleanup of idle workspaces (built: inside requests, at most hourly, `services/cleanup.py`, no scheduler); uvicorn `--proxy-headers` so rate limits see the real client IP; at most 30 MB per upload (Cloud Run refuses requests over 32 MiB)
-- [ ] Run the evaluation below and put the numbers in the README. The README also says that Overviews read the top-ranked parts within the quota (coverage shown to the user), while Ask searches the whole document
+- [x] Run the evaluation below and put the numbers in the README (done 21 Dec 2026: eval/results/answers.md; 40 answers hand-graded, 36/40 correct). The README also says that Overviews read the top-ranked parts within the quota (coverage shown to the user), while Ask searches the whole document
 
 **Done when:** the public URL works from a phone, and the README shows the evaluation table.
 
