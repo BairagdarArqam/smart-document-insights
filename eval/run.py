@@ -252,7 +252,8 @@ def label(value: str, allowed: tuple[str, ...]) -> str | None:
         return "partly"
     if "incorrect" in value or "not correct" in value:
         return "wrong"
-    for name in allowed:
+    # Longest names first, so "none" is not read as "no".
+    for name in sorted(allowed, key=len, reverse=True):
         if value.startswith(name):
             return name
     return None
@@ -396,16 +397,20 @@ def human_metrics(sheet: list[dict], grades: list[dict]) -> list[str]:
     auto = {g["id"]: g for g in grades}
     both = [(r, auto[r["id"]]) for r in mine if r["id"] in auto and auto[r["id"]]["correctness"]]
     same = sum(label(r["correctness"], CORRECTNESS) == g["correctness"] for r, g in both)
-    support_pairs = [(label(r["citation_supports"], SUPPORT), g["citation_support"]) for r, g in both
-                     if label(r["citation_supports"], SUPPORT) and g["citation_support"]]
-    same_support = sum(a == b for a, b in support_pairs)
+    # Citation support is only judged where both graders saw a citation (yes or no);
+    # refusals have none, and are counted apart.
+    pairs = [(label(r["citation_supports"], SUPPORT), g["citation_support"]) for r, g in both]
+    cited_pairs = [(a, b) for a, b in pairs if a in ("yes", "no") and b in ("yes", "no")]
+    same_support = sum(a == b for a, b in cited_pairs)
+    no_citation = [(a, b) for a, b in pairs if a == "none"]
     return ["| Your grades | Result |", "| --- | --- |",
             f"| Graded | {len(mine)} of {len(sheet)} on the sheet |",
             f"| Correct | {pct(counts['correct'], len(mine))} |",
             f"| Correct or partly | {pct(counts['correct'] + counts['partly'], len(mine))} |",
-            f"| Citation validity (supports the answer) | {pct(valid.count('yes'), len(valid))} |",
+            f"| Citation validity (supports the answer), answers with citations | {pct(valid.count('yes'), len(valid))} |",
             f"| Automatic grader agrees on correctness | {pct(same, len(both))} |",
-            f"| Automatic grader agrees on citation support | {pct(same_support, len(support_pairs))} |"]
+            f"| Automatic grader agrees on citation support, answers with citations | {pct(same_support, len(cited_pairs))} |",
+            f"| Automatic grader agrees there is no citation to judge (refusals) | {pct(sum(b == 'none' for _, b in no_citation), len(no_citation))} |"]
 
 
 def report(rows: list[dict], grades: list[dict], sheet: list[dict] | None) -> str:

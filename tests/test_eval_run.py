@@ -129,6 +129,8 @@ def test_labels_are_read_leniently():
     assert run.label(" correct.", run.CORRECTNESS) == "correct"
     assert run.label("partially", run.CORRECTNESS) == "partly"
     assert run.label("no", run.SUPPORT) == "no"
+    assert run.label("None", run.SUPPORT) == "none"  # not "no": that was a real bug
+    assert run.label("no, it doesn't", run.SUPPORT) == "no"
     assert run.label("", run.CORRECTNESS) is None
     assert run.label("maybe", run.CORRECTNESS) is None
 
@@ -182,10 +184,30 @@ def test_the_report_gives_your_scores_and_the_graders_agreement_with_you():
     assert "| Refusal on unanswerable (`not_found`) | 1/1 (100%) |" in text
     assert "| Graded | 3 of 4 on the sheet |" in text
     assert "| Correct | 2/3 (67%) |" in text  # yours: a and b
-    assert "| Citation validity (supports the answer) | 2/3 (67%) |" in text
+    assert "| Citation validity (supports the answer), answers with citations | 2/3 (67%) |" in text
     assert "| Automatic grader agrees on correctness | 2/3 (67%) |" in text  # b differs
-    assert "| Automatic grader agrees on citation support | 3/3 (100%) |" in text
+    assert "| Automatic grader agrees on citation support, answers with citations | 3/3 (100%) |" in text
     assert "| Median seconds per question, as measured (live calls only, locally) | 60.0 s (3 questions) |" in text
     assert "| Median seconds without the eval's pacing waits (search + Groq) | 2.0 s (3 questions) |" in text
     assert "| Median seconds in the Groq call | 1.5 s (3 questions) |" in text
     assert "| Median seconds waiting for the eval's token pacing | 58.0 s (3 questions) |" in text
+
+
+def test_refusals_graded_none_stay_out_of_citation_validity_and_support_agreement():
+    """A refusal has no citation to judge. On a real sheet "none" was read as "no", so
+    citation validity came out 33/40 instead of 33/34."""
+    sheet = [{"id": "a", "correctness": "correct", "citation_supports": "yes"},
+             {"id": "b", "correctness": "correct", "citation_supports": "yes"},
+             {"id": "c", "correctness": "wrong", "citation_supports": "no"},
+             {"id": "r1", "correctness": "correct", "citation_supports": "none"},
+             {"id": "r2", "correctness": "wrong", "citation_supports": "None"}]
+    grades = [{"id": "a", "correctness": "correct", "citation_support": "yes"},
+              {"id": "b", "correctness": "wrong", "citation_support": "no"},  # disagrees
+              {"id": "c", "correctness": "wrong", "citation_support": "no"},
+              {"id": "r1", "correctness": "correct", "citation_support": "none"},
+              {"id": "r2", "correctness": "wrong", "citation_support": "none"}]
+    text = "\n".join(run.human_metrics(sheet, grades))
+    assert "| Citation validity (supports the answer), answers with citations | 2/3 (67%) |" in text
+    assert "| Automatic grader agrees on citation support, answers with citations | 2/3 (67%) |" in text
+    assert "| Automatic grader agrees there is no citation to judge (refusals) | 2/2 (100%) |" in text
+    assert "| Automatic grader agrees on correctness | 4/5 (80%) |" in text

@@ -21,3 +21,13 @@ Every question in eval/questions.jsonl, asked with its document ticked; answers 
 | Partly | 1/101 (1%) |
 | Wrong | 6/101 (6%) |
 | Citations support the answer | 72/75 (96%) |
+
+| Your grades | Result |
+| --- | --- |
+| Graded | 40 of 40 on the sheet |
+| Correct | 36/40 (90%) |
+| Correct or partly | 38/40 (95%) |
+| Citation validity (supports the answer), answers with citations | 33/34 (97%) |
+| Automatic grader agrees on correctness | 38/40 (95%) |
+| Automatic grader agrees on citation support, answers with citations | 33/34 (97%) |
+| Automatic grader agrees there is no citation to judge (refusals) | 6/6 (100%) |

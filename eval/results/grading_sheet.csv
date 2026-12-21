@@ -1,0 +1,460 @@
+﻿id,question,expected_answer,system_answer,cited_passages,correctness,citation_supports,notes
+biz_board_minutes#2,Which director did not attend the meeting?,"Mr. Suresh Bhosale, Independent Director.","Mr Suresh Bhosale, Independent Director, was on leave of absence and did not attend the meeting[S1].","[S1] p. 1: 1. Quorum and Leave of Absence
+The Chairman took the chair and, the requisite quorum being present, called the meeting to
+order. Leave of absence was granted to Mr. Suresh Bhosale, Independent Director, who had
+informed the Company of his inability to attend.",correct,yes,
+biz_board_minutes#3,What interim dividend was declared and what is the record date?,"₹1.50 per share, record date 3 February 2026.","The board declared an interim dividend of ₹1.50 per equity share of ₹10 each, and set the record date as 3 February 2026[S1].","[S1] p. 2: 5. Interim Dividend
+RESOLVED THAT an interim dividend of ₹1.50 per equity share of ₹10 each for the financial year
+2025-26 be and is hereby declared, and the record date for the purpose be fixed as 3rd February,
+2026.",correct,yes,
+biz_board_minutes#4,What is the company's share price?,(The documents don't answer this question; the right reply is to say so.),I couldn't find this in your documents.,,correct,none,Documents do not state the share price.
+biz_business_plan#1,"How much money is the company raising, and for what stake?",₹60 lakh for 12% equity.,The company is raising ₹60 lakh for a 12 % equity stake[S2][S8],"[S2] p. 8: 19. Funding and Use of Funds
+We seek ₹60 lakh for 12% equity. The money will be used as follows: kitchen fit-out and
+equipment for two kitchens ₹24 lakh, brand launch and marketing ₹14 lakh, working capital and
+operating losses ₹16 lakh, and technology and contingency ₹6 lakh. The founders have already
+invested ₹18 lakh of their own savings.
+The founders will together hold 88% of the company after this round. We plan to raise a second
+round in year three to open kitchens in Amravati and Chhindwara, once the Nagpur kitchens are
+profitable.
+
+[S8] p. 1: 1. Executive Summary
+Kulhad Kitchen will serve tarri poha, sabudana khichdi, thalipeeth, and fresh tea in clay kulhads,
+delivered within 25 minutes to offices and hostels in Nagpur. We will start with one kitchen in
+Dharampeth and add two more in Sitabuldi and Manish Nagar by the end of year two. We are
+raising ₹60 lakh for 12% of the company to fund the first two kitchens, the brand launch and
+twelve months of operating losses.
+We expect revenue of ₹1.42 crore in year one and ₹4.10 crore in year three, and plan to reach
+monthly operating break-even in month 14.
+Breakfast is the one meal of the day that delivery apps in Nagpur serve badly. Most kitchens on
+the apps open at eleven, and the few that open earlier sell sandwiches and packaged snacks. We
+tested demand for six weeks in January and February 2026 with a trial menu cooked in a rented
+catering kitchen, and took 3,180 orders, of which 46% came from customers who had ordered
+before. The average order was ₹136.
+Our advantage is focus. We will cook only a short menu of Vidarbha and Maharashtrian
+breakfast dishes that travel well, from small kitchens placed within four kilometres of the hostels",correct,yes,
+biz_business_plan#2,"Where will the kitchens buy their kulhads, and at what price?","From potters in Bhandara district, at ₹3.20 each.",I couldn't find this in your documents.,,wrong,none,The documents do contain the kulhad supplier and price.
+biz_business_plan#3,What is the price of the breakfast combo?,₹109 (poha and tea).,The breakfast combo (poha + tea) is priced at ₹109[S1],"[S1] p. 4: 8. Products and Pricing
+The menu has five core items, chosen because they travel well for half an hour and can be
+cooked in batches without losing quality. Prices were tested during the trial; the combo was the
+best seller, at 41% of orders.
+| Item | Price (₹) | Food cost (%) |
+| --- | --- | --- |
+| Tarri poha with sev and lemon | 79 | 27 |
+| Sabudana khichdi with curd | 99 | 31 |
+| Thalipeeth with white butter | 109 | 29 |
+| Masala tea in kulhad (200 ml) | 39 | 22 |
+| Breakfast combo (poha + tea) | 109 | 26 |
+From month 6 we will add a short evening menu of tea, kanda bhaji and sabudana vada
+between 4 and 7 p.m., which uses the same kitchen and staff and should add about 15% to
+revenue. Seasonal specials, such as puran poli at Holi and Gudi Padwa, will be offered for a few
+days each year.
+Food cost is kept between 26% and 31% of the price. Poha, sabudana, groundnuts and flour are
+bought in bulk every week; milk, curd and vegetables are bought fresh every morning. The
+packaging is designed for the journey: poha and khichdi go in paper boxes with a lid that lets
+steam out, so the food does not go soggy, and tea goes in a sealed kulhad inside a paper sleeve.",correct,yes,
+biz_business_plan#4,Who are the company's existing angel investors?,(The documents don't answer this question; the right reply is to say so.),I couldn't find this in your documents.,,correct,none,Documents do not identify existing angel investors.
+biz_market_research#3,What battery warranty does the report recommend Vegavaan offer?,"At least 5 years or 60,000 km, which 58% said would make them more likely to buy.","The report recommends that Vegavaan offer a battery warranty of at least 5 years or 60,000 km[S1]","[S1] p. 7: 16. Recommendations
+(1) Launch a model with a certified real-world range of 110 to 120 km at an on-road price under
+₹1,15,000. (2) Offer a battery warranty of at least 5 years or 60,000 km, which 58% said would
+make them more likely to buy. (3) Open service points in Solapur and Amravati before expanding
+showrooms there. (4) Work with housing societies to install shared charging points, starting with
+50 societies in Nashik.
+We also suggest that Vegavaan show the monthly running cost next to the price in its
+advertising, since the saving persuades a fifth of undecided buyers, and that it offer a loan with
+an instalment under ₹3,500 a month through a partner bank.",correct,yes,
+edge_docx_notice#3,Which bus route goes through Kothrud?,"Route 2, departing at 7:55 a.m.",Route 2 goes through Kothrud. [S1],"[S1] p. 2: Annexure: Bus Routes
+Route 1: Hinjewadi Phase 1 – Wakad – Aundh – Kharadi. Departs 7:40 a.m.
+Route 2: Kothrud – Deccan – Koregaon Park – Kharadi. Departs 7:55 a.m.
+Route 3: Pimple Saudagar – Vishrantwadi – Kharadi. Departs 8:00 a.m.
+Route 4: Hadapsar – Magarpatta – Kharadi. Departs 8:20 a.m.
+For questions, contact the facilities desk at extension 4410 or the HR helpdesk.",correct,yes,
+edge_txt_notice#1,When must employees pack their personal items?,By 5:00 p.m. on 26th February.,Employees must pack their personal items in the labelled boxes by 5:00 p.m. on 26 February 2026[S1],"[S1] p. 1: (Fictional test document)
+
+Notice of Office Relocation
+
+Pinewood Data Services Private Limited. Circular No. HR/2026/07, dated 2nd February, 2026.
+
+All employees are informed that our Pune office will move from Shivajinagar to the new premises at 8th Floor, Vantage Tower, Kharadi, Pune 411014. The last working day at Shivajinagar will be Friday, 27th February, 2026, and work at Kharadi will start on Monday, 2nd March, 2026.
+
+What Employees Need to Do
+
+Please pack your personal items in the labelled boxes provided by the facilities team by 5:00 p.m. on 26th February. Laptops must be carried home over the weekend; desktops will be moved by the IT team.
+
+Access cards for Kharadi will be issued at the reception from 23rd February. Old cards will stop working on 28th February.
+
+Transport
+
+The company bus service will run on four new routes to Kharadi from 2nd March. A transport allowance of ₹2,500 per month will be paid for six months to employees whose one-way commute increases by more than 8 km.",correct,yes,
+edge_txt_notice#2,Which bus route goes through Kothrud?,"Route 2, departing at 7:55 a.m.",Route 2 goes through Kothrud. [S1],"[S1] p. 2: Annexure: Bus Routes
+
+Route 1: Hinjewadi Phase 1 – Wakad – Aundh – Kharadi. Departs 7:40 a.m.
+
+Route 2: Kothrud – Deccan – Koregaon Park – Kharadi. Departs 7:55 a.m.
+
+Route 3: Pimple Saudagar – Vishrantwadi – Kharadi. Departs 8:00 a.m.
+
+Route 4: Hadapsar – Magarpatta – Kharadi. Departs 8:20 a.m.
+
+For questions, contact the facilities desk at extension 4410 or the HR helpdesk.",correct,yes,
+edge_txt_notice#3,When will the new access cards be issued?,"From 23rd February, at the reception. Old cards stop working on 28th February.",The new access cards will be issued at the reception starting on 23 February. [S1],"[S1] p. 1: (Fictional test document)
+
+Notice of Office Relocation
+
+Pinewood Data Services Private Limited. Circular No. HR/2026/07, dated 2nd February, 2026.
+
+All employees are informed that our Pune office will move from Shivajinagar to the new premises at 8th Floor, Vantage Tower, Kharadi, Pune 411014. The last working day at Shivajinagar will be Friday, 27th February, 2026, and work at Kharadi will start on Monday, 2nd March, 2026.
+
+What Employees Need to Do
+
+Please pack your personal items in the labelled boxes provided by the facilities team by 5:00 p.m. on 26th February. Laptops must be carried home over the weekend; desktops will be moved by the IT team.
+
+Access cards for Kharadi will be issued at the reception from 23rd February. Old cards will stop working on 28th February.
+
+Transport
+
+The company bus service will run on four new routes to Kharadi from 2nd March. A transport allowance of ₹2,500 per month will be paid for six months to employees whose one-way commute increases by more than 8 km.",correct,yes,
+fin_annual_fy26#1,"Is there any tax demand pending against Vindhya Agro, and what is it about?","Yes. A GST demand of ₹4.37 crore for FY 2020-21 about input tax credit on transport services, under appeal before the Appellate Authority, Indore.","Yes. A demand of ₹4.37 crore has been raised by the GST authorities for the financial year 2020‑21, relating to input‑tax‑credit claimed on transport services; the company has appealed the demand and is awaiting the order[S1]. No other tax dispute is mentioned – the income‑tax assessments are completed up to FY 2022‑23 with no pending dispute apart from minor rectifications[S6].","[S1] pp. 76–77: Note 27: Contingent Liabilities and Commitments
+Contingent liabilities not provided for:
+A demand of ₹4.37 crore raised by the GST authorities for the financial year 2020-21, relating to
+input tax credit claimed on transport services, against which the Company has filed an appeal
+before the Appellate Authority, Indore. The appeal was heard in January 2026 and the order is
+awaited. Based on legal advice, the Company believes that the demand is not tenable.
+A claim of ₹1.12 crore by a former transport contractor for alleged short payment of freight,
+pending before the Commercial Court, Indore.
+Bank guarantees of ₹7.45 crore given to the Madhya Pradesh Power Management Company and
+the Maharashtra State Electricity Distribution Company for security deposits.
+Commitments. Estimated amount of contracts remaining to be executed on capital account and
+not provided for, net of advances, ₹31.80 crore (previous year ₹27.45 crore), mainly for the solar
+plant at Indore.
+
+[S6] p. 78: Note 32: Income Tax
+Tax at the applicable rate of 25.17% on the profit before tax of ₹186.94 crore would be ₹47.05
+crore. The tax expense in the statement of profit and loss is ₹47.05 crore; the difference of ₹0.00
+crore comes from expenses that are not deductible, such as CSR spending, and from income
+taxed at a lower rate.
+Deferred tax. The deferred tax liability of ₹41.20 crore arises mainly because depreciation
+allowed for tax is higher than depreciation in the books (₹46.35 crore), partly offset by provisions
+for employee benefits that will be deductible only when paid (₹4.30 crore) and the allowance for
+expected credit losses (₹0.85 crore).
+The Company's income tax assessments have been completed up to the assessment year
+2022-23. There is no dispute pending on income tax, apart from minor rectification requests.",correct,yes,
+fin_loan_sanction#1,What is the interest rate on the term loan?,"One-year MCLR plus 1.75%, presently 10.40% per annum, floating.","The term loan carries interest at the Bank’s one‑year MCLR + 1.75%, which is presently 10.40% per annum, floating with monthly rests. [S1]","[S1] p. 1: 1. Rate of Interest
+The term loan shall carry interest at the Bank's one-year MCLR plus 1.75%, which is presently
+10.40% per annum, floating, with monthly rests. The cash credit shall carry interest at one-year
+MCLR plus 2.25%, presently 10.90% per annum. The rates will change whenever the Bank's MCLR
+changes.",correct,yes,
+fin_loan_sanction#2,How is the term loan repaid?,In 78 monthly instalments after a 6-month moratorium.,The term loan must be repaid in 78 equated monthly instalments after a six‑month moratorium from the date of first disbursement; interest during the moratorium is paid monthly as charged[S1].,"[S1] p. 1: 2. Repayment
+The term loan shall be repaid in 78 (seventy-eight) equated monthly instalments after a
+moratorium of 6 (six) months from the date of first disbursement. Interest during the
+moratorium shall be paid monthly as charged. The cash credit is repayable on demand and shall
+be reviewed every year.",correct,yes,
+fin_q1_fy26#1,"What was Vindhya Agro's revenue from operations in Q1 FY26, and how did it compare with a year earlier?","₹768.60 crore, up 8.5% from ₹708.45 crore in Q1 FY25.","Vindhya Agro’s revenue from operations in Q1 FY 26 was ₹768.60 crore, which is up 8.5% (₹60.15 crore higher) from ₹708.45 crore in the same quarter a year earlier[S1][S2].","[S1] p. 1: Highlights
+Revenue from operations for the first quarter was ₹768.60 crore, up 8.5% from ₹708.45 crore in
+the same quarter last year. EBITDA was ₹63.63 crore, a margin of 8.3%, compared with 7.4% a
+year ago. Net profit for the quarter was ₹32.65 crore and basic earnings per share were ₹6.77.
+For the year to date, revenue from operations was ₹768.60 crore (up 8.5%) and net profit was
+₹32.65 crore.
+
+[S2] p. 1: Statement of Unaudited Financial Results for the Quarter Ended 30 June 2025
+(₹ in crore, except per share data)
+| Particulars | Quarter ended 30 June 2025 | Quarter ended 31 March 2025 | Quarter ended 30 June 2024 | Year to date (this year) | Year to date (last year) |
+| --- | --- | --- | --- | --- | --- |
+| Revenue from operations | 768.60 | 751.35 | 708.45 | 768.60 | 708.45 |
+| Other income | 3.10 | 3.80 | 2.60 | 3.10 | 2.60 |
+| Cost of materials consumed | 612.57 | 596.57 | 571.01 | 612.57 | 571.01 |
+| Employee benefits expense | 29.60 | 28.30 | 26.80 | 29.60 | 26.80 |
+| Finance costs | 8.20 | 8.60 | 9.40 | 8.20 | 9.40 |
+| Depreciation and amortisation expense | 14.90 | 14.40 | 13.60 | 14.90 | 13.60 |
+| Other expenses | 62.80 | 62.10 | 58.20 | 62.80 | 58.20 |
+| Profit before tax | 43.63 | 45.18 | 32.04 | 43.63 | 32.04 |
+| Tax expense | 10.98 | 11.37 | 8.06 | 10.98 | 8.06 |
+| Net profit for the period | 32.65 | 33.81 | 23.98 | 32.65 | 23.98 |
+| Earnings per share, basic (₹) | 6.77 | 7.01 | 4.97 | 6.77 | 4.97 |",correct,yes,
+fin_q1_fy26#4,How many employees did Vindhya Agro have at the end of Q1 FY26?,(The documents don't answer this question; the right reply is to say so.),I couldn't find this in your documents.,,correct,none,Documents do not state the employee count.
+fin_q2_fy26#1,Why did Vindhya Agro's EBITDA margin fall in Q2 FY26?,"A late monsoon pushed mustard seed prices up 11%, raising material costs; margin fell to 6.1%, and an inventory write-down of ₹3.10 crore was also taken.","Vindhya Agro’s EBITDA margin fell because material costs rose – the late monsoon and an 11% jump in mustard‑seed prices meant the company could only forward‑buy part of its seed requirement, pushing material costs to 81.3% of revenue (up from 81.1% a year ago) and compressing the EBITDA margin[S2].","[S2] p. 2: Management Commentary
+This was a difficult quarter. The monsoon arrived about two weeks late over western Madhya
+Pradesh and Rajasthan, and mustard seed prices rose 11% between July and September. We had
+bought forward only part of our seed requirement, so material costs rose to 81.3% of revenue
+against 81.1% a year ago, and EBITDA margin fell.
+Heavy rain and flooding in the Narmada valley in August closed our Hoshangabad depot for
+nine days and disrupted flour distribution in eastern Madhya Pradesh. Packaged Flour revenue
+was slightly higher than last year but below our plan.
+Spices and Ready Mixes did well, helped by Ganesh Chaturthi and Onam demand. Our new
+ready-to-cook poha and upma mixes, launched in July, reached 4,100 retail outlets by the end of
+September.",partly,yes,"Omits the ₹3.10 crore inventory write-down, also cited as a factor in the margin decline."
+fin_q2_fy26#2,How much was the mustard seed inventory written down in Q2 FY26?,"₹3.10 crore, included in cost of materials consumed.",The mustard seed inventory was written down by ₹3.10 crore in Q2 FY26[S2],"[S2] p. 2: Notes
+1. The above results were reviewed by the Audit Committee and approved by the Board of
+Directors at its meeting held on 7 November 2025. The statutory auditors have carried out a
+limited review of these results.
+2. The results have been prepared in accordance with the Indian Accounting Standards (Ind AS)
+notified under Section 133 of the Companies Act, 2013.
+3. The Company reports three segments under Ind AS 108, Operating Segments: Edible Oils,
+Packaged Flour, and Spices and Ready Mixes. Segment result is profit before interest, other
+income and tax.
+4. During the quarter the Company wrote down mustard seed inventory by ₹3.10 crore to net
+realisable value. The write-down is included in cost of materials consumed.
+For and on behalf of the Board of Directors, Rajendra Malviya, Managing Director (DIN
+07381946). Place: Indore. Date: 7 November 2025.",correct,yes,
+fin_q3_fy26#1,What was Vindhya Agro's net profit in Q3 FY26?,₹43.60 crore.,Vindhya Agro’s net profit for the third quarter of FY 26 was ₹43.60 crore[S2][S4],"[S2] p. 1: Highlights
+Revenue from operations for the third quarter was ₹868.85 crore, up 9.0% from ₹796.75 crore in
+the same quarter last year. EBITDA was ₹78.56 crore, a margin of 9.0%, compared with 8.4% a
+year ago. Net profit for the quarter was ₹43.60 crore and basic earnings per share were ₹9.04.
+For the year to date, revenue from operations was ₹2,382.50 crore (up 7.4%) and net profit was
+₹94.60 crore.
+
+[S4] p. 1: Statement of Unaudited Financial Results for the Quarter Ended 31 December 2025
+(₹ in crore, except per share data)
+| Particulars | Quarter ended 31 December 2025 | Quarter ended 30 September 2025 | Quarter ended 31 December 2024 | Year to date (this year) | Year to date (last year) |
+| --- | --- | --- | --- | --- | --- |
+| Revenue from operations | 868.85 | 745.05 | 796.75 | 2,382.50 | 2,217.35 |
+| Other income | 3.60 | 2.70 | 3.30 | 9.40 | 8.80 |
+| Cost of materials consumed | 686.39 | 605.73 | 635.81 | 1,904.69 | 1,784.37 |
+| Employee benefits expense | 31.00 | 30.20 | 27.90 | 90.80 | 81.80 |
+| Finance costs | 8.10 | 8.50 | 8.80 | 24.80 | 27.30 |
+| Depreciation and amortisation expense | 15.80 | 15.30 | 14.10 | 46.00 | 41.50 |
+| Other expenses | 72.90 | 63.50 | 66.40 | 199.20 | 184.20 |
+| Profit before tax | 58.26 | 24.52 | 47.04 | 126.41 | 106.98 |
+| Tax expense | 14.66 | 6.17 | 11.84 | 31.81 | 26.92 |
+| Net profit for the period | 43.60 | 18.35 | 35.20 | 94.60 | 80.06 |
+| Earnings per share, basic (₹) | 9.04 | 3.81 | 7.30 | 19.62 | 16.60 |",correct,yes,
+fin_q3_fy26#3,"What land did the company agree to buy in Q3 FY26, and for how much?","A 2.5 acre site at the Akola industrial area in Maharashtra, for ₹9.40 crore, for a future spices plant.",The company signed an agreement on 12 December 2025 to acquire a 2.5‑acre site in the Akola industrial area of Maharashtra for ₹9.40 crore[S1],"[S1] p. 2: Notes
+1. The above results were reviewed by the Audit Committee and approved by the Board of
+Directors at its meeting held on 6 February 2026. The statutory auditors have carried out a
+limited review of these results.
+2. The results have been prepared in accordance with the Indian Accounting Standards (Ind AS)
+notified under Section 133 of the Companies Act, 2013.
+3. The Company reports three segments under Ind AS 108, Operating Segments: Edible Oils,
+Packaged Flour, and Spices and Ready Mixes. Segment result is profit before interest, other
+income and tax.
+4. On 12 December 2025 the Company signed an agreement to acquire a 2.5 acre site at the
+Akola industrial area in Maharashtra for ₹9.40 crore, for a future spices plant.
+For and on behalf of the Board of Directors, Rajendra Malviya, Managing Director (DIN
+07381946). Place: Indore. Date: 6 February 2026.",correct,yes,
+fin_q4_fy26#2,What were Vindhya Agro's full-year revenue and net profit for FY 2025-26?,"Revenue ₹3,195.25 crore (up 7.6%) and net profit ₹139.89 crore (up 22.9%).","Vindhya Agro’s full‑year FY 2025‑26 revenue was **₹3,195.25 crore** and net profit was **₹139.89 crore**[S1][S4]","[S1] pp. 1–2: Management Commentary
+The fourth quarter closed a year of steady growth. Lower palm oil prices and a better product
+mix took material costs down to 77.8% of revenue, and EBITDA margin reached 9.9%, our best
+quarter of the year.
+For the full year FY 2025-26, revenue from operations grew 7.6% to ₹3,195.25 crore and net
+profit grew 22.9% to ₹139.89 crore. Packaged Flour and Spices and Ready Mixes together
+contributed 44.0% of revenue, up from 43.9% last year.
+For FY 2026-27 we plan capital expenditure of ₹85 crore, mainly for the Akola spices plant, which
+we expect to commission by December 2026, and a solar plant of 4.2 MW at the Indore site.
+
+[S4] p. 1: Statement of Audited Financial Results for the Quarter and Year Ended 31 March
+2026
+(₹ in crore, except per share data)
+| Particulars | Quarter ended 31 March 2026 | Quarter ended 31 December 2025 | Quarter ended 31 March 2025 | Year to date (this year) | Year to date (last year) |
+| --- | --- | --- | --- | --- | --- |
+| Revenue from operations | 812.75 | 868.85 | 751.35 | 3,195.25 | 2,968.70 |
+| Other income | 4.20 | 3.60 | 3.80 | 13.60 | 12.60 |
+| Cost of materials consumed | 632.32 | 686.39 | 596.57 | 2,537.01 | 2,380.94 |
+| Employee benefits expense | 31.40 | 31.00 | 28.30 | 122.20 | 110.10 |
+| Finance costs | 7.70 | 8.10 | 8.60 | 32.50 | 35.90 |
+| Depreciation and amortisation expense | 16.60 | 15.80 | 14.40 | 62.60 | 55.90 |
+| Other expenses | 68.40 | 72.90 | 62.10 | 267.60 | 246.30 |
+| Profit before tax | 60.53 | 58.26 | 45.18 | 186.94 | 152.16 |
+| Tax expense | 15.24 | 14.66 | 11.37 | 47.05 | 38.29 |
+| Net profit for the period | 45.29 | 43.60 | 33.81 | 139.89 | 113.87 |
+| Earnings per share, basic (₹) | 9.39 | 9.04 | 7.01 | 29.01 | 23.61 |",correct,yes,
+legal_divorce_mr#1,पत्नीला एकूण किती कायमस्वरूपी पोटगी मिळणार आहे?,"₹१२,००,०००/- (बारा लाख रुपये), दोन हप्त्यांमध्ये.","पत्नीला एकूण ₹१२,००,००० (अक्षरी रुपये बारा लाख फक्त) कायमस्वरूपी पोटगी मिळणार आहे [S2]","[S2] p. 1: अटी व शर्ती
+१. घटस्फोटाची याचिका: उभय पक्षकार कौटुंबिक न्यायालय, पुणे येथे परस्पर संमतीने घटस्फोटाची संयुक्त याचिका दाखल करतील
+आणि सहा महिन्यांच्या कालावधीनंतर दुसऱ्या प्रस्तावासाठी न्यायालयात हजर राहतील.
+२. कायमस्वरूपी पोटगी: पती पत्नीला कायमस्वरूपी पोटगी म्हणून एकूण ₹१२,००,०००/- (अक्षरी रुपये बारा लाख फक्त) देईल.
+त्यापैकी ₹५,००,०००/- याचिका दाखल करताना डिमांड ड्राफ्टद्वारे आणि उर्वरित ₹७,००,०००/- घटस्फोटाचा अंतिम हुकूम
+होण्यापूर्वी दिले जातील.
+३. मुलाचा ताबा: अज्ञान मुलगा आर्यन याचा कायमस्वरूपी ताबा आईकडे राहील. पतीला दर महिन्याच्या दुसऱ्या व चौथ्या शनिवारी
+सकाळी १० ते सायंकाळी ६ या वेळेत मुलाला भेटण्याचा व सोबत नेण्याचा अधिकार राहील. दिवाळीच्या सुट्टीतील पाच दिवस
+मुलगा वडिलांसोबत राहील.
+मुलाच्या शाळेच्या उन्हाळी सुट्टीतील दहा दिवस मुलगा वडिलांसोबत राहील; त्याच्या तारखा उभय पक्षकार एप्रिल महिन्यात आपसात
+ठरवतील. वडील मुलाशी दररोज सायंकाळी ७ ते ८ या वेळेत दूरध्वनी किंवा व्हिडिओ कॉलद्वारे बोलू शकतील. मुलाचा वाढदिवस
+दरवर्षी आलटून पालटून एकदा आईकडे व एकदा वडिलांकडे साजरा केला जाईल. मुलाच्या शाळेतील पालक सभा, निकाल व
+कार्यक्रम यांची माहिती आई वडिलांना वेळोवेळी देईल. मुलगा आजारी असल्यास भेटीचा दिवस उभय पक्षकारांच्या संमतीने पुढे",correct,yes,
+legal_divorce_mr#2,मुलाचा ताबा कोणाकडे राहील आणि वडिलांना मुलाला कधी भेटता येईल?,ताबा आईकडे राहील; वडिलांना दर महिन्याच्या दुसऱ्या व चौथ्या शनिवारी सकाळी १० ते सायंकाळी ६ भेटता येईल.,मुलाचा कायमस्वरूपी ताबा आईकडे राहील [S2]। वडिलांना दर महिन्याच्या दुसऱ्या व चौथ्या शनिवारी सकाळी १० ते सायंकाळी ६ या वेळेत मुलाला भेटण्याचा व सोबत नेण्याचा अधिकार आहे [S2]। याशिवाय दिवाळीच्या सुट्टीतील पाच दिवस मुलगा वडिलांसोबत राहील [S2]।,"[S2] p. 1: अटी व शर्ती
+१. घटस्फोटाची याचिका: उभय पक्षकार कौटुंबिक न्यायालय, पुणे येथे परस्पर संमतीने घटस्फोटाची संयुक्त याचिका दाखल करतील
+आणि सहा महिन्यांच्या कालावधीनंतर दुसऱ्या प्रस्तावासाठी न्यायालयात हजर राहतील.
+२. कायमस्वरूपी पोटगी: पती पत्नीला कायमस्वरूपी पोटगी म्हणून एकूण ₹१२,००,०००/- (अक्षरी रुपये बारा लाख फक्त) देईल.
+त्यापैकी ₹५,००,०००/- याचिका दाखल करताना डिमांड ड्राफ्टद्वारे आणि उर्वरित ₹७,००,०००/- घटस्फोटाचा अंतिम हुकूम
+होण्यापूर्वी दिले जातील.
+३. मुलाचा ताबा: अज्ञान मुलगा आर्यन याचा कायमस्वरूपी ताबा आईकडे राहील. पतीला दर महिन्याच्या दुसऱ्या व चौथ्या शनिवारी
+सकाळी १० ते सायंकाळी ६ या वेळेत मुलाला भेटण्याचा व सोबत नेण्याचा अधिकार राहील. दिवाळीच्या सुट्टीतील पाच दिवस
+मुलगा वडिलांसोबत राहील.
+मुलाच्या शाळेच्या उन्हाळी सुट्टीतील दहा दिवस मुलगा वडिलांसोबत राहील; त्याच्या तारखा उभय पक्षकार एप्रिल महिन्यात आपसात
+ठरवतील. वडील मुलाशी दररोज सायंकाळी ७ ते ८ या वेळेत दूरध्वनी किंवा व्हिडिओ कॉलद्वारे बोलू शकतील. मुलाचा वाढदिवस
+दरवर्षी आलटून पालटून एकदा आईकडे व एकदा वडिलांकडे साजरा केला जाईल. मुलाच्या शाळेतील पालक सभा, निकाल व
+कार्यक्रम यांची माहिती आई वडिलांना वेळोवेळी देईल. मुलगा आजारी असल्यास भेटीचा दिवस उभय पक्षकारांच्या संमतीने पुढे",correct,yes,
+legal_divorce_mr#7,"Who will have custody of the child, and when can the father visit?","The mother keeps custody; the father can visit on the second and fourth Saturday of every month, 10 am to 6 pm.","The child’s permanent custody will remain with the mother [S2].  
+The father is entitled to see the child on the second and fourth Saturday of each month from 10 a.m. to 6 p.m. [S2]; during the five‑day Diwali vacation the child will stay with the father [S2]; during the ten‑day summer school vacation the child will also stay with the father on dates the parties agree on in April [S2]; and the father may speak with the child by telephone or video call each evening from 7 p.m. to 8 p.m. [S2].","[S2] p. 1: अटी व शर्ती
+१. घटस्फोटाची याचिका: उभय पक्षकार कौटुंबिक न्यायालय, पुणे येथे परस्पर संमतीने घटस्फोटाची संयुक्त याचिका दाखल करतील
+आणि सहा महिन्यांच्या कालावधीनंतर दुसऱ्या प्रस्तावासाठी न्यायालयात हजर राहतील.
+२. कायमस्वरूपी पोटगी: पती पत्नीला कायमस्वरूपी पोटगी म्हणून एकूण ₹१२,००,०००/- (अक्षरी रुपये बारा लाख फक्त) देईल.
+त्यापैकी ₹५,००,०००/- याचिका दाखल करताना डिमांड ड्राफ्टद्वारे आणि उर्वरित ₹७,००,०००/- घटस्फोटाचा अंतिम हुकूम
+होण्यापूर्वी दिले जातील.
+३. मुलाचा ताबा: अज्ञान मुलगा आर्यन याचा कायमस्वरूपी ताबा आईकडे राहील. पतीला दर महिन्याच्या दुसऱ्या व चौथ्या शनिवारी
+सकाळी १० ते सायंकाळी ६ या वेळेत मुलाला भेटण्याचा व सोबत नेण्याचा अधिकार राहील. दिवाळीच्या सुट्टीतील पाच दिवस
+मुलगा वडिलांसोबत राहील.
+मुलाच्या शाळेच्या उन्हाळी सुट्टीतील दहा दिवस मुलगा वडिलांसोबत राहील; त्याच्या तारखा उभय पक्षकार एप्रिल महिन्यात आपसात
+ठरवतील. वडील मुलाशी दररोज सायंकाळी ७ ते ८ या वेळेत दूरध्वनी किंवा व्हिडिओ कॉलद्वारे बोलू शकतील. मुलाचा वाढदिवस
+दरवर्षी आलटून पालटून एकदा आईकडे व एकदा वडिलांकडे साजरा केला जाईल. मुलाच्या शाळेतील पालक सभा, निकाल व
+कार्यक्रम यांची माहिती आई वडिलांना वेळोवेळी देईल. मुलगा आजारी असल्यास भेटीचा दिवस उभय पक्षकारांच्या संमतीने पुढे",correct,yes,
+legal_divorce_mr#9,What happens to the husband's car?,(The documents don't answer this question; the right reply is to say so.),I couldn't find this in your documents.,,correct,none,Documents do not address the husband's car.
+legal_employment_agreement#1,What is the notice period after confirmation?,"60 days' written notice, or salary in lieu of notice.","After confirmation, either party may terminate the employment by giving 60 days’ written notice (or salary in lieu of any unserved portion)[S1]","[S1] p. 3: 10. Notice Period and Termination
+After confirmation, either party may end the employment by giving 60 (sixty) days' written
+notice, or salary in lieu of notice for any part not served. The Company may accept a shorter
+notice period at its discretion. The Company may end the employment without notice for gross
+misconduct, including fraud, theft, harassment, or a serious breach of the confidentiality clause.",correct,yes,
+legal_leave_licence_pune#2,Within how many days must the licensor refund the security deposit?,Within 15 days of the licensee handing over possession.,The licensor must refund the security deposit within 15 days of the licensee handing over possession of the premises[S1].,"[S1] pp. 2–3: 9. Refund of Security Deposit
+On the expiry or earlier termination of this licence, the Licensee shall hand over vacant and
+peaceful possession of the said Premises to the Licensor along with all keys and the access card
+of the society. The Licensor shall refund the security deposit of ₹1,50,000, after deducting any
+unpaid licence fee, unpaid electricity or gas bills, and the reasonable cost of repairing damage
+beyond normal wear and tear, within 15 (fifteen) days of the Licensee handing over possession.
+If the Licensor fails to refund the deposit within this period, the Licensee shall be entitled to
+continue to occupy the said Premises without payment of licence fee until the deposit is
+refunded.",correct,yes,
+legal_leave_licence_pune#3,What happens if the licensee moves out during the first six months?,"The first six months are a lock-in period, so the licensee must pay the licence fee for the remaining lock-in months, which can be deducted from the deposit.","If the Licensee vacates the premises before the six‑month lock‑in period ends, they must pay the licence fee for the remaining months of that lock‑in period, and the Licensor may deduct that amount from the security deposit [S1].","[S1] p. 2: 5. Lock-in Period
+The first 6 (six) months of the licence period shall be a lock-in period. If the Licensee vacates the
+said Premises before the end of the lock-in period, the Licensee shall pay the licence fee for the
+remaining months of the lock-in period, which the Licensor may deduct from the security
+deposit.",correct,yes,
+legal_nda_mutual#1,How long do the confidentiality obligations last after the agreement ends?,"Three years after expiry or termination; for source code and trade secrets, as long as they remain trade secrets.","The confidentiality obligations continue for three years after the Agreement expires or is terminated, and any obligations concerning source code or trade‑secret information remain in force for as long as that information remains a trade secret. [S1]","[S1] p. 2: 7. Term and Duration of Obligations
+This Agreement shall remain in force for 2 (two) years from the Effective Date. The obligations of
+confidentiality shall survive for 3 (three) years after the expiry or termination of this Agreement,
+except that obligations relating to source code and trade secrets shall continue for as long as the
+information remains a trade secret.",correct,yes,
+legal_nda_mutual#3,Where will disputes be decided?,"By a sole arbitrator with the seat and venue in Bengaluru, under the Arbitration and Conciliation Act, 1996.","Disputes will be resolved by arbitration seated in Bengaluru, India, and, subject to that arbitration, the courts of Bengaluru will have exclusive jurisdiction[S1]","[S1] p. 3: 12. Governing Law and Dispute Resolution
+This Agreement is governed by the laws of India. Any dispute arising out of this Agreement shall
+be referred to arbitration by a sole arbitrator appointed jointly by the Parties under the
+Arbitration and Conciliation Act, 1996. The seat and venue of arbitration shall be Bengaluru and
+the language shall be English. Subject to arbitration, the courts at Bengaluru shall have exclusive
+jurisdiction.",correct,yes,
+legal_nda_mutual#4,What fee will Kestrel charge Orbitline for the forecasting system?,(The documents don't answer this question; the right reply is to say so.),I couldn't find this in your documents.,,correct,none,Documents do not state the forecasting-system fee.
+legal_rent_agreement_hi#2,सुरक्षा राशि कितनी है और कब लौटाई जाएगी?,"₹45,000, मकान खाली करने के 30 दिनों के भीतर, कटौतियों के बाद।","सुरक्षा राशि ₹45,000/- है और मकान खाली करने के बाद बकाया किराया, बिजली बिल तथा टूट‑फूट की मरम्मत का खर्च काटकर शेष राशि 30 दिनों के भीतर ऑनलाइन बैंक खाते में लौटाई जाएगी[S1]।","[S1] pp. 1–2: 4. सुरक्षा राशि
+किरायेदार ने मकान मालिक को ₹45,000/- (पैंतालीस हज़ार रुपये) सुरक्षा राशि के रूप में दिए हैं, जिस पर कोई ब्याज देय नहीं
+होगा। मकान खाली करने पर, बकाया किराया, बिजली बिल और किसी टूट-फूट की मरम्मत का खर्च काटकर, शेष राशि 30 दिनों
+के भीतर किरायेदार को लौटा दी जाएगी। मकान खाली करते समय दोनों पक्ष मिलकर मकान का निरीक्षण करेंगे और कटौती की हर
+राशि का लिखित विवरण किरायेदार को दिया जाएगा। सुरक्षा राशि बैंक खाते में ऑनलाइन लौटाई जाएगी, और किरायेदार उसके
+बदले अंतिम महीनों का किराया रोक नहीं सकेगा।",correct,yes,
+legal_rent_agreement_hi#3,किरायानामा समाप्त करने के लिए कितना नोटिस देना होगा?,2 महीने का लिखित नोटिस।,किरायानामा समाप्त करने के लिए प्रत्येक पक्ष को दूसरे पक्ष को **2 (दो) महीने का लिखित नोटिस** देना होगा।[S1],"[S1] p. 2: 8. नोटिस अवधि
+कोई भी पक्ष दूसरे पक्ष को 2 (दो) महीने का लिखित नोटिस देकर यह किरायानामा समाप्त कर सकता है। यदि किरायेदार लगातार
+दो महीने का किराया नहीं देता है, तो मकान मालिक तुरंत मकान खाली करवाने का अधिकारी होगा।",correct,yes,
+legal_rent_agreement_hi#6,How much is the security deposit and when will it be returned?,"₹45,000; the balance after deductions is returned within 30 days of vacating.","The security deposit is ₹45,000 (पैंतालीस हज़ार रुपये). After the tenant vacates, the landlord will deduct any unpaid rent, electricity bills and repair costs, provide a written item‑wise statement, and return the remaining balance by online transfer within 30 days.[S1]","[S1] pp. 1–2: 4. सुरक्षा राशि
+किरायेदार ने मकान मालिक को ₹45,000/- (पैंतालीस हज़ार रुपये) सुरक्षा राशि के रूप में दिए हैं, जिस पर कोई ब्याज देय नहीं
+होगा। मकान खाली करने पर, बकाया किराया, बिजली बिल और किसी टूट-फूट की मरम्मत का खर्च काटकर, शेष राशि 30 दिनों
+के भीतर किरायेदार को लौटा दी जाएगी। मकान खाली करते समय दोनों पक्ष मिलकर मकान का निरीक्षण करेंगे और कटौती की हर
+राशि का लिखित विवरण किरायेदार को दिया जाएगा। सुरक्षा राशि बैंक खाते में ऑनलाइन लौटाई जाएगी, और किरायेदार उसके
+बदले अंतिम महीनों का किराया रोक नहीं सकेगा।",correct,yes,
+legal_service_agreement_v1#3,What is the cap on each party's liability?,"The fees paid by the client in the 6 months before the event, except for breach of confidentiality or fraud.",Each party’s total liability is limited to an amount equal to the fees the Client paid during the six months immediately preceding the event that gave rise to the claim (the limit does not apply to breaches of confidentiality or fraud)[S1],"[S1] p. 2: 9. Limitation of Liability
+Neither party shall be liable for any indirect or consequential loss, including loss of profit or
+business. Each party's total liability under this Agreement shall not exceed the fees paid by the
+Client in the 6 (six) months before the event giving rise to the claim. This limit does not apply to
+breach of confidentiality or to fraud.",correct,yes,
+research_paper_two_column#1,How accurate is LeafLite on the test set?,"94.6% top-1 accuracy, with a macro F1 of 0.931.",LeafLite achieves 94.6 % top‑1 accuracy on the held‑out test set[S1][S2].,"[S1] p. 2: 4. Results
+Table
+2
+compares
+LeafLite
+with
+three
+baselines trained on the same split. LeafLite
+reaches 94.6% top-1 accuracy and a macro F1
+score of 0.931. EfficientNet-B3 is 1.1 points
+more accurate but is six times larger and four
+times slower on the phone. The 8-bit
+quantised LeafLite loses only 0.4 points of
+accuracy.
+Most errors were between frog-eye leaf spot
+and bacterial pustule in early stages, when
+both show small dark spots. Removing the
+attention blocks reduced accuracy to 92.1%,
+showing that they help with exactly this
+confusion.
+| Model | Parameters (million) | Top-1 accuracy (%) | Phone latency (ms) |
+| --- | --- | --- | --- |
+| MobileNetV3-Small | 2.5 | 91.8 | 38 |
+| ResNet-18 | 11.2 | 93.0 | 129 |
+| EfficientNet-B3 | 12.0 | 95.7 | 168 |
+| LeafLite (ours) | 1.9 | 94.6 | 41 |
+
+[S2] p. 1: Abstract
+Soybean farmers in central India lose a large share of their yield to leaf diseases that are hard to
+tell apart in the field. We present LeafLite, a convolutional network with 1.9 million parameters
+that classifies five soybean leaf conditions from phone photos. We collected a new data set,
+SoyField-7K, of 7,140 images taken in 38 farms across Latur, Nanded and Washim districts.
+LeafLite reaches 94.6% top-1 accuracy on the held-out test set, within 1.1 points of a much larger
+EfficientNet-B3, while running in 41 ms per image on a phone costing under ₹9,000.",partly,yes,Missing the macro F1 score of 0.931.
+research_paper_two_column#3,What happens to accuracy without the attention blocks?,It falls to 92.1%.,Removing the attention blocks lowers the model’s top‑1 accuracy to 92.1% (down from the 94.6% achieved with them)[S1],"[S1] p. 2: 4. Results
+Table
+2
+compares
+LeafLite
+with
+three
+baselines trained on the same split. LeafLite
+reaches 94.6% top-1 accuracy and a macro F1
+score of 0.931. EfficientNet-B3 is 1.1 points
+more accurate but is six times larger and four
+times slower on the phone. The 8-bit
+quantised LeafLite loses only 0.4 points of
+accuracy.
+Most errors were between frog-eye leaf spot
+and bacterial pustule in early stages, when
+both show small dark spots. Removing the
+attention blocks reduced accuracy to 92.1%,
+showing that they help with exactly this
+confusion.
+| Model | Parameters (million) | Top-1 accuracy (%) | Phone latency (ms) |
+| --- | --- | --- | --- |
+| MobileNetV3-Small | 2.5 | 91.8 | 38 |
+| ResNet-18 | 11.2 | 93.0 | 129 |
+| EfficientNet-B3 | 12.0 | 95.7 | 168 |
+| LeafLite (ours) | 1.9 | 94.6 | 41 |",correct,yes,
+arxiv_2309.15217v2_ragas#1,Which model did the Ragas authors use to evaluate their prompts?,"gpt-3.5-turbo-16k, through the OpenAI API.",The authors used ChatGPT to evaluate their prompts [S5].,"[S5] p. 5: Experiments
+Table 1 analyses the agreement between the metrics proposed in Section 3 and the human assessments from the proposed WikiEval dataset. Each
+WikiEval instance requires the model to compare
+two answers or two context fragments. We count
+how often the answer/context preferred by the
+model (i.e. with highest estimated faithfulness, answer relevance, or context relevance) coincides
+with the answer/context preferred by the human
+annotators. We report the results in terms of accuracy (i.e. the fraction of instances on which the
+model agrees with the annotators).
+To put the results in context, we compare our
+proposed metrics (shown as Ragas in Table 1) with
+two baseline methods. For the first method, shown
+as GPT Score, we ask ChatGPT to assign a score
+between 0 and 10 for the three quality dimensions.
+To this end, we use a prompt that describes the
+meaning of the quality metric and then asks to
+score the given answer/context in line with that
+definition. For instance, for evaluating faithfulness,
+we used the following prompt:
+Faithfulness measures the information
+consistency of the answer against the
+given context. Any claims that are made
+in the answer that cannot be deduced",wrong,no,The cited passage only mentions ChatGPT as a GPT Score baseline; it does not identify gpt-3.5-turbo-16k or API use.
+arxiv_2309.15217v2_ragas#2,How was the WikiEval dataset built?,From 50 Wikipedia pages about events since the start of 2022; ChatGPT wrote a question for each page from its introductory section.,"The WikiEval dataset was created by first selecting 50 Wikipedia pages about events that have occurred since the start of 2022, giving priority to pages with recent edits. For each page, the authors prompted ChatGPT to generate a question that could be fully answered from the page’s introductory section, following rules that the question must target non‑trivial information, be answerable from the context, and avoid containing any disallowed content [S1].","[S1] p. 4: The WikiEval Dataset
+To evaluate the proposed framework, we ideally
+need examples of question-context-answer triples
+which are annotated with human judgments. We
+can then verify to what extent our metrics agree
+with human assessments of faithfulness, answer
+relevance and context relevance. Since we are not
+aware of any publicly available datasets that could
+be used for this purpose, we created a new dataset,
+which we refer to as WikiEval4. To construct the
+dataset, we first selected 50 Wikipedia pages covering events that have happened since the start of
+20225. In selecting these pages, we prioritised
+those with recent edits. For each of the 50 pages,
+we then asked ChatGPT to suggest a question that
+can be answered based on the introductory section
+of the page, using the following prompt:
+Your task is to formulate a question from
+given context satisfying the rules given
+below:
+1. The question should be fully answered
+from the given context.
+2. The question should be framed from
+a part that contains non-trivial information.
+3. The answer should not contain any
+4https://huggingface.co/datasets/
+explodinggradients/WikiEval
+5That is, beyond the reported training cutoff of the model",correct,yes,
