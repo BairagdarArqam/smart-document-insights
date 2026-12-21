@@ -1,4 +1,4 @@
-# Answer evaluation (2026-12-19)
+# Answer evaluation (2026-12-21)
 
 Every question in eval/questions.jsonl, asked with its document ticked; answers by `openai/gpt-oss-120b`, top 8, threshold 0.76.
 
@@ -14,3 +14,10 @@ Every question in eval/questions.jsonl, asked with its document ticked; answers 
 | Median seconds without the eval's pacing waits (search + Groq) | 1.1 s (34 questions) |
 | Median seconds in the Groq call | 1.0 s (34 questions) |
 | Median seconds waiting for the eval's token pacing | 55.7 s (34 questions) |
+
+| Automatic grader (gpt-oss-20b, refusals by rule) | Result |
+| --- | --- |
+| Correct | 94/101 (93%) |
+| Partly | 1/101 (1%) |
+| Wrong | 6/101 (6%) |
+| Citations support the answer | 72/75 (96%) |

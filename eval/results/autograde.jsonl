@@ -1,0 +1,101 @@
+{"id": "biz_board_minutes#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_board_minutes#2", "correctness": "correct", "citation_support": "yes", "reason": "The system correctly states that Mr. Suresh Bhosale did not attend, matching the reference, and the cited passage confirms this.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_board_minutes#3", "correctness": "correct", "citation_support": "yes", "reason": "Answer matches reference and cited passage confirms the dividend and record date.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_board_minutes#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "biz_business_plan#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites passages that contain the same information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_business_plan#2", "correctness": "wrong", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "biz_business_plan#3", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference price and cites the passage containing the price.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_business_plan#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "biz_market_research#1", "correctness": "correct", "citation_support": "yes", "reason": "The system correctly states 28% and cites the passage that contains that figure.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_market_research#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer includes all points from the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_market_research#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_market_research#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "biz_vendor_proposal#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_vendor_proposal#2", "correctness": "correct", "citation_support": "yes", "reason": "The answer matches the reference and cites the supporting passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_vendor_proposal#3", "correctness": "correct", "citation_support": "yes", "reason": "The system correctly states 3.6 years and cites the passage that contains this value.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "biz_vendor_proposal#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "edge_docx_notice#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "edge_docx_notice#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "edge_docx_notice#3", "correctness": "correct", "citation_support": "yes", "reason": "The system correctly states Route 2 goes through Kothrud, matching the reference, and the cited passage contains this information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "edge_docx_notice#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "edge_txt_notice#1", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "edge_txt_notice#2", "correctness": "correct", "citation_support": "yes", "reason": "The system correctly states Route 2 goes through Kothrud, matching the reference answer, and the cited passage S1 contains this information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "edge_txt_notice#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the passage containing the same information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "edge_txt_notice#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "fin_annual_fy26#1", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_annual_fy26#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the relevant passages.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_annual_fy26#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_annual_fy26#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "fin_loan_sanction#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_loan_sanction#2", "correctness": "correct", "citation_support": "yes", "reason": "System repeats the exact repayment terms from the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_loan_sanction#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_loan_sanction#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "fin_q1_fy26#1", "correctness": "correct", "citation_support": "yes", "reason": "The answer matches the reference and cites the correct passages.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q1_fy26#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q1_fy26#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q1_fy26#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "fin_q2_fy26#1", "correctness": "partly", "citation_support": "yes", "reason": "The answer correctly cites the material cost rise due to mustard seed price increase but omits the inventory write‑down mentioned in the reference.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q2_fy26#2", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q2_fy26#3", "correctness": "correct", "citation_support": "yes", "reason": "Matches reference and cited passage confirms it", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q2_fy26#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "fin_q3_fy26#1", "correctness": "correct", "citation_support": "yes", "reason": "The system correctly states the net profit and cites the passages that contain the figure.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q3_fy26#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the passage containing the figure.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q3_fy26#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q3_fy26#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "fin_q4_fy26#1", "correctness": "correct", "citation_support": "yes", "reason": "The system’s answer matches the reference and cites the passage containing the dividend information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q4_fy26#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference figures and cites passages that contain those figures.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q4_fy26#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "fin_q4_fy26#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "legal_divorce_mr#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference amount and format, and the cited passage contains the same information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_divorce_mr#2", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_divorce_mr#3", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cited passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_divorce_mr#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "legal_divorce_mr#5", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and the cited passage contains the same information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_divorce_mr#6", "correctness": "correct", "citation_support": "yes", "reason": "The answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_divorce_mr#7", "correctness": "wrong", "citation_support": "no", "reason": "The answer adds details not present in the reference and the cited passage does not support those extra claims.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_divorce_mr#8", "correctness": "correct", "citation_support": "yes", "reason": "Matches reference and cited passage contains the amount and duration.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_divorce_mr#9", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "legal_employment_agreement#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and the cited passage confirms it.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_employment_agreement#2", "correctness": "correct", "citation_support": "yes", "reason": "The answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_employment_agreement#3", "correctness": "correct", "citation_support": "yes", "reason": "The system states the same basic salary as the reference and cites the passage that contains it.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_employment_agreement#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "legal_leave_licence_pune#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_leave_licence_pune#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_leave_licence_pune#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_leave_licence_pune#4", "correctness": "wrong", "citation_support": "yes", "reason": "The system incorrectly claims a prohibition, while the reference states the documents do not answer the question.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_nda_mutual#1", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_nda_mutual#2", "correctness": "correct", "citation_support": "yes", "reason": "The system’s answer matches the reference and cites the relevant passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_nda_mutual#3", "correctness": "correct", "citation_support": "yes", "reason": "The system’s answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_nda_mutual#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "legal_rent_agreement_hi#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_rent_agreement_hi#2", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cited passage contains the details.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_rent_agreement_hi#3", "correctness": "correct", "citation_support": "yes", "reason": "Matches reference and cited passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_rent_agreement_hi#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "legal_rent_agreement_hi#5", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_rent_agreement_hi#6", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and the cited passage contains the same information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_rent_agreement_hi#7", "correctness": "correct", "citation_support": "yes", "reason": "Matches reference and citation contains the notice period.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_rent_agreement_hi#8", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "legal_service_agreement_v1#1", "correctness": "correct", "citation_support": "yes", "reason": "The answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_service_agreement_v1#2", "correctness": "correct", "citation_support": "yes", "reason": "The system correctly states the 1‑hour response time, matching the reference.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_service_agreement_v1#3", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_service_agreement_v1#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "legal_service_agreement_v2#1", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_service_agreement_v2#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and the cited passage confirms the 30‑minute response time.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_service_agreement_v2#3", "correctness": "correct", "citation_support": "yes", "reason": "The system’s answer matches the reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "legal_service_agreement_v2#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "research_literature_review#1", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites passages that contain the same information.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "research_literature_review#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the relevant passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "research_literature_review#3", "correctness": "correct", "citation_support": "yes", "reason": "System answer matches reference and cites the correct passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "research_literature_review#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "research_paper_two_column#1", "correctness": "correct", "citation_support": "yes", "reason": "System correctly states the 94.6% top‑1 accuracy and cites the passages that contain that fact.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "research_paper_two_column#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the supporting passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "research_paper_two_column#3", "correctness": "correct", "citation_support": "yes", "reason": "System states 92.1% accuracy without attention, matching reference and citing the passage that contains this fact.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "research_paper_two_column#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "arxiv_2309.15217v2_ragas#1", "correctness": "wrong", "citation_support": "no", "reason": "The system claims ChatGPT was used, but the reference specifies gpt-3.5-turbo-16k via the OpenAI API, and the cited passage only mentions ChatGPT, not the specific model.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "arxiv_2309.15217v2_ragas#2", "correctness": "correct", "citation_support": "yes", "reason": "The system answer matches the reference and cites the supporting passage.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "arxiv_2309.15217v2_ragas#3", "correctness": "correct", "citation_support": "yes", "reason": "The system states the same accuracy figures as the reference and cites the correct passage containing those numbers.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "arxiv_2309.15217v2_ragas#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "arxiv_2310.11511v1_self_rag#1", "correctness": "correct", "citation_support": "yes", "reason": "The system correctly states four reflection token types and cites the table that lists them.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "arxiv_2310.11511v1_self_rag#2", "correctness": "wrong", "citation_support": "no", "reason": "The system states 50k instances and top five docs, contradicting the reference of 150k pairs and up to ten docs.", "graded_by": "openai/gpt-oss-20b"}
+{"id": "arxiv_2310.11511v1_self_rag#3", "correctness": "wrong", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
+{"id": "arxiv_2310.11511v1_self_rag#4", "correctness": "correct", "citation_support": "none", "reason": "refused", "graded_by": "rule"}
